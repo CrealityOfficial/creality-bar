@@ -1,0 +1,297 @@
+{
+  "result": {
+    "status": {
+      "box": {
+        "filament": 0,
+        "state": "None",
+        "type": "None",
+        "auto_refill": 1,
+        "enable": 0,
+        "filament_useup": 1,
+        "map": {
+          "T1A": "T1A",
+          "T1B": "T1B",
+          "T1C": "T1C",
+          "T1D": "T1D",
+          "T2A": "T2A",
+          "T2B": "T2B",
+          "T2C": "T2C",
+          "T2D": "T2D",
+          "T3A": "T3A",
+          "T3B": "T3B",
+          "T3C": "T3C",
+          "T3D": "T3D",
+          "T4A": "T4A",
+          "T4B": "T4B",
+          "T4C": "T4C",
+          "T4D": "T4D"
+        },
+        "same_material": [],
+        "T1": {
+          "filament_loaded": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "state": "None",
+          "filament": "None",
+          "temperature": "None",
+          "dry_and_humidity": "None",
+          "filament_detected": "None",
+          "measuring_wheel": "None",
+          "version": "-1",
+          "sn": "-1",
+          "mode": "-1",
+          "vender": [
+            "-1",
+            "-1",
+            "-1",
+            "-1"
+          ],
+          "remain_len": [
+            "666666",
+            "666666",
+            "666666",
+            "666666"
+          ],
+          "color_value": [
+            "-1",
+            "-1",
+            "-1",
+            "-1"
+          ],
+          "material_type": [
+            "-1",
+            "-1",
+            "-1",
+            "-1"
+          ],
+          "uuid": "TEST-REDACTED"
+        },
+        "T2": {
+          "filament_loaded": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "state": "None",
+          "filament": "None",
+          "temperature": "None",
+          "dry_and_humidity": "None",
+          "filament_detected": "None",
+          "measuring_wheel": "None",
+          "version": "-1",
+          "sn": "-1",
+          "mode": "-1",
+          "vender": [
+            "-1",
+            "-1",
+            "-1",
+            "-1"
+          ],
+          "remain_len": [
+            "666666",
+            "666666",
+            "666666",
+            "666666"
+          ],
+          "color_value": [
+            "-1",
+            "-1",
+            "-1",
+            "-1"
+          ],
+          "material_type": [
+            "-1",
+            "-1",
+            "-1",
+            "-1"
+          ],
+          "uuid": "TEST-REDACTED"
+        },
+        "T3": {
+          "filament_loaded": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "state": "None",
+          "filament": "None",
+          "temperature": "None",
+          "dry_and_humidity": "None",
+          "filament_detected": "None",
+          "measuring_wheel": "None",
+          "version": "-1",
+          "sn": "-1",
+          "mode": "-1",
+          "vender": [
+            "-1",
+            "-1",
+            "-1",
+            "-1"
+          ],
+          "remain_len": [
+            "666666",
+            "666666",
+            "666666",
+            "666666"
+          ],
+          "color_value": [
+            "-1",
+            "-1",
+            "-1",
+            "-1"
+          ],
+          "material_type": [
+            "-1",
+            "-1",
+            "-1",
+            "-1"
+          ],
+          "uuid": "TEST-REDACTED"
+        },
+        "T4": {
+          "filament_loaded": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "state": "None",
+          "filament": "None",
+          "temperature": "None",
+          "dry_and_humidity": "None",
+          "filament_detected": "None",
+          "measuring_wheel": "None",
+          "version": "-1",
+          "sn": "-1",
+          "mode": "-1",
+          "vender": [
+            "-1",
+            "-1",
+            "-1",
+            "-1"
+          ],
+          "remain_len": [
+            "666666",
+            "666666",
+            "666666",
+            "666666"
+          ],
+          "color_value": [
+            "-1",
+            "-1",
+            "-1",
+            "-1"
+          ],
+          "material_type": [
+            "-1",
+            "-1",
+            "-1",
+            "-1"
+          ],
+          "uuid": "TEST-REDACTED"
+        },
+        "cut_state": 0,
+        "inside_cr_box": false
+      },
+      "filament_rack": {
+        "filament": "1",
+        "filament_rack_enable": 0,
+        "vender": "-1",
+        "color_value": "-1",
+        "material_type": "-1"
+      },
+      "quad_rack": {
+        "auto_refill": 1,
+        "map": {
+          "T1A": "T1A",
+          "T1B": "T1B",
+          "T1C": "T1C",
+          "T1D": "T1D"
+        },
+        "same_material": [
+          [
+            "001001",
+            "0F7CA99",
+            [
+              "T1A"
+            ],
+            "PLA"
+          ],
+          [
+            "001001",
+            "0FF6E1A",
+            [
+              "T1B"
+            ],
+            "PLA"
+          ],
+          [
+            "001001",
+            "0FFEF3B",
+            [
+              "T1C"
+            ],
+            "PLA"
+          ],
+          [
+            "001001",
+            "0000000",
+            [
+              "T1D"
+            ],
+            "PLA"
+          ]
+        ],
+        "data": {
+          "vender": [
+            "-1",
+            "-1",
+            "-1",
+            "-1"
+          ],
+          "remain_len": [
+            "666666",
+            "666666",
+            "666666",
+            "666666"
+          ],
+          "color_value": [
+            "0F7CA99",
+            "0FF6E1A",
+            "0FFEF3B",
+            "0000000"
+          ],
+          "material_type": [
+            "001001",
+            "001001",
+            "001001",
+            "001001"
+          ],
+          "filament_loaded": [
+            "1",
+            "1",
+            "0",
+            "1"
+          ]
+        },
+        "recovery_in_progress": false,
+        "recovery_reason": null,
+        "recovery_phase": null,
+        "factory_clean_state": "idle",
+        "active": 1,
+        "current_tnn": "T1D",
+        "quad_rack_enabled": 1,
+        "flush_restore_temp": 0,
+        "resume_load_pending": "",
+        "cut_state": 0,
+        "ready": true,
+        "error": 0
+      }
+    }
+  }
+}

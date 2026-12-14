@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>BambuBar</RootNamespace>
+    <AssemblyName>CrealityMonitor</AssemblyName>
+    <Product>Creality Monitor</Product>
+    <Title>Creality Monitor</Title>
+    <AssemblyTitle>Creality Monitor</AssemblyTitle>
+    <Description>Creality printer monitoring for Windows</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Resources\CrealityMonitor.ico</ApplicationIcon>
+    <StartupObject>BambuBar.App.Program</StartupObject>
+    <DebugType>embedded</DebugType><CETCompat>false</CETCompat>
+    <!-- Fluent styles for the standard controls (ThemeMode is marked experimental). -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <!-- One self-contained exe for releases: dotnet publish src/BambuBar -c Release -r win-x64 -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BambuBar.Core\BambuBar.Core.csproj" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" /><PackageReference Include="System.Drawing.Common" Version="10.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\CrealityCovers\*.png" />
+    <Resource Include="Resources\CrealityMonitor.ico" />
+    <Resource Include="Resources\CrealityMonitor.png" />
+    <EmbeddedResource Include="Resources\Camera.html" LogicalName="Camera.html" />
+    <EmbeddedResource Include="Resources\CameraBridge\go2rtc.exe" LogicalName="CameraBridge.exe" />
+    <EmbeddedResource Include="Resources\CrealityCovers\catalog.json" LogicalName="CrealityCovers.catalog.json" />
+  </ItemGroup>
+</Project>

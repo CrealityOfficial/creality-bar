@@ -1,0 +1,6 @@
+Official model covers bundled from the user's installed Creality Print 7.3.2.6412 Alpha.
+Source directory: resources/profiles/Creality
+61 original *_cover.png files; pixels were not modified.
+Names and internal identifiers were matched against machine/*_model.json and machineList.json from the same installation.
+These official product images retain their original copyright and trademark ownership. The upstream application's MIT license does not relicense these images.
+No affiliation or endorsement is claimed.

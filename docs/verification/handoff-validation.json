@@ -1,0 +1,21 @@
+{
+  "version": "1.6.0",
+  "handoffDate": "2026-11-27",
+  "applicationSourceFilesUnchanged": 202,
+  "publish": "passed",
+  "toolchainUsed": ".NET SDK 10.0.404 + Microsoft.Net.Compilers.Toolset 5.9.0 net472",
+  "sanitizedRegression": {
+    "passed": 108,
+    "realJobImageTestsReplaced": 2
+  },
+  "rebuiltAppDemo": "passed",
+  "portablePythonBuild": "passed",
+  "installerRecipeCompile": "passed",
+  "powershellScripts": "Not executed successfully: host policy prohibits PS1 execution; no bypass used. Equivalent Python build verified.",
+  "defaultSdkCompiler": "Not verified on this host; compatibility compiler used.",
+  "upstreamXunitSuite": "Not run in this handoff",
+  "livePrinterTests": "Not run in this handoff",
+  "priorReleaseExeSha256": "99f557468a9aa2baed3d6d18bd89d805de0957c913dcb78ca292bc72e2f52680",
+  "rebuiltExeSha256": "c9d323a0da942aee1853d4aca993d572318e9bf645cf7bd8f547620ba555109d",
+  "bitIdenticalReleaseClaim": false
+}

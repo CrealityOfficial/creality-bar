@@ -1,6 +1,0 @@
-# Texts only the Windows app shows, waiting to join shared/Localizable.xcstrings with their translations (P4.2,
-# marked there with a comment starting "Windows:"). One catalog key per line; CatalogTests accepts these until they
-# move, and fails once a key listed here is in the catalog.
-Downloading…
-The license could not be saved in Windows Credential Manager. Try again, or restart Windows if it keeps failing.
-Widget background transparency

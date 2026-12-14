@@ -1,0 +1,8 @@
+﻿Camera components
+go2rtc v1.9.15 by AlexxIT and contributors, MIT License.
+Source: https://github.com/AlexxIT/go2rtc/tree/v1.9.15
+Bundled Windows x64 binary SHA256: 994aa42768d2d6e1bbcf561c85bf9c46cafa705a90a13537cd38be2faee287de
+Release archive SHA256: 5b448fc90f15c925406d8da0984301985e385050222c1c2bbdf0a76fe4b1e9cb
+Microsoft.Web.WebView2 SDK 1.0.4314.35, Microsoft license and notices included.
+Camera HTML and WPF UI are implemented in this adaptation. The local camera protocol was checked against installed Creality Print resources and live read-only camera sessions.
+No printer credentials, telemetry or camera captures are bundled.

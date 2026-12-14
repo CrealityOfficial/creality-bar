@@ -1,0 +1,373 @@
+{
+  "data": {
+    "result": {
+      "status": {
+        "print_stats": {
+          "filename": "fixture-job.gcode",
+          "total_duration": 10878.837943896,
+          "print_duration": 10730.169039326,
+          "filament_used": 14029.893494996672,
+          "stream_hold_active": false,
+          "state": "printing",
+          "message": "",
+          "info": {
+            "total_layer": null,
+            "current_layer": null
+          },
+          "power_loss": 0,
+          "z_pos": 25.45164513406066
+        },
+        "filament_rack": {
+          "filament": "1",
+          "filament_rack_enable": 0,
+          "vender": "-1",
+          "color_value": "-1",
+          "material_type": "-1"
+        },
+        "box": {
+          "filament": 0,
+          "state": "None",
+          "type": "None",
+          "auto_refill": 1,
+          "enable": 0,
+          "filament_useup": 1,
+          "map": {
+            "T1A": "T1A",
+            "T1B": "T1B",
+            "T1C": "T1C",
+            "T1D": "T1D",
+            "T2A": "T2A",
+            "T2B": "T2B",
+            "T2C": "T2C",
+            "T2D": "T2D",
+            "T3A": "T3A",
+            "T3B": "T3B",
+            "T3C": "T3C",
+            "T3D": "T3D",
+            "T4A": "T4A",
+            "T4B": "T4B",
+            "T4C": "T4C",
+            "T4D": "T4D"
+          },
+          "same_material": [],
+          "T1": {
+            "filament_loaded": [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "state": "None",
+            "filament": "None",
+            "temperature": "None",
+            "dry_and_humidity": "None",
+            "filament_detected": "None",
+            "measuring_wheel": "None",
+            "version": "-1",
+            "sn": "-1",
+            "mode": "-1",
+            "vender": [
+              "-1",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "remain_len": [
+              "666666",
+              "666666",
+              "666666",
+              "666666"
+            ],
+            "color_value": [
+              "-1",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "material_type": [
+              "-1",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "uuid": "TEST-REDACTED"
+          },
+          "T2": {
+            "filament_loaded": [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "state": "None",
+            "filament": "None",
+            "temperature": "None",
+            "dry_and_humidity": "None",
+            "filament_detected": "None",
+            "measuring_wheel": "None",
+            "version": "-1",
+            "sn": "-1",
+            "mode": "-1",
+            "vender": [
+              "-1",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "remain_len": [
+              "666666",
+              "666666",
+              "666666",
+              "666666"
+            ],
+            "color_value": [
+              "-1",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "material_type": [
+              "-1",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "uuid": "TEST-REDACTED"
+          },
+          "T3": {
+            "filament_loaded": [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "state": "None",
+            "filament": "None",
+            "temperature": "None",
+            "dry_and_humidity": "None",
+            "filament_detected": "None",
+            "measuring_wheel": "None",
+            "version": "-1",
+            "sn": "-1",
+            "mode": "-1",
+            "vender": [
+              "-1",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "remain_len": [
+              "666666",
+              "666666",
+              "666666",
+              "666666"
+            ],
+            "color_value": [
+              "-1",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "material_type": [
+              "-1",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "uuid": "TEST-REDACTED"
+          },
+          "T4": {
+            "filament_loaded": [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "state": "None",
+            "filament": "None",
+            "temperature": "None",
+            "dry_and_humidity": "None",
+            "filament_detected": "None",
+            "measuring_wheel": "None",
+            "version": "-1",
+            "sn": "-1",
+            "mode": "-1",
+            "vender": [
+              "-1",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "remain_len": [
+              "666666",
+              "666666",
+              "666666",
+              "666666"
+            ],
+            "color_value": [
+              "-1",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "material_type": [
+              "-1",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "uuid": "TEST-REDACTED"
+          },
+          "cut_state": 0,
+          "inside_cr_box": false
+        },
+        "quad_rack": {
+          "auto_refill": 1,
+          "map": {
+            "T1A": "T1D",
+            "T1B": "T1B",
+            "T1C": "T1A",
+            "T1D": "T1C"
+          },
+          "same_material": [
+            [
+              "001001",
+              "0F7CA99",
+              [
+                "T1A"
+              ],
+              "PLA"
+            ],
+            [
+              "001001",
+              "0FF6E1A",
+              [
+                "T1B"
+              ],
+              "PLA"
+            ],
+            [
+              "001001",
+              "031D251",
+              [
+                "T1C"
+              ],
+              "PLA"
+            ],
+            [
+              "001001",
+              "0000000",
+              [
+                "T1D"
+              ],
+              "PLA"
+            ]
+          ],
+          "data": {
+            "vender": [
+              "-1",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "remain_len": [
+              "666666",
+              "666666",
+              "666666",
+              "666666"
+            ],
+            "color_value": [
+              "0F7CA99",
+              "0FF6E1A",
+              "031D251",
+              "0000000"
+            ],
+            "material_type": [
+              "001001",
+              "001001",
+              "001001",
+              "001001"
+            ],
+            "filament_loaded": [
+              "1",
+              "1",
+              "1",
+              "1"
+            ]
+          },
+          "recovery_in_progress": false,
+          "recovery_reason": null,
+          "recovery_phase": null,
+          "factory_clean_state": "idle",
+          "active": 1,
+          "current_tnn": "T1D",
+          "quad_rack_enabled": 1,
+          "flush_restore_temp": 0,
+          "resume_load_pending": "",
+          "cut_state": 0,
+          "ready": true,
+          "error": 0
+        },
+        "virtual_sdcard": {
+          "file_path": "fixture-job.gcode",
+          "progress": 16.75993435237731,
+          "is_active": true,
+          "file_position": 11938616,
+          "file_size": 79898256,
+          "first_layer_stop": false,
+          "layer": 134,
+          "layer_count": 504,
+          "run_dis": 0,
+          "slow_print": false,
+          "klipper_capture": false,
+          "klipper_capture_cnt": 0,
+          "cur_print_data": {
+            "end_time": 1795080866.859026,
+            "filament_used": 14017.70757999669,
+            "filename": "fixture-job.gcode",
+            "metadata": {
+              "uuid": "TEST-METADATA"
+            },
+            "print_duration": 10716.558806194,
+            "start_time": 1795070001.2780619,
+            "status": "in_progress",
+            "total_duration": 10865.227710764
+          },
+          "file_name": "tripo_convert_483a6d32-fa45-4895-a8ee-6fcd22d0f5ad_PLA_16h41m.gcode",
+          "is_qmode_pending": false,
+          "last_error": null,
+          "time_elapsed": 10070.876953,
+          "time_remaining": 50018.123047,
+          "work_phase": "dispatch",
+          "print_check_pending": false,
+          "must_pause_work": false,
+          "cmd_from_sd": true,
+          "stream_hold_active": false,
+          "stream_hold_reason": null,
+          "stream_hold_phase": null,
+          "multicolor_method": 1,
+          "gcode_prefetch": {
+            "buffered_bytes": 4284416,
+            "max_read_latency": 0.0691215991973877,
+            "slow_read_count": 0,
+            "starvation_count": 0
+          }
+        },
+        "extruder": {
+          "temperature": 221.46,
+          "target": 220,
+          "power": 0.38648243391211584,
+          "safety_power_gate_off": false,
+          "safety_power_gate_reason": null,
+          "power_gate": true,
+          "can_extrude": true,
+          "nozzle_diameter": 0.4,
+          "pressure_advance": 0.1,
+          "smooth_time": 0.04,
+          "motion_queue": null,
+          "offset_time": 0.011
+        }
+      }
+    }
+  }
+}

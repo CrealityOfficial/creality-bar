@@ -1,0 +1,230 @@
+﻿using System.Text.Json.Nodes;
+using BambuBar.Models;
+using BambuBar.Protocol;
+using BambuBar.Services;
+var results = new List<string>();
+void Check(bool ok, string name) { if (!ok) throw new Exception("FAIL: " + name); results.Add(name); }
+var dir = args.FirstOrDefault(a => !a.StartsWith("--")) ?? Path.Combine(AppContext.BaseDirectory,"Fixtures");
+string DeviceHost(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } host ? host : throw new InvalidOperationException("Set " + name + " explicitly before live tests.");
+var native = JsonNode.Parse(File.ReadAllText(Path.Combine(dir,"native-report.json")))!.AsObject();
+var moon = JsonNode.Parse(File.ReadAllText(Path.Combine(dir,"printer-initial.json")))!["result"]!["status"]!.AsObject();
+var extras = JsonNode.Parse(File.ReadAllText(Path.Combine(dir,"printer-extras.json")))!["result"]!["status"]!.AsObject();
+CrealityReportParser.Merge(moon,extras);
+var s = CrealityReportParser.Parse(native,moon);
+Check(s.Nozzle.Current > 0 && s.Bed.Current > 0,"Real nozzle and bed temperatures parsed");
+Check(s.Ams.Count == 1 && s.Ams[0].Kind == AmsKind.Quad,"Real quad rack identified");
+Check(s.Ams[0].Spools.Count == 4 && s.Ams[0].Spools.Count(x=>x.IsLoaded)==3,"Four real slots and occupancy parsed");
+Check(s.Ams[0].Spools.All(x=>x.Remain is null && x.GramsLeft is null),"666666 placeholder never becomes percent or grams");
+Check(s.Ams[0].Spools[0].Color=="F7CA99FF" && s.Ams[0].Spools[0].Material=="PLA","Real color and material names parsed");
+Check(s.ActiveSpoolId==3 && s.ActiveSpool?.Label=="T1D","Native slot identity preserved");
+Check(s.State==JobState.Idle && s.RemainingMinutes==0,"Idle ignores stale ETA");
+Check(s.Chamber is null,"Missing chamber sensor remains unknown");
+foreach(var pair in new[]{(0,JobState.Idle),(1,JobState.Printing),(2,JobState.Finished),(3,JobState.Failed),(4,JobState.Failed),(5,JobState.Paused)})
+{var n=(JsonObject)native.DeepClone();n["state"]=pair.Item1;var parsed=CrealityReportParser.Parse(n);Check(parsed.State==pair.Item2,"Native state "+pair.Item1);Check(parsed.Canceled==(pair.Item1==4),"Cancellation distinction "+pair.Item1);}
+var partial=(JsonObject)native.DeepClone();var oldBed=partial["bedTemp0"]!.ToString();CrealityReportParser.Merge(partial,new JsonObject{["nozzleTemp"]="215.5"});Check(partial["bedTemp0"]!.ToString()==oldBed && CrealityReportParser.Parse(partial).Nozzle.Current==215.5,"Delta merge preserves unchanged fields");
+Check(PrinterModel.NameFor("F030")=="SPARKX i8","Official model registry");
+Check(CrealityErrors.Describe("951302", "[3]").Contains("slot 3"), "Official fault description interpolates slot");
+Check(CrealityErrors.Describe("999999", null).Contains("999999"), "Unknown fault code preserved");
+if(args.Contains("--live"))
+{
+    var device=await PrinterDiscovery.Inspect(DeviceHost("CREALITY_TEST_I8_HOST"));Check(device.ModelCode=="F030","Live native discovery returns F030");
+    MainThread.Initialize(new SerialContext());using var connection=new PrinterConnection();var ready=new TaskCompletionSource<PrinterStatus>();
+    connection.StatusChanged+=(status,_)=>{if(status.Ams.Count>0)ready.TrySetResult(status);};
+    connection.Start(new PrinterConfig{Host=DeviceHost("CREALITY_TEST_I8_HOST"),Serial=device.Serial,ModelCode=device.ModelCode},"");
+    var live=await ready.Task.WaitAsync(TimeSpan.FromSeconds(15));Check(live.Nozzle.Current>0 && live.Ams.Count>0,"Live native plus Moonraker telemetry");connection.Stop();
+    Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new{live.State,live.JobName,live.Progress,live.Nozzle,live.Bed,slots=live.Ams.SelectMany(u=>u.Spools).Select(x=>new{x.Label,x.Material,x.IsLoaded,x.Color})}));
+}
+
+if(args.Contains("--simulation"))
+{
+ MainThread.Initialize(new SerialContext());
+ using var sim=new PrinterConnection();PrinterStatus? latest=null;
+ sim.StatusChanged+=(status,_)=>latest=status;
+ var acknowledgements=new List<string>();
+ sim.Acknowledged+=(cmd,ok,why)=>{lock(acknowledgements) acknowledgements.Add(cmd+":"+ok);};
+ sim.Start(new PrinterConfig{Host="127.0.0.1",NativePort=19999,MoonrakerPort=19998,Serial="SIM"},"");
+ async Task Wait(Func<bool> condition){var start=DateTime.UtcNow;while(!condition()){if(DateTime.UtcNow-start>TimeSpan.FromSeconds(20))throw new Exception("Simulator timeout");await Task.Delay(100);}}
+ await Wait(()=>latest is not null);
+ sim.Pause();await Wait(()=>latest?.State==JobState.Paused);Check(true,"Pause command and confirmed state");
+ sim.Resume();await Wait(()=>latest?.State==JobState.Printing);Check(true,"Resume command and confirmed state");
+ sim.SetSpeed(SpeedLevel.Sport);await Wait(()=>latest?.ActualSpeedPercent==124);Check(true,"Speed command and reported percentage");
+ sim.SetChamberLight(false);await Wait(()=>latest?.ChamberLightOn==false);Check(true,"Light command and confirmed state");
+ sim.StopPrint();await Wait(()=>latest?.Canceled==true);Check(true,"Stop command preserves canceled outcome");
+ await Wait(()=>acknowledgements.Count==5);Check(acknowledgements.All(x=>x.EndsWith("True")),"All five commands acknowledged from telemetry");
+ sim.SetSpeed(SpeedLevel.Ludicrous); await Wait(()=>acknowledgements.Any(x=>x=="print_speed:False")); Check(true,"Command timeout without subsequent telemetry");
+ sim.Stop();
+}
+
+// Multi-nozzle telemetry must scale with device inventory, never a model whitelist.
+foreach (var count in new[] { 1, 2, 4, 6, 12, 32 })
+{
+    var inventory = Enumerable.Range(0,count).Select(i => i == 0 ? "extruder" : "extruder"+i).Reverse().ToArray();
+    var report = new JsonObject();
+    foreach (var name in inventory)
+    {
+        var index = name == "extruder" ? 0 : int.Parse(name[8..]);
+        report[name] = new JsonObject { ["temperature"] = 200+index, ["target"] = index == 0 ? 220 : 140 };
+    }
+    report["extruder_stepper extra"] = new JsonObject { ["temperature"] = 999 };
+    var multi = CrealityReportParser.Parse(new JsonObject(),report,inventory);
+    Check(multi.AllNozzles.Count == count,"Discovered "+count+" heads without a model limit");
+    Check(multi.AllNozzles.Select(n => n.Index).SequenceEqual(Enumerable.Range(0,count)),"Numeric nozzle ordering for "+count+" heads");
+    Check(multi.AllNozzles.All(n => n.Current == 200+n.Index),"Temperature identity preserved for "+count+" heads");
+    var roundtrip = System.Text.Json.JsonSerializer.Deserialize<PrinterStatus>(System.Text.Json.JsonSerializer.Serialize(multi,JsonOptions.Default),JsonOptions.Default)!;
+    Check(roundtrip.AllNozzles.SequenceEqual(multi.AllNozzles),"Nozzle snapshot roundtrip for "+count+" heads");
+}
+var missing = CrealityReportParser.Parse(new JsonObject { ["nozzleTemp"] = 999 },new JsonObject { ["extruder"] = new JsonObject { ["temperature"] = 212 } },new[]{"extruder","extruder1","extruder2","extruder3"});
+Check(missing.AllNozzles.Count == 4 && missing.AllNozzles[0].Target is null && missing.AllNozzles.Skip(1).All(n => n.Current is null && n.Target is null),"Missing head readings remain unknown, not zero or active-head values");
+var nativeOnly = CrealityReportParser.Parse(new JsonObject { ["nozzleTemp0"] = 50, ["targetNozzleTemp0"] = 0, ["nozzleTemp5"] = 230, ["targetNozzleTemp5"] = 240 });
+Check(nativeOnly.AllNozzles.Select(n => n.Index).SequenceEqual(new[]{0,5}) && nativeOnly.AllNozzles[1].Current==230,"Indexed native heads keep sparse identities");
+var stoppedMoon = CrealityReportParser.Parse(new JsonObject{["nozzleTemp"] = 220},null,new[]{"extruder","extruder1","extruder2","extruder3"});
+Check(stoppedMoon.AllNozzles.Count==4 && stoppedMoon.AllNozzles.All(n=>n.Current is null),"Disconnected multi-head telemetry does not collapse to one nozzle");
+var fixturePath=Path.Combine(dir,"k3-nozzles.json");
+if(File.Exists(fixturePath))
+{
+    var fixture=JsonNode.Parse(File.ReadAllText(fixturePath))!["result"]!["status"]!.AsObject();
+    var actual=CrealityReportParser.Parse(new JsonObject(),fixture);
+    Check(actual.AllNozzles.Count==4,"K3 recorded telemetry exposes four heads");
+    foreach(var nozzle in actual.AllNozzles)
+        Check(nozzle.Current==CrealityReportParser.Number(fixture[nozzle.Id]!["temperature"]) && nozzle.Target==CrealityReportParser.Number(fixture[nozzle.Id]!["target"]),"K3 exact temperature pair "+nozzle.Id);
+}
+if(args.Contains("--k3-live"))
+{
+    MainThread.Initialize(new SerialContext());
+    using var connection=new PrinterConnection();
+    var ready=new TaskCompletionSource<PrinterStatus>();
+    connection.StatusChanged+=(status,_)=>{if(status.AllNozzles.Count==4 && status.AllNozzles.All(n=>n.Current is not null))ready.TrySetResult(status);};
+    connection.Start(new PrinterConfig{Host=DeviceHost("CREALITY_TEST_K3_HOST"),Serial="K3-READ-ONLY",ModelCode="F039"},"");
+    var actual=await ready.Task.WaitAsync(TimeSpan.FromSeconds(20));
+    Check(actual.AllNozzles.Count==4,"Live K3 connection discovers and polls all four heads");
+    Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(actual.AllNozzles));
+    connection.Stop();
+}
+
+// Regression coverage for v2.2: CFS-Nano occupancy and percentage-vs-fraction progress.
+var k3Fixture=JsonNode.Parse(File.ReadAllText(Path.Combine(dir,"k3-materials.json")))!["data"]!["result"]!["status"]!.AsObject();
+var k3=CrealityReportParser.Parse(new JsonObject(),k3Fixture);
+Check(k3.AllNozzles.Select(n=>n.Label).SequenceEqual(new[]{"Nozzle 1","Nozzle 2","Nozzle 3","Nozzle 4"}),"Nozzle labels are one-based without T prefixes");
+Check(k3.Ams.Count==1 && k3.Ams[0].Spools.All(x=>x.IsLoaded),"CFS-Nano without filament_loaded exposes all four occupied slots");
+Check(k3.Ams[0].Spools.Select(x=>x.Color).SequenceEqual(new[]{"000000FF","FFFFFFFF","ff1e1eFF","0A2989FF"}),"CFS-Nano retains exact black, white, red and blue colours");
+Check(k3.Ams[0].Spools.All(x=>x.Material=="PLA"),"CFS-Nano resolves material names via same_material");
+Check(k3.ActiveSpool?.Label=="T1A","CFS-Nano numeric box and letter slot resolve active spool");
+Check(k3.Ams[0].Spools.All(x=>x.Brand is null),"RFID payloads are not displayed as brand names");
+Check(k3.Ams[0].Spools.All(x=>x.Remain is null && x.Weight is null),"Unverified remain_len never becomes an invented percentage or weight");
+var explicitEmpty=(JsonObject)k3Fixture.DeepClone();
+explicitEmpty["box"]!["T1"]!["filament_loaded"]=new JsonArray("0","1","1","1");
+Check(!CrealityReportParser.Parse(new JsonObject(),explicitEmpty).Ams[0].Spools[0].IsLoaded,"Explicit empty signal overrides cached material metadata");
+var missingMaterial=(JsonObject)k3Fixture.DeepClone();
+missingMaterial["box"]!["T1"]!["material_type"]![0]="-1";
+missingMaterial["box"]!["T1"]!["color_value"]![0]="-1";
+Check(!CrealityReportParser.Parse(new JsonObject(),missingMaterial).Ams[0].Spools[0].IsLoaded,"Missing occupancy and missing metadata remain empty");
+
+var i8Fixture=JsonNode.Parse(File.ReadAllText(Path.Combine(dir,"i8-progress.json")))!["data"]!["result"]!["status"]!.AsObject();
+var i8Native=JsonNode.Parse(File.ReadAllText(Path.Combine(dir,"i8-native-current.json")))!.AsObject();
+Check(CrealityReportParser.Parse(new JsonObject(),i8Fixture).Progress==17,"i8 percentage 16.76 is 17 percent, never 100 percent");
+Check(CrealityReportParser.Parse(i8Native,i8Fixture).Progress==17,"Refresh/native and Moonraker update use the same percentage");
+foreach(var percentage in new[]{0.0,0.25,0.75,1.0,16.75,99.0,100.0})
+{
+    var telemetry=(JsonObject)i8Fixture.DeepClone();telemetry["virtual_sdcard"]!["progress"]=percentage;
+    Check(CrealityReportParser.Parse(new JsonObject(),telemetry).Progress==(int)Math.Round(percentage),"Creality percentage scale at "+percentage);
+}
+var standard=new JsonObject {["print_stats"]=new JsonObject{["state"]="printing"},["virtual_sdcard"]=new JsonObject{["progress"]=0.25}};
+Check(CrealityReportParser.Parse(new JsonObject(),standard).Progress==25,"Standard Moonraker fractional progress remains compatible");
+var streamNative=(JsonObject)i8Native.DeepClone();
+foreach(var percentage in new[]{17,18,19,20})
+{
+    CrealityReportParser.Merge(streamNative,new JsonObject{["printProgress"]=percentage});
+    Check(CrealityReportParser.Parse(streamNative,i8Fixture).Progress==percentage,"Native progress delta survives older Moonraker poll at "+percentage);
+}
+var wrongJob=(JsonObject)i8Native.DeepClone();wrongJob["printFileName"]="previous-job.gcode";wrongJob["printProgress"]=100;
+Check(CrealityReportParser.Parse(wrongJob,i8Fixture).Progress==17,"Another job's native progress cannot overwrite current Moonraker job");
+if(args.Contains("--fixes-live"))
+{
+    MainThread.Initialize(new SerialContext());
+    using var connection=new PrinterConnection();
+    var samples=new List<PrinterStatus>();
+    connection.StatusChanged+=(status,_)=>{lock(samples) samples.Add(status);};
+    connection.Start(new PrinterConfig{Host=DeviceHost("CREALITY_TEST_I8_HOST"),Serial="I8-READ-ONLY",ModelCode="F030"},"");
+    await Task.Delay(TimeSpan.FromSeconds(35));
+    connection.Stop();
+    PrinterStatus[] captured; lock(samples) captured=samples.ToArray();
+    using var client=new System.Net.Http.HttpClient{Timeout=TimeSpan.FromSeconds(5)};
+    var raw=JsonNode.Parse(await client.GetStringAsync("http://"+DeviceHost("CREALITY_TEST_I8_HOST")+":7125/printer/objects/query?virtual_sdcard&print_stats"))!["result"]!["status"]!.AsObject();
+    var expected=CrealityReportParser.Parse(new JsonObject(),raw).Progress;
+    Check(captured.Length>=10 && captured.Select(x=>x.UpdatedAt).Distinct().Count()>=10,"i8 updates continuously for 35 seconds without manual refresh");
+    Check(captured.All(x=>Math.Abs(x.Progress-expected)<=2),"i8 continuous updates remain close to device percentage without jumping to 100");
+    File.WriteAllText(Path.Combine(dir,"v2.2-i8-continuous.json"),System.Text.Json.JsonSerializer.Serialize(new{expected,samples=captured.Select(x=>new{x.UpdatedAt,x.Progress,x.Layer,x.TotalLayers,x.Nozzle.Current})},JsonOptions.Indented));
+    var liveK3=JsonNode.Parse(await client.GetStringAsync("http://"+DeviceHost("CREALITY_TEST_K3_HOST")+":7125/printer/objects/query?box&extruder&extruder1&extruder2&extruder3"))!["result"]!["status"]!.AsObject();
+    var parsedK3=CrealityReportParser.Parse(new JsonObject(),liveK3);
+    Check(parsedK3.Ams.Count>0 && parsedK3.Ams.SelectMany(x=>x.Spools).Count(x=>x.IsLoaded)==4,"Live K3 reports four material slots with colour and material");
+    Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new{samples=captured.Length,first=captured.First().Progress,last=captured.Last().Progress,expected,k3=parsedK3.Ams}));
+}
+
+
+// v3: machine countdown wins over polling estimates, and public names hide engineering codes.
+Check(PrinterModel.NameFor("F039")=="K3" && PrinterModel.NameFor("f039")=="K3","K3 engineering code resolves to public model name");
+Check(PrinterModel.NameFor("F999") == "Creality printer","Unknown internal codes are not user-facing model names");
+var countdownNative=new JsonObject{["state"]=1,["printFileName"]="job.gcode",["printLeftTime"]=3661,["printProgress"]=4};
+var countdownMoon=new JsonObject{["print_stats"]=new JsonObject{["state"]="printing",["filename"]="job.gcode",["print_duration"]=7200},["virtual_sdcard"]=new JsonObject{["progress"]=.04,["time_remaining"]=90000}};
+Check(CrealityReportParser.Parse(countdownNative,countdownMoon).RemainingMinutes==62,"Machine countdown is not overwritten by Moonraker or elapsed/progress estimation");
+countdownMoon["virtual_sdcard"]!.AsObject().Remove("time_remaining");
+Check(CrealityReportParser.Parse(countdownNative,countdownMoon).RemainingMinutes==62,"K3 missing time_remaining preserves native countdown");
+countdownNative["printLeftTime"]=3600;
+Check(CrealityReportParser.Parse(countdownNative,countdownMoon).RemainingMinutes==60,"New native countdown updates immediately");
+countdownNative["state"]=5;countdownMoon["print_stats"]!["state"]="paused";
+Check(CrealityReportParser.Parse(countdownNative,countdownMoon).RemainingMinutes==60,"Paused machine countdown remains authoritative");
+countdownNative["printLeftTime"]=0;
+Check(CrealityReportParser.Parse(countdownNative,countdownMoon).RemainingMinutes==0,"Zero countdown does not turn into a fabricated long estimate");
+countdownNative["printLeftTime"]=3600;countdownNative["printFileName"]="previous.gcode";
+countdownMoon["virtual_sdcard"]!["time_remaining"]=121;
+Check(CrealityReportParser.Parse(countdownNative,countdownMoon).RemainingMinutes==3,"Previous job countdown cannot overwrite current task");
+Check(CrealityReportParser.Parse(new JsonObject(),countdownMoon).RemainingMinutes==3,"Moonraker seconds are converted to minutes once when native countdown unavailable");
+countdownMoon["virtual_sdcard"]!.AsObject().Remove("time_remaining");
+Check(CrealityReportParser.Parse(new JsonObject(),countdownMoon).RemainingMinutes==0,"Unknown countdown stays estimating without byte-progress extrapolation");
+
+
+// Task media: use exact job paths, choose largest valid thumbnail, reject corrupt/truncated images.
+var imageHeader=Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==");
+string Block(int width,byte[] data)=>"; thumbnail begin "+width+"x"+width+" "+Convert.ToBase64String(data).Length+"\n; "+Convert.ToBase64String(data)+"\n; thumbnail end";
+Check(PrinterMedia.ParseGcodeThumbnail(Block(96,imageHeader))!.SequenceEqual(imageHeader),"Gcode embedded PNG thumbnail decoded");
+Check(PrinterMedia.ParseGcodeThumbnail("; thumbnail begin 300x300 100\n; invalid\n; thumbnail end") is null,"Corrupt thumbnail stays unavailable");
+Check(PrinterMedia.ParseGcodeThumbnail("; thumbnail begin 300x300 100\n; iVBORw0KGgo=") is null,"Incomplete gcode header never yields stale image");
+Check(PrinterMedia.ParseGcodeThumbnail("; plate_top_image begin 300x300 100\n; "+Convert.ToBase64String(imageHeader)+"\n; plate_top_image end") is null,"Auxiliary plate mask never becomes task thumbnail");
+Check(PrinterMedia.FileUri(new PrinterConfig{Host="192.168.1.2"},"folder/中文 file.gcode").AbsoluteUri.Contains("folder/%E4%B8%AD%E6%96%87%20file.gcode"),"Unicode names and nested job directories encoded");
+Check(PrinterMedia.FileUri(new PrinterConfig{Host="192.168.1.2"},"/mnt/UDISK/printer_data/gcodes/folder/a.gcode").AbsolutePath.EndsWith("/gcodes/folder/a.gcode"),"Printer filesystem path normalizes to gcode API");
+try{PrinterMedia.FileUri(new PrinterConfig{Host="192.168.1.2"},"../secret");Check(false,"Traversal rejected");}catch(ArgumentException){Check(true,"Traversal rejected");}
+Check(PrinterMedia.CameraEndpoint(new PrinterConfig{Host="192.168.1.2"}).AbsoluteUri=="http://192.168.1.2:8000/call/webrtc_local","Native camera endpoint follows Creality local protocol");
+Check(PrinterMedia.CameraEndpoint(new PrinterConfig{Host="wss://192.168.1.2:9998"}).Scheme=="https","Secure camera never falls back to plaintext");
+var pathStatus=CrealityReportParser.Parse(new JsonObject(),new JsonObject{["print_stats"]=new JsonObject{["state"]="printing",["filename"]="folder/part.gcode"}});
+Check(pathStatus.JobName=="part.gcode"&&pathStatus.JobFilePath=="folder/part.gcode","Task display name and exact media path stay separate");
+// The public handoff excludes real job thumbnails. Use deterministic in-memory image inputs.
+var largeSynthetic = imageHeader.Concat(new byte[]{0}).ToArray();
+var choices = Block(96,imageHeader) + "\n" + Block(300,largeSynthetic);
+Check(PrinterMedia.ParseGcodeThumbnail(choices)!.SequenceEqual(largeSynthetic),"Largest valid synthetic thumbnail wins");
+Check(PrinterMedia.ParseGcodeThumbnail(Block(300,largeSynthetic) + "\n" + Block(96,imageHeader))!.SequenceEqual(largeSynthetic),"Thumbnail choice is independent of input order");
+
+// Brand migration must preserve user data and never overwrite newer settings.
+var migrationRoot=Path.Combine(Path.GetTempPath(),"CrealityMonitor-migration-"+Guid.NewGuid());
+var legacyData=Path.Combine(migrationRoot,"Creality Bar v2");
+Directory.CreateDirectory(legacyData);
+File.WriteAllText(Path.Combine(legacyData,"settings.json"),"settings-v3");
+File.WriteAllText(Path.Combine(legacyData,"history.json"),"history-v3");
+var monitorData=AppPaths.PrepareDirectory(migrationRoot);
+Check(Path.GetFileName(monitorData)=="Creality Monitor","Product data directory uses new brand");
+Check(File.ReadAllText(Path.Combine(monitorData,"settings.json"))=="settings-v3","Legacy settings copied into Monitor");
+Check(File.ReadAllText(Path.Combine(monitorData,"history.json"))=="history-v3","Print history migrated intact");
+Check(File.ReadAllText(Path.Combine(legacyData,"settings.json"))=="settings-v3","Legacy data left intact");
+File.WriteAllText(Path.Combine(monitorData,"settings.json"),"monitor-settings");
+AppPaths.PrepareDirectory(migrationRoot);
+Check(File.ReadAllText(Path.Combine(monitorData,"settings.json"))=="monitor-settings","Relaunch never overwrites current settings");
+var fresh=AppPaths.PrepareDirectory(Path.Combine(migrationRoot,"fresh"));
+Check(!File.Exists(Path.Combine(fresh,"settings.json")),"Fresh install has no bundled device settings");
+Directory.Delete(migrationRoot,recursive:true);
+Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new{passed=results.Count,checks=results}));
+
+sealed class SerialContext : SynchronizationContext
+{
+ private readonly System.Collections.Concurrent.BlockingCollection<(SendOrPostCallback Callback,object? State)> _queue = new();
+ public SerialContext(){new Thread(()=>{foreach(var item in _queue.GetConsumingEnumerable()) item.Callback(item.State);}){IsBackground=true}.Start();}
+ public override void Post(SendOrPostCallback callback,object? state)=>_queue.Add((callback,state));
+}

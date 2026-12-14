@@ -1,0 +1,6 @@
+﻿CREALITY MONITOR BRANDING
+Product icon composition: graphite rounded tile, official Creality C glyph and wordmark, green monitor status dot.
+Wordmark source: Creality Print official application resources, resources/web/homepage/images/Community/beginGuide/logo-others.svg.
+Creality trademarks and original brand artwork remain the property of their respective owners.
+This independent adaptation is not an official Creality release.
+The inherited MIT code license does not grant ownership of third-party trademarks.

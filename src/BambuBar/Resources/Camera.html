@@ -1,0 +1,43 @@
+﻿<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#0e1118;color:#e7e7e7;font:14px "Segoe UI","Microsoft YaHei",sans-serif}body{overflow:hidden}video{width:100%;height:100%;object-fit:contain}#status{position:absolute;left:20px;bottom:16px;padding:8px 14px;background:#141c29dd;border:1px solid #435064;border-radius:9px;pointer-events:none}#status.error{color:#ffbdad}#status.live{color:#b1e67a}</style></head><body><video id="video" autoplay muted playsinline></video><div id="status"></div><script>
+let ms=null,sb=null,queue=[],queued=0,gen=0,watch=null,timer=null,zh=true,last=0,changed=0,url=null;
+const video=document.querySelector('video'),label=document.querySelector('#status');
+function say(en,cn,kind=''){label.textContent=zh?cn:en;label.className=kind;}
+function stop(){gen++;clearTimeout(timer);clearInterval(watch);queue=[];queued=0;sb=null;ms=null;video.pause();video.removeAttribute('src');video.load();if(url){URL.revokeObjectURL(url);url=null;}}
+function fail(detail){stop();say('Camera unavailable. Check the printer and choose Reconnect.','摄像头不可用，请检查打印机后点击“重新连接”。','error');chrome.webview.postMessage({type:'state',state:'failed',detail});}
+function pump(){
+ if(!sb||sb.updating)return;
+ try{
+  if(sb.buffered.length){const end=sb.buffered.end(sb.buffered.length-1),begin=sb.buffered.start(0);
+   if(end-begin>12){sb.remove(begin,end-6);return;}
+   if(end-video.currentTime>3)video.currentTime=Math.max(begin,end-0.4);
+  }
+  if(queue.length){const data=queue.shift();queued-=data.byteLength;sb.appendBuffer(data);}
+ }catch(e){fail(e.name+': '+e.message+' video='+(video.error?.message||''));}
+}
+function start(chinese=true){
+ stop();zh=chinese;last=0;changed=Date.now();const g=gen;
+ say('Connecting to printer camera…','正在连接打印机摄像头…');chrome.webview.postMessage({type:'state',state:'connecting'});
+ try{
+  ms=new MediaSource();url=URL.createObjectURL(ms);video.src=url;video.muted=true;
+  ms.addEventListener('sourceopen',()=>{if(g!==gen)return;const codecs=['avc1.640029','avc1.64002A','avc1.640033','avc1.4d4029','avc1.42E01E'].filter(c=>MediaSource.isTypeSupported('video/mp4; codecs="'+c+'"')).join(',');chrome.webview.postMessage({type:'mse-ready',generation:g,codecs});},{once:true});
+  video.play().catch(e=>{if(g===gen&&e.name!=='AbortError')fail(e.name+': '+e.message+' video='+(video.error?.message||''));});
+  timer=setTimeout(()=>{if(g===gen)fail('No camera frames');},30000);
+  watch=setInterval(()=>{
+   if(g!==gen)return;
+   const frames=video.getVideoPlaybackQuality().totalVideoFrames;
+   if(frames>last){last=frames;changed=Date.now();clearTimeout(timer);say('LIVE · LAN only','实时画面 · 局域网直连','live');}
+   if(last>0&&Date.now()-changed>15000){fail('Camera frame stalled');return;}
+   chrome.webview.postMessage({type:'stats',frames,width:video.videoWidth,height:video.videoHeight});
+  },1000);
+ }catch(e){fail(e.name+': '+e.message+' video='+(video.error?.message||''));}
+}
+chrome.webview.addEventListener('message',e=>{
+ const m=e.data;if(m.generation!==gen)return;
+ try{
+  if(m.type==='mse'){if(!ms||ms.readyState!=='open')return;sb=ms.addSourceBuffer(m.value);sb.mode='segments';sb.addEventListener('updateend',pump);}
+  if(m.type==='fragment'){if(!sb)return;const decoded=atob(m.value),bytes=Uint8Array.from(decoded,c=>c.charCodeAt(0));queued+=bytes.byteLength;if(queued>8*1024*1024){fail('Video buffer overflow');return;}queue.push(bytes);pump();}
+  if(m.type==='error')fail(m.value||'Video stream failed');
+ }catch(err){fail(err.name+': '+err.message+' video='+(video.error?.message||''));}
+});
+window.addEventListener('beforeunload',stop);
+</script></body></html>

@@ -1,0 +1,30 @@
+{
+  "version": "1.6.0",
+  "build": "passed",
+  "compiler": "Microsoft.Net.Compilers.Toolset 5.9.0 / net472 / Microsoft signed",
+  "protocolChecks": 108,
+  "uiChecks": {
+    "compatibility": 98,
+    "version16": 32,
+    "themes": 56,
+    "nozzleLayouts": 10
+  },
+  "liveMedia": {
+    "device": "SPARKX i8",
+    "passed": 5,
+    "observedSeconds": 30,
+    "frames": [
+      6,
+      46
+    ],
+    "resolution": "1280x960",
+    "reopen": "passed"
+  },
+  "limitations": [
+    "K3 was unreachable during this run; recorded-telemetry regression passed.",
+    "First i8 media run had an intermittent decoder failure; the stricter final 30-second observation and reopen test passed."
+  ],
+  "securityPolicyChanges": "none",
+  "oldReleases": "preserved",
+  "recordType": "Historical release validation, 2026-11-21; not rerun hardware validation"
+}

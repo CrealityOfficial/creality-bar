@@ -1,0 +1,32 @@
+{
+  "TotalLayer": 50,
+  "auxiliaryFanPct": 0,
+  "boxTemp": 0,
+  "caseFanPct": 0,
+  "curFeedratePct": 100,
+  "err": {
+    "errcode": 0,
+    "key": 0,
+    "value": "[ ]",
+    "retry": 0
+  },
+  "layer": 0,
+  "lightSw": 1,
+  "maxBoxTemp": 0,
+  "modelFanPct": 0,
+  "modelVersion": "printer hw ver:CR3SUF030C10;printer sw ver:2.0.1.4.1;DWIN hw ver:;DWIN sw ver:;",
+  "nozzleSize": "0.400000",
+  "nozzleTemp": "140.010000",
+  "printFileName": "fixture-job.gcode",
+  "printId": "test-job-id",
+  "printLeftTime": 0,
+  "printProgress": 0,
+  "printStartTime": 1794988904,
+  "state": 1,
+  "targetBoxTemp": 0,
+  "targetNozzleTemp": 240,
+  "tfCard": 0,
+  "video": 1,
+  "bedTemp0": "50.040000",
+  "targetBedTemp0": 50
+}

@@ -1,0 +1,978 @@
+[
+  {
+    "path": ".gitignore",
+    "sha256": "fe34b9d768dc9d1c9ec2f2476017565e5e6f9b71a99396839e258e4bf7366b7e"
+  },
+  {
+    "path": "BambuBar.slnx",
+    "sha256": "02eede2ab69091df089b6b59bb568de1118da41cc246c3ac076f4c99d1b9678f"
+  },
+  {
+    "path": "Directory.Build.props",
+    "sha256": "ed656f03a21a10121d5cfd4344ceae17631e9f3eb2361768f2e3991b091c72bf"
+  },
+  {
+    "path": "Directory.Build.targets",
+    "sha256": "2d7f9461a6dd4f726e5dfcd52df71fc74d0100bfd28766742cb2fc17582124d3"
+  },
+  {
+    "path": "LICENSE",
+    "sha256": "4761120985ef774d0be63afac6d2ab6e25f42c29b3e329c352cda2889d3def09"
+  },
+  {
+    "path": "README.md",
+    "sha256": "86a19752d20722f4d3815512d81ab1cd5d5d2aa1dec68d77137867c5f2f84239"
+  },
+  {
+    "path": "branding/CrealityWordmark.svg",
+    "sha256": "97de42aa99d0062dd6f49b4654d8fe071e676e01dc600dcca3fb9865cec387a9"
+  },
+  {
+    "path": "branding/icon-128.png",
+    "sha256": "c4714b8c413c1b530e49226e5384e11f8e5b2b4d53265094ba40dee4f684746d"
+  },
+  {
+    "path": "branding/icon-16.png",
+    "sha256": "ec7e7042ce01c7e9c3796fa7102fa532876022eb9773037b445d7d0c0d18f48a"
+  },
+  {
+    "path": "branding/icon-20.png",
+    "sha256": "eedb4ca0cfaee114aff697bec51ab8df98df29a13542f39b735a86d52a08a31d"
+  },
+  {
+    "path": "branding/icon-24.png",
+    "sha256": "7a3da7e02f67b1e174b6c2dfb3c5ba5bc38e9a1a5e97a9f9c9eaf9c517a8433b"
+  },
+  {
+    "path": "branding/icon-256.png",
+    "sha256": "e8cb6046b5882470f52487a1aa7c45f8d683086d6360f6eeb8ebf7ab38d9dcd0"
+  },
+  {
+    "path": "branding/icon-32.png",
+    "sha256": "fcaa9a54fc443c0f1ead100aa00a3620f7e1d099d9d44bfb6fe0510718dabe0d"
+  },
+  {
+    "path": "branding/icon-40.png",
+    "sha256": "b7bf8c2d5780880c7b07163e747ead4edfdbb20d20a4d18a5e0a7568c30dcf4f"
+  },
+  {
+    "path": "branding/icon-48.png",
+    "sha256": "1af53a65af0240412bc1f3eb84ad2fb1fb52dfb48c641d82864ee4362220a30f"
+  },
+  {
+    "path": "branding/icon-512.png",
+    "sha256": "23033b0f311496cbcf55df8c056111dc8c4bf57ebb1fcabf4b9e4326b79fa733"
+  },
+  {
+    "path": "branding/icon-64.png",
+    "sha256": "6e66a534c45f339debb6cd6adc9e184e8dcc4b87a97be41a8e34e82f5daa43a3"
+  },
+  {
+    "path": "branding/icon-96.png",
+    "sha256": "59427300d5e42b19120dd820416f63a98eeed908105a84a7300c86e185a9d148"
+  },
+  {
+    "path": "branding/render-brand.ps1",
+    "sha256": "19e2437fbe71d23ee7a00fe64e26ce54df5957e8c1ea8c63fab2fa4d9d08bb27"
+  },
+  {
+    "path": "scripts/make-filaments.py",
+    "sha256": "15cea7ebe43917fe7ee14c356e31faf9412b90a9515faf838c501946498a1b1e"
+  },
+  {
+    "path": "scripts/make-hms.py",
+    "sha256": "199e694c8ee93e72e26c50b7cd2ec469bdf976e819a851c76c2856c756869264"
+  },
+  {
+    "path": "tools/convert-models.py",
+    "sha256": "e1125880e497b22e9326b9f140635ef6ea17721d2168fcb429da135ff83d7dae"
+  },
+  {
+    "path": "tools/generate-icon.py",
+    "sha256": "3c3e1f8c882cdae3d37d31e9508da0c5423c5e2d5f79ab1ffd342eb484c2a2c2"
+  },
+  {
+    "path": ".github/workflows/build.yml",
+    "sha256": "3574c6f3799f72a976bc3048ed43aebb48597de41f236c337741024a07770232"
+  },
+  {
+    "path": "scripts/emulator/p2s-sample.json",
+    "sha256": "caba8789faa4e8986e7c60d151f2515a67c596e234363e6056d5617e2f52fd37"
+  },
+  {
+    "path": "scripts/emulator/printer.py",
+    "sha256": "db6b5e22a105402c1b677a38765622075644371e0ed5ca400c6b1d6f3d092714"
+  },
+  {
+    "path": "scripts/fleet/compose.yaml",
+    "sha256": "ecd7516f53e46d31f424858cc4f99da506f3324274e442f47d512f629fb7339b"
+  },
+  {
+    "path": "scripts/fleet/Dockerfile",
+    "sha256": "064da83099f2c567299451cd23771d7139dab406dd084c35d16984548e059319"
+  },
+  {
+    "path": "scripts/fleet/fleet.py",
+    "sha256": "133e337dd4c5415f021218f07b42f6328c9ba5d668a2da10c89d8ff855d186b1"
+  },
+  {
+    "path": "scripts/fleet/run.ps1",
+    "sha256": "e0e16f6b930a2897e4f738725f589302af2c53bf493ff3470d9606a490b58140"
+  },
+  {
+    "path": "scripts/fleet/run.sh",
+    "sha256": "c996a605fbe0dfda8c560c12da7b6f66e1cb335935d16ed5c846498d1fac5ad8"
+  },
+  {
+    "path": "src/BambuBar/app.manifest",
+    "sha256": "9b6821ecbd0a56d1928bdb434cfdadb567364f8593dd63153b174f92e668edae"
+  },
+  {
+    "path": "src/BambuBar/BambuBar.csproj",
+    "sha256": "fbc5934474e198e809052c4dd0cf3b9515908d244566bd725ab76c1c43386d02"
+  },
+  {
+    "path": "src/BambuBar.Core/BambuBar.Core.csproj",
+    "sha256": "76a1e88b5748afbffcd94c6e2d6bda860f9e6536615c90acfd7156232ceddb56"
+  },
+  {
+    "path": "src/BambuBar.Core/Format.cs",
+    "sha256": "f3ca8044f1177b2e8a179cfaf570bcd898376675fc62c5b738eb8e9ed5b35515"
+  },
+  {
+    "path": "src/BambuBar/App/AppHost.cs",
+    "sha256": "02988ec3b67d0059316b0c206756a3e8259074e2bfa8179931d1c96cf6cbb3a5"
+  },
+  {
+    "path": "src/BambuBar/App/CameraBridge.cs",
+    "sha256": "f5b2dc1ef219340457c9e06b18ace6ec0f57d8b399d176f1ec9ec592abedb618"
+  },
+  {
+    "path": "src/BambuBar/App/CameraWindow.cs",
+    "sha256": "fe67491b840a42c3b996aa6d1636693bbd79411fdbd8daeade63875a14e40265"
+  },
+  {
+    "path": "src/BambuBar/App/DesktopWidgets.cs",
+    "sha256": "75dfecd1f5436d5cbd259ee57a24c94473fa8e1fbaafe7bad830a95cacda15b1"
+  },
+  {
+    "path": "src/BambuBar/App/FlyoutWindow.cs",
+    "sha256": "80a3cddfd1eb8575fb5e621ad5658e6cd56a539560c6729ce4c03799dc0de835"
+  },
+  {
+    "path": "src/BambuBar/App/MainWindow.cs",
+    "sha256": "a45666a6c630b075ac8306a342fe5a7cea62fb0c1f52b58f2da7bfa45d5413e2"
+  },
+  {
+    "path": "src/BambuBar/App/Navigation.cs",
+    "sha256": "ab7739abc3e2c818f628c31a3947069a683323fa51495c5f6ec0c267f6fea475"
+  },
+  {
+    "path": "src/BambuBar/App/Program.cs",
+    "sha256": "6f29132c7c023aefdd17cdd866e44971c8b5e00f6f9835fabe2efc2d3d7d34de"
+  },
+  {
+    "path": "src/BambuBar/App/Shell.cs",
+    "sha256": "9673a06557c659e81a70b2b7cabc3428b4bd9fd79f73afa46b533c0b1a35dfdd"
+  },
+  {
+    "path": "src/BambuBar/App/Snapshots.cs",
+    "sha256": "0dacfd0f6205f364c3b5fc561ad4c13e0d3a9880226f75b2790a12a15f35eda2"
+  },
+  {
+    "path": "src/BambuBar/Platform/Backdrop.cs",
+    "sha256": "9878c3737ca2602c362272cc8415753e683ea05287dc3cdcd8c75a5a9284d37c"
+  },
+  {
+    "path": "src/BambuBar/Platform/CredentialStore.cs",
+    "sha256": "ce42b8f06db8034d0fe1b9b78cb9e77c282b9621d2cc98ec9ed9b9b1bd23eb7e"
+  },
+  {
+    "path": "src/BambuBar/Platform/LoginItem.cs",
+    "sha256": "5569a5e83cc72e4f13d0bb4a2d3178228ca911ba70725b58bc7926823d4ec252"
+  },
+  {
+    "path": "src/BambuBar/Platform/Native.cs",
+    "sha256": "9e6018b54a0e25128f8ef73d17711fffdb6d690b54650f57824ada9f90046d21"
+  },
+  {
+    "path": "src/BambuBar/Platform/Native.Menu.cs",
+    "sha256": "d0141df7dd4899128f90bbf29df1a3c51d1f6395a4ebcdf3a18f34cd5aaf526e"
+  },
+  {
+    "path": "src/BambuBar/Platform/SingleInstance.cs",
+    "sha256": "e8dd1f3ad9fbcbd2112e58e6fa076c53b07177736565712debffcf7f7ff3300d"
+  },
+  {
+    "path": "src/BambuBar/Platform/ToastNotifier.cs",
+    "sha256": "ee5070d19ceb6bba90e7952fced4261163db17902253c1db67e6b9feaab30b15"
+  },
+  {
+    "path": "src/BambuBar/Platform/TrayIcon.cs",
+    "sha256": "d936f7bd35f5191b9b18a739a4e095ff335d8a66ee558164621b08f79d033180"
+  },
+  {
+    "path": "src/BambuBar/Resources/AppIcon.png",
+    "sha256": "11eaaed973d0e24e279380eb03998c0c7cb87dd5a7e35e54b00944b6997d6432"
+  },
+  {
+    "path": "src/BambuBar/Resources/BambuBar.ico",
+    "sha256": "25a51db1413e99003fbca622f100a5539b13d750f5ed0e9e206aa4c576a391fd"
+  },
+  {
+    "path": "src/BambuBar/Resources/Camera.html",
+    "sha256": "7633f5ceb24de8f211e704e1ea67c6d23b28239c46747505e06e50b0e720b3be"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityMonitor.ico",
+    "sha256": "27471087ead895373caf73bc9b738c31001a3197bc4c415d4c4642ce6f5166aa"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityMonitor.png",
+    "sha256": "23033b0f311496cbcf55df8c056111dc8c4bf57ebb1fcabf4b9e4326b79fa733"
+  },
+  {
+    "path": "src/BambuBar/UI/Components.cs",
+    "sha256": "787a09bc60aa29c297e7b573925bb988c3cdc17e2e5a58b9db99b12ca3109281"
+  },
+  {
+    "path": "src/BambuBar/UI/CrealityCoverView.cs",
+    "sha256": "8d4f46eb88527a9bf7dddc7dbc30f1463129e79ac2034a7d7a1ac47636df9209"
+  },
+  {
+    "path": "src/BambuBar/UI/Flex.cs",
+    "sha256": "35e6e19ad2e834c976f641b0b78d44ecc50737d36cc7c7f3747a0e3df28129ab"
+  },
+  {
+    "path": "src/BambuBar/UI/Icons.cs",
+    "sha256": "c4eb131d5aaa3493968b8f9c77e3d283c9cd1f9287b4aefa3d14e0cc4cfe5305"
+  },
+  {
+    "path": "src/BambuBar/UI/JobThumbnail.cs",
+    "sha256": "36de67777cece853856d0f0c206f84f5a7b269d586139becf4e066d68f17c8a0"
+  },
+  {
+    "path": "src/BambuBar/UI/Live.cs",
+    "sha256": "524d96d8a5a866cf36629ffd79420b833734f3d5932b70797e0e57fbb1e13742"
+  },
+  {
+    "path": "src/BambuBar/UI/Localization.cs",
+    "sha256": "3c2e6dab0f5784165a04738de9c80328a18586a02306cf65de08afa59def5be6"
+  },
+  {
+    "path": "src/BambuBar/UI/MenuPanel.cs",
+    "sha256": "c3159831e1405e6fbda17285e2c923554408527661020dc8a1caeb8f613460cc"
+  },
+  {
+    "path": "src/BambuBar/UI/PanelViews.cs",
+    "sha256": "f5d84281d17e8446760aad8dbc08837c02176ff243be28f11c995cddcf4bc39a"
+  },
+  {
+    "path": "src/BambuBar/UI/PrinterArt.cs",
+    "sha256": "21d5f8cd1ab4bcc6fcdc8a690286c4ba1bc759651ff88d50dfa14c1dea1f29af"
+  },
+  {
+    "path": "src/BambuBar/UI/PrinterModel3D.cs",
+    "sha256": "0e87e334adcfca6ecd9fbf086f7a7aa9a790f7e61a96d0508b3a499a4e4da46f"
+  },
+  {
+    "path": "src/BambuBar/UI/Theme.cs",
+    "sha256": "629bf6c2bc42d8f67b18dbbcdb6a473aae737a1068e89cb89d7769bd253fff97"
+  },
+  {
+    "path": "src/BambuBar/UI/ThemeGallery.cs",
+    "sha256": "8473e3d6fa9d6ab9ad5e7c6e57395a6fa1381c8f80c292fe25d0c9320d328bbe"
+  },
+  {
+    "path": "src/BambuBar/UI/TrayIconArt.cs",
+    "sha256": "691a40978bd0e955e716634341bb6286f78ed7c70763e2631dd94440cbacd9d9"
+  },
+  {
+    "path": "src/BambuBar/UI/Ui.cs",
+    "sha256": "67cf90a79f37bab2a7a513d9c0eaaa12ec7d6adc610a6db2280033d523784186"
+  },
+  {
+    "path": "src/BambuBar/Resources/CameraBridge/go2rtc.exe",
+    "sha256": "994aa42768d2d6e1bbcf561c85bf9c46cafa705a90a13537cd38be2faee287de"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/catalog.json",
+    "sha256": "8a6cf4d3fd539c3b18146d65ac4e39341f21be0d826cede31e2a71b6d44f9442"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality CR-10 SE_cover.png",
+    "sha256": "43123582a648a97d0c0dba56ec05912a877f5caf37968e6e8287ba338cc56a05"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality CR-10 Smart Pro_cover.png",
+    "sha256": "16c87243bec77bc18ffbc07957bdb9526557e221d501de0cc8f46db88614a519"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality CR-10 Smart_cover.png",
+    "sha256": "fb9c99994426a7edb25fe49cae8c3a29b365691d88aa54108ee13b7b257e744d"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality CR-10S Pro V2_cover.png",
+    "sha256": "9503c6b1572c24f2ce34e9ffa9b4e6e0231903187029eb27d7c22d812dddf76b"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality CR-10_cover.png",
+    "sha256": "86021882a5cbeb363c58c3dcab85e5210627e82d469eb4ec1a2e3d7355627fd6"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality CR-20 Pro_cover.png",
+    "sha256": "8c5ef310e7129a71886e59f8fd1259f3cf9d85278e401810079c2acff916ac01"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality CR-30_cover.png",
+    "sha256": "a3a29cf1e42a8634855dbce01f94143a0b4f67d4b8caf9f0ca29c807664ae36f"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality CR-6 SE_cover.png",
+    "sha256": "e146fd26cf9213d1bca15a8cbdd81723cdec4565e8c79cf8efceecb7b5aedf00"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality CR-M4 SE_cover.png",
+    "sha256": "12e4329ec0ed91b4ed9f2a871b294695879fcafe827c397412acf3aa2ded3587"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality CR-M4_cover.png",
+    "sha256": "41ae04af16bf19f7ba8c9324486e24d792d165d01b8ddcad47c793017b963b3d"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-2 Pro_cover.png",
+    "sha256": "561701e34ad50d39117d0c847fd9f7191a54b9f5038effddc551592d0cdede2e"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3 Max Neo_cover.png",
+    "sha256": "2e99b5f87b851c01ac07d56652447ca5cd12d2cdf877d02775480e2c5bcb46ea"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3 Max_cover.png",
+    "sha256": "11a69f420247f742a1b68c247df593266b21e87d7f275663731fbc66d10d43b1"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3 Neo_cover.png",
+    "sha256": "8973e1ba0ff47b857e1d8c910c3bb128d4fee13975aeccb64291658b48a3e6ab"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3 S1 Plus_cover.png",
+    "sha256": "59348fbd1ba86fc4e0ac753b9af9dc2d2542bca9a3b2df957a2435a2f983b50f"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3 S1 Pro_cover.png",
+    "sha256": "e110ba467e4814d9d1af55e9c77dd5fff4f76c1860619d7c19b5e3e4f3a4a7ab"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3 S1_cover.png",
+    "sha256": "54f2d4536604367abb7512a05f063ab964816752825727c82e9db93bbc74d9fe"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3 V2 Neo_cover.png",
+    "sha256": "87d56883a023ef33b8f44db54541f0bc9705f8b278dbca3904e07d62237f5b3c"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3 V2_cover.png",
+    "sha256": "2c107e36d8252b59ae9ed88ce3db62c7f6772246cb32676df189ce46b7882f3e"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3 V3 KE_cover.png",
+    "sha256": "da1fddeb80414c42db56cca823dc321dd676ae8eff27e7ea6734b12ca720817d"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3 V3 Mega_cover.png",
+    "sha256": "15bb86e3fb2c8fef5367157120f173cee383afead784d2fb7e9974b2f7b7cdfb"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3 V3 Neo_cover.png",
+    "sha256": "d5e5b9efdc210d29d313b861781a08d76c4434a7fb39f4ff6e40f3101b009757"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3 V3 Plus_cover.png",
+    "sha256": "5e60e75e9ea6bf9a2b81eb4c61cd06140f9813b9ea550c66f081da909eb10134"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3 V3 SE_cover.png",
+    "sha256": "0631c61503ebc5847612e12b942b42c5c522cd26a6e098efcb37edebc32f0145"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3 V3_cover.png",
+    "sha256": "58f4f7285847aa263e5c63297f760b00ed690dd2b4f7375dc411fca849e06136"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-3_cover.png",
+    "sha256": "7e29b0a03ce4028f9618b7ca4876905a569356c445949d501ca02bb521487ef3"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-5 Max_cover.png",
+    "sha256": "110407dda5d0ea9f91fb01b49c252a14ada87fd27b45cd177ec44cba82ab32cd"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-5 Plus_cover.png",
+    "sha256": "1aec05ef38423c22c5d05a6975c304ffc6ba82f340e71f29fb238167b09e6958"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Ender-5 S1_cover.png",
+    "sha256": "d15ca9ce013cc4515863cd11cc32f005956aa66e92d1be00d2e6bdc27a3a1e93"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality F031_cover.png",
+    "sha256": "7b9aca7d1bfeb2d1da9f53cdb2a39a3b5dada4bb868f541e87492ce09073513e"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality F1S_cover.png",
+    "sha256": "7b9aca7d1bfeb2d1da9f53cdb2a39a3b5dada4bb868f541e87492ce09073513e"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality GS-01_cover.png",
+    "sha256": "e588a91a83442c27bf6d2cdc55ea604a840bd55e9f6cf752bdb7df24ed1d1174"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality GS-02_cover.png",
+    "sha256": "bb10bffc5ec4a39384890b5a728aee6346f56947de7506baa58829715c2fb189"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality GS-03_cover.png",
+    "sha256": "8b658044fc4bb77f32817a4340023e1e166d4ab92423be324a4a1702da63ad44"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality GS-04_cover.png",
+    "sha256": "b71698c3d498029700124735dfd9bef6a0ee4e22e4aabdc07924b0f6fbd6a8be"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Hi_cover.png",
+    "sha256": "2d376942e07c8bf8c32149f27921e4e7bc7c14d8ae67ba1cc504d445bcd335b0"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K1 Max 2025_CFS-C_cover.png",
+    "sha256": "308f8f85381a50d08868e531068d787bc3631b0694a635c1ec77071bd609cbd2"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K1 Max_CFS-C_cover.png",
+    "sha256": "308f8f85381a50d08868e531068d787bc3631b0694a635c1ec77071bd609cbd2"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K1 Max_cover.png",
+    "sha256": "a31fd990dd58c5a00bf593c50ff6a03a35d69f1961628894e71d1fed03fd9eed"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K1 SE_CFS-C_cover.png",
+    "sha256": "8fd973ec00a57e31ee3788ada7adebe8ce53557afcfce9957cb567eac2c88195"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K1 SE_cover.png",
+    "sha256": "0f2829400dd53189616ec737b414d4f6601b9850bcccc37746f7ea4c80cfa812"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K1C 2025_CFS-C_cover.png",
+    "sha256": "f0d6e15b13b2b6480b2680d7b96a021b546982c7dac53f01f3a29bdc3483fc86"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K1C_CFS-C_cover.png",
+    "sha256": "f0d6e15b13b2b6480b2680d7b96a021b546982c7dac53f01f3a29bdc3483fc86"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K1C_cover.png",
+    "sha256": "3e159c553c1a7268d74054e4475bd0d1bcb211876f88023ef70530bc01d9e2f3"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K1_CFS-C_cover.png",
+    "sha256": "b8dd6e5ce33bef88acd3485688b55b775c4211b7849a69b38bc565357a243dc9"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K1_cover.png",
+    "sha256": "5dd48d96d67990dc88baf446975dfb924e047197838e7522bd0c45c8e9e38d86"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K2 Plus_cover.png",
+    "sha256": "df1e4dafe9fee018c2204ace3c12cbe76b9a39613ad4ca670c1681c322d084dc"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K2 Pro_cover.png",
+    "sha256": "4125a21fe617856e3f763e66e79342fe296637860e022e48b8e4e4aa101b6d5d"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K2 SE_cover.png",
+    "sha256": "3804ef44b5cd1c4a14e94d7932adac582f234d4d2a965dfca60ef3df3e6799fa"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K2_cover.png",
+    "sha256": "a1ae615bc85c50ab693ae9edc23ec37f7d845c4dfccc8bd6c0fd74533f43894f"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality K3_cover.png",
+    "sha256": "e9264db92d40008b8ff283818dbe631e3d15d37f69b87e9fd8115700671d8c4e"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality mBox_cover.png",
+    "sha256": "e32da2cc8c5f2cf8c24b856fc2111a8d3a2384239678688eb3c9ad39107569c2"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Sermoon D3 Pro_cover.png",
+    "sha256": "2393de99b35e4dbbd9ea7aed8f87d430faa8ed3edb434e93d7a04204e53a79d1"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Sermoon D3_cover.png",
+    "sha256": "788d666d10de226768b5c64e704540750ea0111b1adc35d7890975a912430824"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Sermoon M300_cover.png",
+    "sha256": "292e8f08e176e6cf813156779bbe0efbf8b906708e3d833174d7faab8011be33"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Sermoon V1 Pro_cover.png",
+    "sha256": "f9821d6cc31b495684e97d74fd8edf452ac2d605314b43f7f14020fbe2290a45"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Sonic_Ender-3 S1_cover.png",
+    "sha256": "ceb5944e66bb28549715719b5a7660272d58d1b28843bb948e9c773d3f82045d"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Sonic_Ender-5 S1_cover.png",
+    "sha256": "3013aa127e14a28944b4d8b1779bc362232014c79df7326f73ad718847b0067a"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/Creality Z2_cover.png",
+    "sha256": "79d9983298abd88c6122402cce5c2a3f03aa9291c97fdedf575230be92a23f8e"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/SPARKX i7_cover.png",
+    "sha256": "92df1563db56d01152eaadc224762eb4de90bbd96ff53e34eb219713149b07e5"
+  },
+  {
+    "path": "src/BambuBar/Resources/CrealityCovers/SPARKX i8_cover.png",
+    "sha256": "c777d487cf0ea8f28afa1146165a82d90e5ce04848e9e47af2b15000e6ddefc3"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/bedSlinger-bare.png",
+    "sha256": "8ee21bd13d76d85f625127b6438965ab504e8cb8fe4671731f804981ed1fe9bb"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/bedSlinger-baredark.png",
+    "sha256": "d121def0793154824c90f84f00872e4210bc3487d0068fbb28f2b9907e2a3f83"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/bedSlinger-body.png",
+    "sha256": "e552ee39d85eb9455b93a10b22c6126bab19ea6a361ad2837d33a490ce93375e"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/bedSlinger-dark.png",
+    "sha256": "f855388dac31d967cf5456f660ffca7e798e18301d4d207db092a5f197e40ae6"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/bedSlinger-part.png",
+    "sha256": "9bcb5d9c68c6939d127002fc1716f41f71148690fb1067e507a584bbacf8ba12"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/bedSlinger-spool0.png",
+    "sha256": "41ef61679c8053dab323a153de6de249b78625e742cff882fc14fb0f8573b51d"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/bedSlinger-spool1.png",
+    "sha256": "2263c179d687b3c65bc61ad361d1135a7d6a15993cb3bd8806c0356d5ae58f36"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/bedSlinger-spool2.png",
+    "sha256": "b0ed76f9641f3adedbb5ab84c4398011ee68b6947af7b8f212e2bbc724d7a7a6"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/bedSlinger-spool3.png",
+    "sha256": "303ee14abff241d7541c1412909e44c524f71f719c4c44150f7f3ec742071eba"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/bedSlinger.json",
+    "sha256": "b9893b2c2f2205b874fcca52a56604df3ebab1196516004e550c8e6ac2982bb7"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/bedSlinger.mesh.json.gz",
+    "sha256": "de0746944e448fa7c255733e04085e96cb674c14c4f677fc0ee7b05df2843947"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/enclosed-bare.png",
+    "sha256": "f8cbfdd7bd66922e59d2585c2dc0ef39c8649a85dfb358a34fec2e9fa29c5955"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/enclosed-baredark.png",
+    "sha256": "e876cbb888a6794822c35074925b89da415a65a60395a55ec5e789b11fbfdf91"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/enclosed-body.png",
+    "sha256": "691e437d92e83968676e1287e08799a4466dc66a3522c555d32b6079801c5e73"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/enclosed-dark.png",
+    "sha256": "5ce872ab58ac6736e8ed19d3128944b1277118f4a279ae31716e3aef0e1c88b9"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/enclosed-part.png",
+    "sha256": "ee18b85eaeab2e50455da3759ff60a306ef1353fa8c834e1245128cbe3af96ca"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/enclosed-sheen.png",
+    "sha256": "13821a2652791c76d36fd017215073168b213c6e9fe666a81774194a188d76a4"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/enclosed-spool0.png",
+    "sha256": "7d3bb5cb541ce51ad399429da3dd51d1be5a269b8ef41f9e20a5836df17fc9e0"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/enclosed-spool1.png",
+    "sha256": "748af7c4d6e079ab480b8b09eaecd17db764b073486e824d63bd3d19564ea988"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/enclosed-spool2.png",
+    "sha256": "4c7397c700d529f39125ec105bd52826e938857b8fdfe08cad9a9658301f4315"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/enclosed-spool3.png",
+    "sha256": "d4964877b6efd6e351d4ea1c73119cfc740b68581bb52def11903960ff08a8cc"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/enclosed.json",
+    "sha256": "8d9d8f934c28990e91b094c59c486de2f8c9917f107f4ab8ea35fc30e671988d"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/enclosed.mesh.json.gz",
+    "sha256": "ca0ae9536ab3831b9ca1b7a94934b8c411bf53f43d447744fc3eba8389a27b47"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/mini-bare.png",
+    "sha256": "784c8dc796d41a02bc5565fbf184eb3ed161f3eddc2d6993214d335b1cdd2c18"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/mini-baredark.png",
+    "sha256": "72b2d919aceea875f0933146fa14ef1a2e50b456b8b2b78555b90c0299dc2039"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/mini-body.png",
+    "sha256": "74b3a1fd1e7cd497c307015c181f810fb43e353b4f0e022dd2a1eef7b08fa113"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/mini-dark.png",
+    "sha256": "20f51ff1ef6942a24d2a29324b67ca43e031906da23594a8114c9aaa093ac95a"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/mini-part.png",
+    "sha256": "678224b07a46f7bb6a64e28acb6b3a67320a66e464606343d7b34d92547a9a2b"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/mini-spool0.png",
+    "sha256": "7d09495fb4afa00c43b7ac2f85f80307d407afd33c2603de59cb773cb80422c6"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/mini-spool1.png",
+    "sha256": "acbef5d73a242017217f974b85fac392defc976df39b89b4377b9852e8d88b96"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/mini-spool2.png",
+    "sha256": "898f5ba4118bde8029897552f483e72c87260ed1384bf054dbbbcd055369668f"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/mini-spool3.png",
+    "sha256": "9c3aed62d5dbc1c312b28bed07ad55ad64f48f04c64cda813d5def535697711c"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/mini.json",
+    "sha256": "4da6a5f4f83dd68a5df5f4428bdf25d5dcf8c9eb1d7fe12e0b7f6e7b03344b14"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/mini.mesh.json.gz",
+    "sha256": "6c20fdab32084061ec4240939e8d9c4942e1f0046432f851711373140fab5d03"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/openFrame-bare.png",
+    "sha256": "0926206a33becb93a17a7e0e9095b3cca9ef0d896711ff964004e35a328bb2d7"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/openFrame-baredark.png",
+    "sha256": "473a0de8dadf110337046ace922910c6465b09729317c229934ca419aa67da0d"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/openFrame-body.png",
+    "sha256": "f3256c8e026d31e0539808a57375f9e01b06e50bb95af42781b18d6189c5cd2a"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/openFrame-dark.png",
+    "sha256": "da00d04ac681abc5e519379be9d1733cd50a26e604599731501034e1d848db31"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/openFrame-part.png",
+    "sha256": "66f1c6889b366f30f18c9ac1067f731f4c73b14c7823012748e398821de94e76"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/openFrame-spool0.png",
+    "sha256": "4e22b281ddee042409bac9a9c928b95376767e3406fb94d8fbcb6bb3621a61a8"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/openFrame-spool1.png",
+    "sha256": "e7760d24ac13473d06bd5bd4441eccacca1b6e8bc5bb119540913299c330bffb"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/openFrame-spool2.png",
+    "sha256": "9b851561011f5066ea094b6920dae82d4c34fe7a69655ffec12a13b9caffffd4"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/openFrame-spool3.png",
+    "sha256": "23fc55978ed88b67c78a5e047162674502c9df244956f22ded617464fe7b793a"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/openFrame.json",
+    "sha256": "8de108ebd95f7043617dd97cb0d05b58f24d7bcb4d898bbf85e734d41ad8ae61"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/openFrame.mesh.json.gz",
+    "sha256": "ecacc517263f8c6896261a487441c95d889db72c21287c8f55c3111daf7ca653"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/wide-bare.png",
+    "sha256": "de6cecccf5ad3578e4a87fb2731a04cbc7c1c0a92003c67a2536e99ddded0f72"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/wide-baredark.png",
+    "sha256": "ef170ea6bc8712055dfb3c276e1ece0fd1c51acf3bcdd6f231f2f76e06839bcb"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/wide-body.png",
+    "sha256": "dd03d47fd58a33b0dd417da344065a750afece28feb423e989ce110570a84af7"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/wide-dark.png",
+    "sha256": "90f9868dc9e4ca633a4187f526d4b47c7fe8e260a0c6cea3e8cfec596c70f178"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/wide-part.png",
+    "sha256": "b88ad46e6218ba2d77cfae280e231ee04fe8061dc5e26d02442893e2c5e5ee8b"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/wide-sheen.png",
+    "sha256": "d8a2ee2cb81ce640fce57259a2fb9367259f10915d8132d222e3b24190911f46"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/wide-spool0.png",
+    "sha256": "769438a145d85fdad820fdd40b6fb08384cdb5db5074355a7c1d3da36d6a9e78"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/wide-spool1.png",
+    "sha256": "ad41b1fda24fc7875aa682a4e5ec0d9c34c252e0ca8697d7dff6ae6a055a52f4"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/wide-spool2.png",
+    "sha256": "43763c801afeb11061635e72846022b81ceb7773faeb8781a7c554896d1b2f37"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/wide-spool3.png",
+    "sha256": "f339e818416115096f3535acd034fa81275cd7f7255a4e2b641275bd71624987"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/wide.json",
+    "sha256": "2a5499e29f00a7c700fcd08e68ce7ddadd1ac176995784f31b738cfa31061068"
+  },
+  {
+    "path": "src/BambuBar/Resources/Printers/wide.mesh.json.gz",
+    "sha256": "2645a8417a215851a118bc01703260d39de9daec03206045c7fb02d7ac289cdf"
+  },
+  {
+    "path": "src/BambuBar/UI/Pages/AboutPage.cs",
+    "sha256": "92ffbdc01ecfe8322dd0d1ef9d78284af4cd4941791dcea195aafe528dc5ef6e"
+  },
+  {
+    "path": "src/BambuBar/UI/Pages/FilamentPage.cs",
+    "sha256": "b3ac2a4ae19be866fbc3d0bb09ada54599cf33e23797a480fca1674f58caf1b6"
+  },
+  {
+    "path": "src/BambuBar/UI/Pages/FleetPage.cs",
+    "sha256": "2867ee6fab4fc33e8af5487a99200b1a02b179749cf061ff858caa3ffd3a0621"
+  },
+  {
+    "path": "src/BambuBar/UI/Pages/OverviewPage.cs",
+    "sha256": "afeb89b0624fcaa977f0ced0595a2372114abb6c2ae1d0d4b8389235c7cde427"
+  },
+  {
+    "path": "src/BambuBar/UI/Pages/PageKit.cs",
+    "sha256": "4fbe6e971bb3302fde2b9d35400463f3c2bfff211e7b5fe61f98399c15d7934b"
+  },
+  {
+    "path": "src/BambuBar/UI/Pages/SettingsPage.cs",
+    "sha256": "24a86706fad84b90f5721699c9d6088ed09858942b2910ed19e6c603d6d07534"
+  },
+  {
+    "path": "src/BambuBar/UI/Pages/SetupPage.cs",
+    "sha256": "5857d22149008632c6a8dd17139fe990288deb6ad9db2dcd43d24ff0727bdcef"
+  },
+  {
+    "path": "src/BambuBar/UI/Pages/WidgetsPage.cs",
+    "sha256": "b00077d3a4418dc43e6f1e13f21317797fec306b8c93ad69027f4e2d3155f761"
+  },
+  {
+    "path": "src/BambuBar/UI/Widgets/WidgetSize.cs",
+    "sha256": "f461a6de3413a288110571561ed47b2adbc6eef64d9e1c62b7e12905a4897cb9"
+  },
+  {
+    "path": "src/BambuBar/UI/Widgets/WidgetViews.cs",
+    "sha256": "442c6376b3b83bd1d483bacb8777ad983d467e63107ba301d2e74975cf1d04b2"
+  },
+  {
+    "path": "src/BambuBar.Core/Models/PrinterModel.cs",
+    "sha256": "36d835e258821f668343139869bb077f9a124f232193b2055e7914225225b0f1"
+  },
+  {
+    "path": "src/BambuBar.Core/Models/PrinterStatus.cs",
+    "sha256": "e3cbb88ce8a92256832b928a0680765ae72aa0581473479a9b82230049c05033"
+  },
+  {
+    "path": "src/BambuBar.Core/Models/SharedSnapshot.cs",
+    "sha256": "0cce8a3f7f6cac6e4d1fbf3aa581ce87373024c25a87fcbc08c5cd99892a1b3f"
+  },
+  {
+    "path": "src/BambuBar.Core/Models/ValueList.cs",
+    "sha256": "4a7b4b645627c7e579c6608fab281944fa85ce3d2f67648c87bacf71ddca60a1"
+  },
+  {
+    "path": "src/BambuBar.Core/Protocol/BambuTrust.cs",
+    "sha256": "f7ca0bd9569c1774b5cb536c62b81214e1003d7bf1e3259bdea259eafd2af1d6"
+  },
+  {
+    "path": "src/BambuBar.Core/Protocol/Catalogs.cs",
+    "sha256": "286ab7baed02cf2fd4de8d7393f40032f6ca1b176c7480cff5f3a3237db34d98"
+  },
+  {
+    "path": "src/BambuBar.Core/Protocol/CrealityErrors.cs",
+    "sha256": "32e522492e74478700a7305cc16007d2320fde928fb18b9ffae6251954434771"
+  },
+  {
+    "path": "src/BambuBar.Core/Protocol/CrealityReportParser.cs",
+    "sha256": "cb900f084d38f007054732a37af98642459841417eaf95494d5e66596d871691"
+  },
+  {
+    "path": "src/BambuBar.Core/Protocol/Discovery.cs",
+    "sha256": "a4924f522934a2bcd21a9b245f16f19617f9761db2a6ed980d7cef35b8eae022"
+  },
+  {
+    "path": "src/BambuBar.Core/Protocol/MqttClient.cs",
+    "sha256": "ed22dba79e7d02907389992f395a5082fadb1090e6d2f348bf45cf52e33873da"
+  },
+  {
+    "path": "src/BambuBar.Core/Protocol/PrinterConnection.cs",
+    "sha256": "5df2a5a0b80ad0fc34089319e913caa311dc36120c7126600879eafa1da46c6f"
+  },
+  {
+    "path": "src/BambuBar.Core/Protocol/ReportParser.cs",
+    "sha256": "17507d67232cc15c0d043e3c423d82e04d78299bdaafdd4255d9991b1c8a565d"
+  },
+  {
+    "path": "src/BambuBar.Core/Protocol/SlicerImport.cs",
+    "sha256": "659fce94764e3bce47626a614dcd81eac551eb7c840ce36a0fa1dd4524ebb178"
+  },
+  {
+    "path": "src/BambuBar.Core/Resources/creality-errors-en.json",
+    "sha256": "0730b41a3382f631f3b298d635db88d69fddd66257c920a790e6b9af758e3d60"
+  },
+  {
+    "path": "src/BambuBar.Core/Resources/filaments.json",
+    "sha256": "fdbabf23f234715e152bc33579140c57a14ec28442dab262462782ba66ec887d"
+  },
+  {
+    "path": "src/BambuBar.Core/Resources/hms_en.json",
+    "sha256": "bf77bf2dbc10b5ef150ad208cddcd3b650d704efb3dbddf1b967d103bf8b8797"
+  },
+  {
+    "path": "src/BambuBar.Core/Services/DemoDriver.cs",
+    "sha256": "afd555a6f6749db11d88b77a5f62c1a758057c4fb521b3fe5c81ea2ec080c337"
+  },
+  {
+    "path": "src/BambuBar.Core/Services/HistoryStore.cs",
+    "sha256": "9f5bdc83242e337427ec97843292113d0dbd2df04bb7d5c43d04bfc4cb108e8b"
+  },
+  {
+    "path": "src/BambuBar.Core/Services/Interfaces.cs",
+    "sha256": "11e32385e344b6c45b5f2e05554ca9ba1194e9f94e5a6b44d58343b624ac3d67"
+  },
+  {
+    "path": "src/BambuBar.Core/Services/MainThread.cs",
+    "sha256": "5efdfb22c6c85fc1fc65e67599dd05b37d0cc75953878b22937ef381e8c00559"
+  },
+  {
+    "path": "src/BambuBar.Core/Services/PrinterMedia.cs",
+    "sha256": "9400573ef7f673ac5cb6b406226617a5ff6ceec78410ca6f48640eaaadaeff63"
+  },
+  {
+    "path": "src/BambuBar.Core/Services/PrinterSession.cs",
+    "sha256": "1232d070e540d2923290bc1925c5f52a2d9932138b1aa48b48b298761a85774a"
+  },
+  {
+    "path": "src/BambuBar.Core/Services/PrinterStore.cs",
+    "sha256": "71b2b15e90b7aaa9ca28cb0fdefc18c5a99db1e86889c6f4e29097cd861fede8"
+  },
+  {
+    "path": "src/BambuBar.Core/Services/Probe.cs",
+    "sha256": "9b0717b4113b53fd11eb109b28029380c3b5f8f1039b62a8ea2640cba0197ff9"
+  },
+  {
+    "path": "src/BambuBar.Core/Services/Settings.cs",
+    "sha256": "3bdd3cfee283dfae6fcfb8f9a761eb6c9a83a2ea253611610dee256af855a418"
+  },
+  {
+    "path": "src/BambuBar.Core/Services/UpdateChecker.cs",
+    "sha256": "f9df8349e06c6d03603e2f891cf608151e02efd10f2653c89975babe0caf8c18"
+  },
+  {
+    "path": "src/BambuBar.Core/Resources/Certificates/bambu-ca.pem",
+    "sha256": "36f2bcee347ec7adce719b5fd350099591a4d3d0ec4e039c7019890d78e152a0"
+  },
+  {
+    "path": "src/BambuBar.Core/Resources/Certificates/bambu-n6.pem",
+    "sha256": "9f0fa015ab75ad406ff22ed770f9168c40ba92889fc6ac7f388eb79bd7bf003c"
+  },
+  {
+    "path": "src/BambuBar.Core/Resources/Certificates/bambu-n7.pem",
+    "sha256": "d08f42719d1ec04c0f8e7d32a208f96fedbdfdc12ae9ca6e63bb13000397d60d"
+  },
+  {
+    "path": "src/BambuBar.Core/Resources/Certificates/bambu-o1c2.pem",
+    "sha256": "60a45afe6e1ce9bc031e97422da409d9e2e2fcd6f58650a776933cd8bcf8de90"
+  },
+  {
+    "path": "tests/BambuBar.Core.Tests/BambuBar.Core.Tests.csproj",
+    "sha256": "4521228d5af482920560b4c9e55263492fe84da680b4c8f0c13b9e019444ce3a"
+  },
+  {
+    "path": "tests/BambuBar.Core.Tests/ConnectionTests.cs",
+    "sha256": "9d477d6eb8f62b493ab1629d4cc87e3ebc7c983486059ea18012629beb4d6fe3"
+  },
+  {
+    "path": "tests/BambuBar.Core.Tests/EmulatorFixture.cs",
+    "sha256": "dad238a6218b8488c235cceedc1741e35682da4498caf8270d18e6777c62571a"
+  },
+  {
+    "path": "tests/BambuBar.Core.Tests/MainThreadFixture.cs",
+    "sha256": "1a081e3a20af38203d6a92bbc125e6b5724f519e7831358c836919b169cb64fc"
+  },
+  {
+    "path": "tests/BambuBar.Core.Tests/ProbeTests.cs",
+    "sha256": "4c293742eb04e918edea00bbf5de5f5ec017e777b53f85a3ed4cd23706020f3b"
+  },
+  {
+    "path": "tests/BambuBar.Core.Tests/ReportParserTests.cs",
+    "sha256": "6c55a4a7a6d02c8d5651e7476a33140847ef2255f088937b8d6128124a600b54"
+  },
+  {
+    "path": "tests/BambuBar.Core.Tests/SlicerImportTests.cs",
+    "sha256": "8746025ed8403acbd299a22961d5111aaf43343fc2bfbc6a3c66914ed065dc39"
+  },
+  {
+    "path": "tests/BambuBar.Core.Tests/StoreTests.cs",
+    "sha256": "c7e73a9b5ee4a51d0c003efdafab08d4bcbab4801d494860202ea82a3b4cf2e4"
+  },
+  {
+    "path": "tests/BambuBar.Core.Tests/TrustTests.cs",
+    "sha256": "730ba0a51656c5fdaef6a1b8d5f3435bd2851a785393a13e07acc8e43c4f8743"
+  },
+  {
+    "path": "tests/CrealityBar.Verification/CrealityBar.Verification.csproj",
+    "sha256": "c6cf9b9dc04b8e48297e1e78d59abb0413355595c8fff27e1f3c765dc84ed8b2"
+  },
+  {
+    "path": "tests/CrealityBar.Verification/Program.cs",
+    "sha256": "af2c56ec034c802fa011ecfb594218627b9cc3915c0722fd820fdc4b7a147376"
+  }
+]

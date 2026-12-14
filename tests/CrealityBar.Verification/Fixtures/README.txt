@@ -1,0 +1,1 @@
+Recorded protocol samples sanitized for developer handoff. Numeric telemetry and material/color fields retained. Device identifiers, job names, RFID strings and unnecessary config removed. Original job images are not shipped: thumbnail tests use synthetic in-memory PNG data. Default tests are offline.

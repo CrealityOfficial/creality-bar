@@ -1,0 +1,9 @@
+<Project>
+  <!-- Normal developer machines use the SDK compiler. Opt in only on the affected Windows build host. -->
+  <PropertyGroup Condition="'$(UseCompatibilityCompiler)' == 'true'">
+    <CompatibilityCompilerPath Condition="'$(CompatibilityCompilerPath)' == ''">$(MSBuildThisFileDirectory).tools/roslyn-5.9.0/tasks/net472</CompatibilityCompilerPath>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <CscToolPath>$(CompatibilityCompilerPath)</CscToolPath>
+    <CscToolExe>csc.exe</CscToolExe>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,287 @@
+{
+  "data": {
+    "result": {
+      "status": {
+        "print_stats": {
+          "filename": "",
+          "total_duration": 0,
+          "print_duration": 0,
+          "filament_used": 0,
+          "state": "standby",
+          "message": "",
+          "info": {
+            "total_layer": null,
+            "current_layer": null
+          },
+          "power_loss": 0,
+          "z_pos": 5.034629333333333
+        },
+        "filament_rack": {
+          "vender": "-1",
+          "color_value": "-1",
+          "material_type": "-1",
+          "remain_material_color": "00A2989",
+          "remain_material_type": "101001",
+          "remain_material_velocity": 575
+        },
+        "box": {
+          "filament": 1,
+          "state": "connect",
+          "auto_refill": 1,
+          "enable_end_print_cut": 0,
+          "enable": 1,
+          "filament_useup": 1,
+          "same_material": [
+            [
+              "101001",
+              "0000000",
+              [
+                "T1A"
+              ],
+              "PLA"
+            ],
+            [
+              "101001",
+              "0FFFFFF",
+              [
+                "T1B"
+              ],
+              "PLA"
+            ],
+            [
+              "001001",
+              "0ff1e1e",
+              [
+                "T1C"
+              ],
+              "PLA"
+            ],
+            [
+              "101001",
+              "00A2989",
+              [
+                "T1D"
+              ],
+              "PLA"
+            ]
+          ],
+          "map": {
+            "T1A": "T1A",
+            "T1B": "T1B",
+            "T1C": "T1C",
+            "T1D": "T1D",
+            "T2A": null,
+            "T2B": null,
+            "T2C": null,
+            "T2D": null,
+            "T3A": null,
+            "T3B": null,
+            "T3C": null,
+            "T3D": null,
+            "T4A": null,
+            "T4B": null,
+            "T4C": null,
+            "T4D": null,
+            "T5A": null,
+            "T5B": null,
+            "T5C": null,
+            "T5D": null,
+            "T6A": null,
+            "T6B": null,
+            "T6C": null,
+            "T6D": null,
+            "T7A": null,
+            "T7B": null,
+            "T7C": null,
+            "T7D": null,
+            "T8A": null,
+            "T8B": null,
+            "T8C": null,
+            "T8D": null,
+            "T9A": null,
+            "T9B": null,
+            "T9C": null,
+            "T9D": null,
+            "T10A": null,
+            "T10B": null,
+            "T10C": null,
+            "T10D": null,
+            "T11A": null,
+            "T11B": null,
+            "T11C": null,
+            "T11D": null,
+            "T12A": null,
+            "T12B": null,
+            "T12C": null,
+            "T12D": null,
+            "T13A": null,
+            "T13B": null,
+            "T13C": null,
+            "T13D": null,
+            "T14A": null,
+            "T14B": null,
+            "T14C": null,
+            "T14D": null,
+            "T15A": null,
+            "T15B": null,
+            "T15C": null,
+            "T15D": null,
+            "T16A": null,
+            "T16B": null,
+            "T16C": null,
+            "T16D": null
+          },
+          "T1": {
+            "state": "connect",
+            "filament": "A",
+            "temperature": "0",
+            "dry_and_humidity": "0",
+            "filament_detected": "None",
+            "measuring_wheel": 31497.134765625,
+            "version": "2.2.6",
+            "sn": "TEST-REDACTED",
+            "mode": "0",
+            "vender": [
+              "00000000000000000000000000000000",
+              "00000000000000000000000000000000",
+              "unknown",
+              "00000000000000000000000000000000"
+            ],
+            "remain_len": [
+              "75",
+              "64",
+              "90",
+              "79"
+            ],
+            "color_value": [
+              "0000000",
+              "0FFFFFF",
+              "0ff1e1e",
+              "00A2989"
+            ],
+            "material_type": [
+              "101001",
+              "101001",
+              "001001",
+              "101001"
+            ],
+            "uuid": "TEST-REDACTED",
+            "change_color_num": [
+              "0",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "xyz_offset": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null
+              ]
+            ],
+            "type": "CFS-Nano",
+            "gear_state": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          "need_flush_after_error": false,
+          "is_online": true,
+          "status": 0,
+          "err_status": 0,
+          "slot_status": {},
+          "err_slot_status": null
+        },
+        "virtual_sdcard": {
+          "file_path": null,
+          "progress": 0,
+          "is_active": false,
+          "file_position": 0,
+          "file_size": 0,
+          "first_layer_stop": false,
+          "layer": 0,
+          "layer_count": 0,
+          "run_dis": -30,
+          "bed_mesh_calibate_state": false,
+          "cur_print_data": {
+            "end_time": 1795080244.989915,
+            "filament_used": 1482.99625,
+            "filename": "fixture-job.gcode",
+            "metadata": {
+              "uuid": "TEST-METADATA"
+            },
+            "print_duration": 563.0551780179958,
+            "start_time": 1795079528.9093857,
+            "status": "cancelled",
+            "total_duration": 585.9537246130058
+          }
+        },
+        "extruder": {
+          "temperature": 139.64,
+          "target": 140,
+          "power": 0.12124987800616721,
+          "can_extrude": true,
+          "extrude_below_min_temp_err_is_report": false,
+          "nozzle_diameter": 0.4,
+          "filament_diameter": 1.75,
+          "pressure_advance": 0.037772,
+          "smooth_time": 0.04
+        },
+        "extruder1": {
+          "temperature": 140.06,
+          "target": 140,
+          "power": 0.09492046667067063,
+          "can_extrude": true,
+          "extrude_below_min_temp_err_is_report": false,
+          "nozzle_diameter": 0.4,
+          "filament_diameter": 1.75
+        },
+        "extruder2": {
+          "temperature": 140.01,
+          "target": 140,
+          "power": 0.11338565241218397,
+          "can_extrude": true,
+          "extrude_below_min_temp_err_is_report": false,
+          "nozzle_diameter": 0.4,
+          "filament_diameter": 1.75
+        },
+        "extruder3": {
+          "temperature": 140.03,
+          "target": 140,
+          "power": 0.08672139962143179,
+          "can_extrude": true,
+          "extrude_below_min_temp_err_is_report": false,
+          "nozzle_diameter": 0.4,
+          "filament_diameter": 1.75
+        }
+      }
+    }
+  }
+}
