@@ -105,12 +105,26 @@ internal static class Snapshots
             window.Show();
             foreach(var theme in Theme.Themes)
             {
-                var gallery=ThemeGallery.Build();gallery.Width=760;
+                var gallery = new Live(() => 0, ThemeGallery.Build) { Width = 760 };
                 // Use the real selector button, not just a direct setter.
                 var container=new Window{Content=gallery,Left=-20000,Top=-20000,ShowActivated=false,ShowInTaskbar=false,SizeToContent=SizeToContent.WidthAndHeight};
                 container.Show();await Settle();
                 var button=Walk(gallery).OfType<Tap>().First(b=>System.Windows.Automation.AutomationProperties.GetName(b).StartsWith(L10n.T(theme.Name),StringComparison.Ordinal));
+                Live.Invalidate(); // A printer update may already have queued a background rebuild.
                 button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                await gallery.Dispatcher.InvokeAsync(() =>
+                {
+                    var selectedName = L10n.T(theme.Name) + " \u00b7 " + L10n.T("Selected");
+                    Check(Walk(gallery).OfType<Tap>().Any(b => System.Windows.Automation.AutomationProperties.GetName(b) == selectedName),
+                        "Selector updates before render: " + theme.Id);
+                    if (!BambuBar.Platform.Native.IsWindows11)
+                    {
+                        var caption = Walk(window).OfType<DockPanel>().Single(panel => panel.Name == "ThemedCaption");
+                        var expected = SystemParameters.HighContrast ? SystemColors.WindowColor : theme.IsDark ? Colors.Black : Colors.White;
+                        Check(caption.Background is SolidColorBrush brush && brush.Color == expected,
+                            "Windows 10 caption updates before render: " + theme.Id);
+                    }
+                }, DispatcherPriority.Render);
                 await Settle();container.Content=null;container.Close();
                 Check(Theme.Current.Id==theme.Id,"Selector changes theme: "+theme.Id);
                 SettingsStore.Shared=new SettingsStore(tempSettings);Theme.Read();

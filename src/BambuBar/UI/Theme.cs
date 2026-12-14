@@ -43,7 +43,10 @@ public static class Theme
     {
         if(!Themes.Any(t=>t.Id==id))return;
         SettingsStore.Shared.Set("colorTheme",id);
-        _selected=id;Version++;Changed?.Invoke();Live.Invalidate(force:true);
+        if (_selected == id) return;
+        _selected = id;
+        Version++;
+        Changed?.Invoke();
     }
     public static IDisposable Override(bool? dark)
     {

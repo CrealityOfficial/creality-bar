@@ -156,7 +156,7 @@ internal sealed class AppHost : IShell
     private void OnThemeChanged()
     {
         ApplyTheme();
-        Live.Invalidate();
+        Live.InvalidateTheme();
         UpdateTrayIcon(force: true);
     }
 

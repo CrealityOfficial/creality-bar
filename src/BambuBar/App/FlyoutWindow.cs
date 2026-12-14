@@ -131,7 +131,8 @@ internal sealed class FlyoutWindow : Window
     private void ApplyTheme()
     {
         if (Handle == IntPtr.Zero) return;
-        _acrylic = Backdrop.Apply(this, Backdrop.Kind.Acrylic, Theme.Dark);
+        Backdrop.SetDark(Handle, Theme.Dark);
+        _acrylic = Backdrop.Apply(this, Backdrop.Kind.Acrylic);
         // Without acrylic the panel gets the flyout colour and a hairline, as on Windows 10.
         _frame.Background = Theme.Brush(Theme.FlyoutColor);
         _frame.BorderBrush = Theme.Fill(0.12);

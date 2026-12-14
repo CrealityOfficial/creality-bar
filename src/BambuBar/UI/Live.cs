@@ -14,7 +14,7 @@ namespace BambuBar.UI;
 public sealed class Live : ContentControl
 {
     private static readonly List<WeakReference<Live>> All = [];
-    private static bool _scheduled;
+    private static DispatcherOperation? _pendingFlush;
 
     private readonly Func<object?> _key;
     private readonly Func<UIElement?> _build;
@@ -70,14 +70,23 @@ public sealed class Live : ContentControl
     public static void Invalidate(bool force)
     {
         if (force) { lock (All) foreach (var weak in All) if (weak.TryGetTarget(out var live)) live._stale = true; }
-        if (_scheduled) return;
-        _scheduled = true;
-        Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, Flush);
+        ScheduleFlush(DispatcherPriority.Background);
+    }
+
+    // Apply the palette before the next render even if a printer update already queued a background rebuild.
+    internal static void InvalidateTheme() => ScheduleFlush(DispatcherPriority.DataBind);
+
+    private static void ScheduleFlush(DispatcherPriority priority)
+    {
+        if (_pendingFlush is null)
+            _pendingFlush = Dispatcher.CurrentDispatcher.BeginInvoke(priority, Flush);
+        else if (_pendingFlush.Priority < priority)
+            _pendingFlush.Priority = priority;
     }
 
     private static void Flush()
     {
-        _scheduled = false;
+        _pendingFlush = null;
         List<Live> live = [];
         lock (All)
         {

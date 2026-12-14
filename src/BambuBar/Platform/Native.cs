@@ -122,7 +122,8 @@ internal static partial class Native
     }
 
     public const int MONITOR_DEFAULTTONEAREST = 2;
-    public const int SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40;
+    public const int SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10,
+        SWP_FRAMECHANGED = 0x20, SWP_SHOWWINDOW = 0x40;
     public static readonly IntPtr HWND_BOTTOM = new(1), HWND_TOPMOST = new(-1), HWND_NOTOPMOST = new(-2);
     public const int GWL_EXSTYLE = -20;
     public const int WS_EX_TOOLWINDOW = 0x80, WS_EX_APPWINDOW = 0x40000, WS_EX_NOACTIVATE = 0x08000000;
@@ -201,8 +202,10 @@ internal static partial class Native
 
     // MARK: - Desktop Window Manager
 
-    public const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20, DWMWA_WINDOW_CORNER_PREFERENCE = 33, DWMWA_BORDER_COLOR = 34,
-        DWMWA_SYSTEMBACKDROP_TYPE = 38;
+    public const int DWMWA_USE_IMMERSIVE_DARK_MODE_LEGACY = 19, DWMWA_USE_IMMERSIVE_DARK_MODE = 20,
+        DWMWA_WINDOW_CORNER_PREFERENCE = 33, DWMWA_BORDER_COLOR = 34, DWMWA_CAPTION_COLOR = 35,
+        DWMWA_TEXT_COLOR = 36, DWMWA_SYSTEMBACKDROP_TYPE = 38;
+    public const int DWMWA_COLOR_DEFAULT = -1;
     public const int DWMSBT_NONE = 1, DWMSBT_MAINWINDOW = 2, DWMSBT_TRANSIENTWINDOW = 3;
     public const int DWMWCP_ROUND = 2, DWMWCP_ROUNDSMALL = 3;
 

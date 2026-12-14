@@ -2,8 +2,10 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Shell;
 using BambuBar.Models;
 using BambuBar.Platform;
 using BambuBar.Services;
@@ -21,6 +23,7 @@ internal sealed class MainWindow : Window
     private static PrinterStore Store => PrinterStore.Shared;
     private static Navigation Navigation => Navigation.Shared;
     private const string BoundsKey = "mainWindowBounds";
+    private const double CaptionHeight = 30;
 
     private readonly OverviewPage _overview = new();
     private readonly SetupPage _setup = new();
@@ -30,11 +33,12 @@ internal sealed class MainWindow : Window
     private readonly AboutPage _about = new();
     private readonly FleetPageHost _fleet = new();
     private readonly ScrollViewer _scroller;
+    private readonly Live? _caption;
     private readonly Border _layer = new() { CornerRadius = new CornerRadius(8, 0, 0, 0), BorderThickness = new Thickness(1, 1, 0, 0) };
     private readonly Border _wash = new() { CornerRadius = new CornerRadius(8, 0, 0, 0) };
     private readonly Border _corner = new() { CornerRadius = new CornerRadius(8, 0, 0, 0) };
     private AppSection _shownSection;
-    private bool _mica;
+    private bool? _darkCaption;
     private JobState? _washState;
     private int _washVersion;
 
@@ -82,11 +86,41 @@ internal sealed class MainWindow : Window
         Grid.SetColumn(detail, 1);
         root.Children.Add(sidebar);
         root.Children.Add(detail);
-        Content = root;
+        if (Native.IsWindows11)
+        {
+            Content = root;
+        }
+        else
+        {
+            // Keep Windows' caption hit testing and resize borders; draw the caption in the same surface as the page.
+            const double resizeBorder = 6;
+            WindowChrome.SetWindowChrome(this, new WindowChrome
+            {
+                CaptionHeight = CaptionHeight - resizeBorder,
+                ResizeBorderThickness = new Thickness(resizeBorder),
+                GlassFrameThickness = new Thickness(0),
+                CornerRadius = new CornerRadius(0),
+                UseAeroCaptionButtons = false,
+            });
+            _caption = new Live(() => (WindowState, SystemParameters.HighContrast), BuildCaption);
+            DockPanel.SetDock(_caption, Dock.Top);
+            Content = new DockPanel { Children = { _caption, root } };
+            StateChanged += (_, _) => _caption.Update();
+        }
 
-        SourceInitialized += (_, _) => ApplyTheme();
+        SourceInitialized += (_, _) =>
+        {
+            if (Native.IsWindows11) Backdrop.Apply(this, Backdrop.Kind.Mica);
+            ApplyTheme();
+        };
         Theme.Changed += ApplyTheme;
-        Closed += (_, _) => { Theme.Changed -= ApplyTheme; Store.Changed -= UpdateWash; };
+        SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
+        Closed += (_, _) =>
+        {
+            Theme.Changed -= ApplyTheme;
+            SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
+            Store.Changed -= UpdateWash;
+        };
         Store.Changed += UpdateWash;
         PreviewKeyDown += OnKey;
         Activated += (_, _) => LoginItem.Shared.Refresh();
@@ -237,12 +271,84 @@ internal sealed class MainWindow : Window
 
     private void ApplyTheme()
     {
-        _mica = Backdrop.Apply(this, Backdrop.Kind.Mica, Theme.Dark);
+        ApplyCaptionTheme();
         Background = Theme.Brush(Theme.WindowColor);
         // The page sits on a slightly lighter layer than the sidebar, as in Windows 11's own apps.
         _layer.Background = Theme.Brush(Theme.WindowColor);
         _layer.BorderBrush = Theme.Fill(Theme.Dark ? 0.08 : 0.06);
         UpdateWash();
+    }
+
+    private FrameworkElement BuildCaption()
+    {
+        var highContrast = SystemParameters.HighContrast;
+        var background = highContrast ? SystemColors.WindowBrush : Theme.Dark ? Brushes.Black : Brushes.White;
+        var foreground = highContrast ? SystemColors.WindowTextBrush : Theme.Dark ? Brushes.White : Brushes.Black;
+        var title = Text(Title, 12, color: foreground);
+        title.VerticalAlignment = VerticalAlignment.Center;
+        title.Margin = new Thickness(6, 0, 0, 0);
+        var icon = new Image { Source = Icon, Width = 16, Height = 16, Margin = new Thickness(8, 0, 0, 0) };
+        var maximized = WindowState == WindowState.Maximized;
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Children =
+            {
+                CaptionButton("\uE921", "Minimize", () => SystemCommands.MinimizeWindow(this)),
+                CaptionButton(maximized ? "\uE923" : "\uE922", maximized ? "Restore" : "Maximize", () =>
+                {
+                    if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this);
+                    else SystemCommands.MaximizeWindow(this);
+                }),
+                CaptionButton("\uE8BB", "Close", () => SystemCommands.CloseWindow(this)),
+            },
+        };
+        DockPanel.SetDock(buttons, Dock.Right);
+        DockPanel.SetDock(icon, Dock.Left);
+        return new DockPanel
+        {
+            Name = "ThemedCaption", Height = CaptionHeight, Background = background,
+            Children = { buttons, icon, title },
+        };
+
+        Tap CaptionButton(string glyph, string label, Action action)
+        {
+            var symbol = new TextBlock
+            {
+                Text = glyph, FontFamily = Theme.IconFont, FontSize = 10, Foreground = foreground,
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            };
+            var hitArea = new Border { Child = symbol, Width = 46, Background = Brushes.Transparent };
+            var button = Button(hitArea, action, tap =>
+            {
+                var highlighted = tap.IsMouseOver || tap.IsPressed;
+                hitArea.Background = highContrast && highlighted ? SystemColors.HighlightBrush
+                    : Theme.Brush(Theme.Dark ? Colors.White : Colors.Black, tap.IsPressed ? .18 : highlighted ? .10 : 0);
+                symbol.Foreground = highContrast && highlighted ? SystemColors.HighlightTextBrush : foreground;
+            }, label);
+            button.Cursor = Cursors.Arrow;
+            button.IsTabStop = false;
+            System.Windows.Automation.AutomationProperties.SetName(button, L10n.T(label));
+            WindowChrome.SetIsHitTestVisibleInChrome(button, true);
+            return button;
+        }
+    }
+
+    private void OnSystemParametersChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(SystemParameters.HighContrast)) return;
+        _caption?.Update();
+        ApplyCaptionTheme();
+    }
+
+    private void ApplyCaptionTheme()
+    {
+        if (!Native.IsWindows11) return;
+        var hwnd = new WindowInteropHelper(this).Handle;
+        var dark = Theme.Dark && !SystemParameters.HighContrast;
+        if (hwnd == IntPtr.Zero || _darkCaption == dark) return;
+        Backdrop.SetCaptionTheme(hwnd, dark);
+        _darkCaption = dark;
     }
 
     /// <summary>A faint wash in the colour of the current state behind every page.</summary>
