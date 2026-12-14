@@ -436,22 +436,27 @@ public static class PanelViews
                 card.Background = t.IsMouseOver && !captured.NeedsAttention ? Theme.Fill(0.08) : background;
             }, $"{session.Config.Name}: {session.FleetDetail}"));
         }
-        return new ScrollViewer
-        {
-            Content = column, MaxHeight = 440, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-        };
+        return column;
     }
 
     /// <summary>Switches which printer the panel and window show: each entry has the printer's state; "Add Printer…" at the end.</summary>
-    public static void ShowPrinterMenu(FrameworkElement anchor)
+    public static void ShowPrinterMenu(FrameworkElement anchor, Action<string>? selectPrinter = null)
     {
         var menu = new ContextMenu { PlacementTarget = anchor, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        if (Window.GetWindow(anchor) is { } host)
+        {
+            // Status reports rebuild the picker button. Keep the popup attached to the window at the same position.
+            menu.PlacementRectangle = anchor.TransformToAncestor(host).TransformBounds(new Rect(anchor.RenderSize));
+            menu.PlacementTarget = host;
+            host.IsVisibleChanged += OnHostVisibilityChanged;
+            menu.Closed += (_, _) => host.IsVisibleChanged -= OnHostVisibilityChanged;
+        }
+
         foreach (var session in Store.Sessions)
         {
             var item = new MenuItem { Header = $"{session.Config.Name} — {L10n.T(session.ShortState)}", IsCheckable = true, IsChecked = session.Id == Store.Current?.Id };
             var id = session.Id;
-            item.Click += (_, _) => Store.Select(id);
+            item.Click += (_, _) => (selectPrinter ?? Store.Select)(id);
             menu.Items.Add(item);
         }
         menu.Items.Add(new Separator());
@@ -459,6 +464,11 @@ public static class PanelViews
         add.Click += (_, _) => Shell.AddPrinter();
         menu.Items.Add(add);
         menu.IsOpen = true;
+
+        void OnHostVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (!(bool)e.NewValue) menu.IsOpen = false;
+        }
     }
 }
 

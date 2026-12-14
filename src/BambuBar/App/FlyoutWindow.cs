@@ -5,6 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shell;
 using BambuBar.Platform;
+using BambuBar.Services;
 using BambuBar.UI;
 
 namespace BambuBar.App;
@@ -15,11 +16,13 @@ namespace BambuBar.App;
 /// </summary>
 internal sealed class FlyoutWindow : Window
 {
+    private const double FleetPanelHeight = 620;
+    private const double WorkAreaMargin = 12;
     private readonly MenuPanel _panel = new();
     private readonly System.Windows.Controls.Border _frame;
     private DateTime _hiddenAt;
     private bool _acrylic;
-    private Native.RECT? _anchor;
+    private Native.POINT _anchor;
 
     public FlyoutWindow()
     {
@@ -64,8 +67,20 @@ internal sealed class FlyoutWindow : Window
 
     public void ShowPanel(Native.RECT? anchor)
     {
-        _anchor = anchor;
+        if (anchor is { } rect)
+            _anchor = new Native.POINT { X = rect.Left + rect.Width / 2, Y = rect.Top + rect.Height / 2 };
+        else
+            Native.GetCursorPos(out _anchor);
+
+        var work = Native.WorkAreaAt(_anchor.X, _anchor.Y);
+        var scale = Native.DpiAt(_anchor.X, _anchor.Y) / 96.0;
+        MaxHeight = Math.Max(1, work.Height / scale - 2 * WorkAreaMargin);
+        // Keep the picker and footer in place as printers with different amounts of detail are selected.
+        var multiplePrinters = PrinterStore.Shared.HasMultiplePrinters;
+        Height = multiplePrinters ? Math.Min(FleetPanelHeight, MaxHeight) : double.NaN;
+        SizeToContent = multiplePrinters ? SizeToContent.Width : SizeToContent.WidthAndHeight;
         _panel.Opened();
+        BeginAnimation(OpacityProperty, null);
         Opacity = 0;
         Show();
         // Move to the right monitor first so WPF lays out at its DPI, then place by the final size.
@@ -92,12 +107,10 @@ internal sealed class FlyoutWindow : Window
     private void Place()
     {
         if (!Native.GetWindowRect(Handle, out var window)) return;
-        int ax, ay;
-        if (_anchor is { } a) { ax = (a.Left + a.Right) / 2; ay = (a.Top + a.Bottom) / 2; }
-        else { Native.GetCursorPos(out var p); ax = p.X; ay = p.Y; }
+        var (ax, ay) = (_anchor.X, _anchor.Y);
         var work = Native.WorkAreaAt(ax, ay);
         var scale = Native.DpiAt(ax, ay) / 96.0;
-        var margin = (int)Math.Round(12 * scale);
+        var margin = (int)Math.Round(WorkAreaMargin * scale);
         int w = window.Width, h = window.Height;
         int x, y;
         switch (Native.TaskbarEdge())

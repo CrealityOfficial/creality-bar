@@ -1,10 +1,12 @@
 ﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using BambuBar.Models;
+using BambuBar.Platform;
 using BambuBar.Services;
 using BambuBar.UI;
 using BambuBar.UI.Widgets;
@@ -205,6 +207,71 @@ internal static class Snapshots
             }
         }
         finally { window.Quitting=true;window.Close();Navigation.Shared.Section=AppSection.Overview; }
+        if (PrinterStore.Shared.HasMultiplePrinters)
+        {
+            var store = PrinterStore.Shared;
+            var trayPrinter = store.MenuBarSession!.Id;
+            var previousTrayPrinter = store.MenuBarSerial;
+            store.MenuBarSerial = trayPrinter;
+            var flyout = new FlyoutWindow();
+            try
+            {
+                flyout.ShowPanel(null);
+                await Settle();
+                var initialBounds = TrayBounds();
+                var geometryChanged = false;
+                flyout.LocationChanged += (_, _) => geometryChanged = true;
+                flyout.SizeChanged += (_, _) => geometryChanged = true;
+                var picker = Walk(flyout).OfType<Tap>().Single(tap => Equals(tap.ToolTip, L10n.T("Show another printer")));
+                picker.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                var menu = PresentationSource.CurrentSources.OfType<PresentationSource>()
+                    .SelectMany(source => Walk(source.RootVisual)).OfType<ContextMenu>().SingleOrDefault(popup => popup.IsOpen);
+                Check(flyout.IsVisible && menu is not null, "Tray printer picker opens without hiding the panel");
+
+                var report = SamplePrinter.Status();
+                report.WifiSignal = store.Status?.WifiSignal == -90 ? -40 : -90;
+                report.Nozzles = Enumerable.Range(0, 32).Select(i => new NozzleStatus(i, i == 0 ? "" : $"E{i}", 200, 220)).ToValueList();
+                store.Current!.ShowDemoStatus(report);
+                await Settle();
+                Check(PresentationSource.FromVisual(picker) is null, "Printer report rebuilds the tray header");
+                Check(flyout.IsVisible && menu is { IsOpen: true }, "Tray printer picker stays open during a printer report");
+
+                Check(!geometryChanged && TrayBounds().Equals(initialBounds), "Printer reports leave the tray panel bounds unchanged");
+                var details = Walk(flyout).OfType<ScrollViewer>().Single();
+                Check(details.ScrollableHeight > 0, "Tall printer details scroll inside the tray panel");
+                details.ScrollToEnd();
+                await Settle();
+                Check(details.VerticalOffset > 0, "Tray details scroll to the last controls");
+
+                var next = store.Sessions.First(session => session.Id != trayPrinter && session.Status?.State == JobState.Idle);
+                var item = menu!.Items.OfType<MenuItem>().Single(entry =>
+                    entry.Header is string text && text.StartsWith(next.Config.Name + " \u2014 ", StringComparison.Ordinal));
+                item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                Check(store.SelectedSerial == next.Id, "Tray printer picker switches to the selected printer");
+                await Settle();
+                Check(!geometryChanged && TrayBounds().Equals(initialBounds), "Switching from printing to an idle printer leaves the tray panel bounds unchanged");
+                Check(details.VerticalOffset == 0, "Switching printers returns the tray details to the top");
+                flyout.HidePanel();
+                await Settle();
+                Check(!menu.IsOpen, "Hiding the tray panel dismisses the printer picker");
+
+                flyout.ShowPanel(null);
+                await Settle();
+                Check(store.SelectedSerial == next.Id, "Reopening the tray panel keeps the manually selected printer");
+            }
+            finally
+            {
+                flyout.Close();
+                store.MenuBarSerial = previousTrayPrinter;
+            }
+
+            Native.RECT TrayBounds()
+            {
+                if (Native.GetWindowRect(new WindowInteropHelper(flyout).Handle, out var bounds)) return bounds;
+                throw new InvalidOperationException("Could not read tray panel bounds");
+            }
+        }
         File.WriteAllText(Path.Combine(dir,"v16-ui-checks.json"),System.Text.Json.JsonSerializer.Serialize(new{passed=checks.Count,checks},JsonOptions.Indented));
     }
     private static async Task ValidateMedia(string dir)
