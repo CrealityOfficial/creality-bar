@@ -5,7 +5,7 @@
 本安装包独立于 Creality Print，无需先安装 CP。
 适用于 Windows 10 2004 或更新版本、Windows 11 的 x64 环境。
 安装了自包含 .NET 运行时的 v1.6.0 程序，无需 Visual Studio。
-默认安装到当前用户的 LocalAppData\Programs\Creality Monitor；可选择其他有写入权限的目录。
+默认安装到当前用户的 LocalAppData\Programs\Creality\Creality Monitor；可选择其他有写入权限的目录。
 开始菜单创建 Creality Monitor 入口，桌面快捷方式可选。
 安装完成默认不运行程序，也不新增或开启登录启动。
 如果曾经使用 Monitor，沿用已有用户设备和偏好，不重置已有自启选择。
