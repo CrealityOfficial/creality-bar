@@ -122,7 +122,6 @@ public sealed class OverviewPage : ContentControl
         var right = new UIElement?[]
         {
             DetailRow("Network", s.WifiSignal is int w ? $"{WiFi.Describe(w)} ({w} dBm)" : "—", Icon.Wifi),
-            DetailRow("Storage", s.HasSdCard == true ? "SD card inserted" : s.HasSdCard == false ? "No SD card" : "—", Icon.SdCard),
             DetailRow("Live View", s.LiveViewEnabled == true ? "On" : s.LiveViewEnabled == false ? "Off" : "—", Icon.Video),
             DetailRow("Firmware", (s.Firmware ?? "—") + (s.UpdateAvailable ? " · Update available" : ""), Icon.Chip),
         };
