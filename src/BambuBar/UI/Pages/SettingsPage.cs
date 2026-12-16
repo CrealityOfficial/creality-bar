@@ -241,7 +241,7 @@ public sealed class SettingsPage : ContentControl
             Toggle("Check for updates automatically", Updates.ChecksAutomatically, v => Updates.ChecksAutomatically = v),
             Divider(),
             Row(10, Icons.Make(icon, 13, tint), Grow(Column(2, Text(title, 12.5, Medium), Text(detail, 11.5, color: Theme.Secondary, wrap: true))), action),
-            Note("This local adaptation has no release feed. Bambu upstream downloads are not compatible upgrades for this edition."));
+            Note("This local adaptation has no release feed."));
     }
 
     // MARK: - Building blocks

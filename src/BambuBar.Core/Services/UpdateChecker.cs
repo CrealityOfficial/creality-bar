@@ -99,7 +99,7 @@ public sealed class UpdateChecker
 
     public async Task Check()
     {
-        State = new CheckState.Failed("Local Creality edition: no release feed configured. Upstream downloads are Bambu-only.");
+        State = new CheckState.Failed("This local adaptation has no release feed.");
         Changed?.Invoke(); await Task.CompletedTask; return;
         #pragma warning disable CS0162
         if (State is CheckState.Checking) return;

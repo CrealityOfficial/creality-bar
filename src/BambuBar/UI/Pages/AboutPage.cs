@@ -87,7 +87,7 @@ public sealed class AboutPage : ContentControl
                 Paragraph("The printer streams its status about once a second. Creality Monitor shows it in the notification area, keeps a short history of your prints, and draws its desktop widgets from the same live data.")),
             Section("Privacy",
                 Paragraph("No account, no cloud, no analytics. Creality Monitor talks to your printer on your network, and the access code is stored in Windows Credential Manager."),
-                Paragraph("This local adaptation has no release feed. Bambu upstream downloads are not compatible upgrades for this edition.")),
+                Paragraph("This local adaptation has no release feed.")),
             Section("Links",
                 Link("Original Windows project", () => Open(AppInfo.ProjectUrl), Icon.Code, tip: AppInfo.ProjectUrl),
                 Link("The original macOS app", () => Open(AppInfo.UpstreamUrl), Icon.Window, tip: AppInfo.UpstreamUrl)),

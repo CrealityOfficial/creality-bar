@@ -282,7 +282,7 @@ internal sealed class AppHost : IShell
                 MessageBox.Show($"Creality Monitor {updates.CurrentVersion} is the newest version.", "You're up to date", MessageBoxButton.OK, MessageBoxImage.Information);
                 break;
             case UpdateChecker.CheckState.Failed f:
-                MessageBox.Show(f.Message, "Couldn’t check for updates", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(L10n.T(f.Message), L10n.T("Couldn’t check for updates"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 break;
         }
     }
