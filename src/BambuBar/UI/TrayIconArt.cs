@@ -44,9 +44,10 @@ public sealed record TrayIconState(JobState? State, int Step, bool Alert, bool O
         return style switch
         {
             MenuBarStyle.Icon => null,
-            MenuBarStyle.Percent => s.State == JobState.Paused ? "Paused" : pct,
-            MenuBarStyle.Remaining => s.State == JobState.Paused ? "Paused" : left ?? pct,
-            _ when s.State == JobState.Paused => $"{pct} · Paused",
+            _ when s.State is JobState.Paused or JobState.Pausing or JobState.Stopping or JobState.Restoring =>
+                style == MenuBarStyle.Both ? $"{s.StateTitle} · {pct}" : s.StateTitle,
+            MenuBarStyle.Percent => pct,
+            MenuBarStyle.Remaining => left ?? pct,
             _ when s.State == JobState.Preparing => s.Progress > 0 ? pct : "Preparing",
             _ => left is null ? pct : $"{pct} · {left}",
         };
@@ -153,7 +154,7 @@ public static class TrayIconArt
                 dc.DrawRoundedRectangle(brush, null, new Rect(8.2, 6.6, 1.6, 4.4), 0.8, 0.8);
                 dc.DrawEllipse(brush, null, new Point(9, 12.7), 0.9, 0.9);
                 break;
-            case JobState.Printing or JobState.Preparing or JobState.Finished:
+            case JobState.Printing or JobState.Preparing or JobState.Finished or JobState.Pausing or JobState.Stopping or JobState.Restoring:
                 var maxH = plateY - gantryY - 2.6;
                 var h = state.State == JobState.Finished ? maxH : Math.Max(0.9, maxH * state.Step / 20.0);
                 dc.DrawRoundedRectangle(brush, null, new Rect(6.2, plateY - h, 5.6, h), 0.9, 0.9);

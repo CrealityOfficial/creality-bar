@@ -17,10 +17,33 @@ Check(s.Ams[0].Spools.Count == 4 && s.Ams[0].Spools.Count(x=>x.IsLoaded)==3,"Fou
 Check(s.Ams[0].Spools.All(x=>x.Remain is null && x.GramsLeft is null),"666666 placeholder never becomes percent or grams");
 Check(s.Ams[0].Spools[0].Color=="F7CA99FF" && s.Ams[0].Spools[0].Material=="PLA","Real color and material names parsed");
 Check(s.ActiveSpoolId==3 && s.ActiveSpool?.Label=="T1D","Native slot identity preserved");
-Check(s.State==JobState.Idle && s.RemainingMinutes==0,"Idle ignores stale ETA");
+Check(s.State == JobState.Printing, "Native printing wins over an older standby poll");
+var idle = CrealityReportParser.Parse(new JsonObject { ["state"] = 0, ["printLeftTime"] = 600 }, moon);
+Check(idle.State == JobState.Idle && idle.RemainingMinutes == 0, "Idle ignores stale ETA");
 Check(s.Chamber is null,"Missing chamber sensor remains unknown");
-foreach(var pair in new[]{(0,JobState.Idle),(1,JobState.Printing),(2,JobState.Finished),(3,JobState.Failed),(4,JobState.Failed),(5,JobState.Paused)})
-{var n=(JsonObject)native.DeepClone();n["state"]=pair.Item1;var parsed=CrealityReportParser.Parse(n);Check(parsed.State==pair.Item2,"Native state "+pair.Item1);Check(parsed.Canceled==(pair.Item1==4),"Cancellation distinction "+pair.Item1);}
+var states = new (JobState State, string Title)[]
+{
+    (JobState.Idle, "Idle"), (JobState.Printing, "Printing"), (JobState.Finished, "Printing Complete"),
+    (JobState.Failed, "Printing Failed"), (JobState.Failed, "Print Abort"), (JobState.Paused, "Printing Paused"),
+    (JobState.Pausing, "Printing Pausing"), (JobState.Stopping, "Printing Stopping"),
+    (JobState.Restoring, "Printing Restoring"), (JobState.Printing, "Printing"),
+};
+for (int code = 0; code < states.Length; code++)
+{
+    var report = new JsonObject { ["state"] = code, ["printProgress"] = 10, ["printLeftTime"] = 600 };
+    var parsed = CrealityReportParser.Parse(report);
+    Check(parsed.State == states[code].State && parsed.StateTitle == states[code].Title, "Creality Print native state " + code);
+    Check(parsed.Canceled == (code == 4), "Cancellation distinction " + code);
+    var expected = states[code].Title + (code is 1 or >= 5 ? " · 10%" : "");
+    Check(CrealityReportParser.Parse(report, moon).ShortState == expected, "Printer selector with stale standby poll " + code);
+    if (code is 6 or 7 or 8)
+        Check(!parsed.State.CanControl() && parsed.RemainingMinutes == 10, "Keep pending command active without duplicate controls " + code);
+}
+foreach (var (value, code) in new[] { ("standby", 0), ("printing", 1), ("complete", 2), ("error", 3), ("cancelled", 4), ("canceled", 4), ("paused", 5) })
+{
+    var poll = new JsonObject { ["print_stats"] = new JsonObject { ["state"] = value } };
+    Check(CrealityReportParser.Parse(new(), poll).StateTitle == states[code].Title, "Moonraker fallback " + value);
+}
 var partial=(JsonObject)native.DeepClone();var oldBed=partial["bedTemp0"]!.ToString();CrealityReportParser.Merge(partial,new JsonObject{["nozzleTemp"]="215.5"});Check(partial["bedTemp0"]!.ToString()==oldBed && CrealityReportParser.Parse(partial).Nozzle.Current==215.5,"Delta merge preserves unchanged fields");
 Check(PrinterModel.NameFor("F030")=="SPARKX i8","Official model registry");
 

@@ -39,7 +39,15 @@ internal static class Snapshots
             Check(L10n.T(new NozzleStatus(0,"extruder",200,220).Label) == "喷嘴1" && L10n.T(new NozzleStatus(3,"extruder3",200,220).Label) == "喷嘴4", "One-based Chinese nozzle labels");
             Check(L10n.T("Pause") == "暂停" && L10n.T("Stop") == "停止", "Chinese print controls");
             Check(L10n.T("Updated 12s ago") == "12 秒前更新", "Chinese dynamic refresh label");
-            Check(L10n.T("Printing · 64%") == "打印中 · 64%", "Chinese status with numeric data");
+            string[] labels = ["空闲", "正在打印", "打印完成", "打印失败", "打印终止", "打印已暂停", "暂停中", "停止中", "恢复中", "正在打印"];
+            for (int code = 0; code < labels.Length; code++)
+            {
+                var status = Protocol.CrealityReportParser.Parse(new() { ["state"] = code, ["printProgress"] = 64 });
+                var expected = labels[code] + (code is 1 or >= 5 ? " · 64%" : "");
+                Check(L10n.T(status.ShortState) == expected, $"Chinese printer selector state {code}");
+                Check(L10n.T($"2 {status.StateTitle}") == $"2 台{labels[code]}", $"Chinese fleet summary state {code}");
+            }
+            Check(L10n.T("Offline") == "离线", "Chinese offline state");
             Check(Ui.Rich("**Right-click** a widget to change its size or keep it above other windows. Add more printers later and each widget can show a different one.").Inlines.OfType<System.Windows.Documents.Run>().Any(r => r.Text.Contains("右键")), "Chinese rich text");
             foreach (var key in CrealityCovers.Catalog.Keys)
                 Check(CrealityCovers.Load(key) is { PixelWidth: > 0, PixelHeight: > 0 }, "Official cover: " + key);
@@ -269,6 +277,10 @@ internal static class Snapshots
                 var menu = PresentationSource.CurrentSources.OfType<PresentationSource>()
                     .SelectMany(source => Walk(source.RootVisual)).OfType<ContextMenu>().SingleOrDefault(popup => popup.IsOpen);
                 Check(flyout.IsVisible && menu is not null, "Tray printer picker opens without hiding the panel");
+                var headers = menu!.Items.OfType<MenuItem>().Select(entry => entry.Header as string).ToList();
+                foreach (var session in store.Sessions)
+                    Check(headers.Contains($"{session.Config.Name} — {L10n.T(session.ShortState)}"), $"Printer picker state for {session.Config.Name}");
+                Save(menu, menu.ActualWidth, menu.ActualHeight, null, Path.Combine(dir, "printer-picker.png"));
 
                 var report = SamplePrinter.Status();
                 report.WifiSignal = store.Status?.WifiSignal == -90 ? -40 : -90;

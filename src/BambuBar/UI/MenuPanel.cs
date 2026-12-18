@@ -84,7 +84,7 @@ public sealed class MenuPanel : ContentControl
             if (status.MostSevereIssue is { } issue && issue.Severity <= IssueSeverity.Common) rows.Add(IssueBanner(issue));
             rows.Add(Components.TemperatureGrid(Components.TemperatureTiles(status, Store.Config?.Model), 100));
             if (status.Ams.Count > 0 || status.ExternalSpool?.IsLoaded == true) rows.Add(FilamentStrip(status));
-            if (status.State.IsActive()) rows.Add(PrintControls(status));
+            if (status.State.CanControl()) rows.Add(PrintControls(status));
         }
         else
         {

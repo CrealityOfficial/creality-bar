@@ -22,10 +22,31 @@ public static class CrealityReportParser
     public static PrinterStatus Parse(JsonObject native, JsonObject? moon = null, IEnumerable<string>? nozzleInventory = null)
     {
         var rawState = Int(native["state"], -1);
+        // Creality Print device manager uses the native state even when a poll is older.
+        var nativeState = rawState switch
+        {
+            0 => JobState.Idle,
+            1 or 9 => JobState.Printing,
+            2 => JobState.Finished,
+            3 or 4 => JobState.Failed,
+            5 => JobState.Paused,
+            6 => JobState.Pausing,
+            7 => JobState.Stopping,
+            8 => JobState.Restoring,
+            _ => (JobState?)null,
+        };
+        var moonState = Text((moon?["print_stats"] as JsonObject)?["state"]);
         var s = new PrinterStatus
         {
-            State = rawState switch { 1 => JobState.Printing, 2 => JobState.Finished, 3 or 4 => JobState.Failed, 5 => JobState.Paused, _ => JobState.Idle },
-            Canceled = rawState == 4,
+            State = nativeState ?? (moonState switch
+            {
+                "printing" => JobState.Printing,
+                "paused" => JobState.Paused,
+                "complete" => JobState.Finished,
+                "error" or "cancelled" or "canceled" => JobState.Failed,
+                _ => JobState.Idle,
+            }),
+            Canceled = rawState == 4 || (nativeState is null && moonState is "cancelled" or "canceled"),
             JobName = (Text(native["printFileName"]) ?? "").Replace('\\', '/').Split('/').Last(),
             JobFilePath = Text(native["printFileName"]) ?? "",
             JobMediaId = Text(native["printStartTime"]),
@@ -50,7 +71,7 @@ public static class CrealityReportParser
         if (Number(native["maxBoxTemp"]) > 0) { s.Chamber = Number(native["boxTemp"]); s.ChamberTarget = Number(native["targetBoxTemp"]); }
         if (native["err"] is JsonObject error && Int(error["errcode"]) != 0 && Int(error["key"]) != 0)
             s.Issues = [new PrinterIssue("creality-" + Text(error["key"]), IssueSeverity.Serious, CrealityErrors.Describe(Text(error["key"]) ?? "unknown", Text(error["value"])), null)];
-        if (moon is not null) ApplyMoonraker(s, moon, native);
+        if (moon is not null) ApplyMoonraker(s, moon, native, nativeState?.IsActive() == true);
         else if (native["boxsInfo"] is JsonObject boxes && boxes["materialBoxs"] is JsonArray units)
             ApplyNativeMaterials(s, units);
         s.Nozzles = ReadNozzles(native, moon, nozzleInventory);
@@ -149,16 +170,14 @@ public static class CrealityReportParser
         status.Ams = units.Values.ToValueList();
     }
 
-    private static void ApplyMoonraker(PrinterStatus s, JsonObject m, JsonObject native)
+    private static void ApplyMoonraker(PrinterStatus s, JsonObject m, JsonObject native, bool nativeActive)
     {
         if (m["print_stats"] is JsonObject ps)
         {
             var state = Text(ps["state"]);
-            s.State = state switch { "printing" => JobState.Printing, "paused" => JobState.Paused, "complete" => JobState.Finished, "error" or "cancelled" => JobState.Failed, "standby" => JobState.Idle, _ => s.State };
-            s.Canceled = state == "cancelled";
             if (Text(ps["filename"]) is { Length: > 0 } file) { s.JobName = file.Split('/').Last(); s.JobFilePath = file; }
             if (ps["info"] is JsonObject info) { s.Layer = Int(info["current_layer"], s.Layer); s.TotalLayers = Int(info["total_layer"], s.TotalLayers); }
-            if (state == "error" && Text(ps["message"]) is { Length: > 0 } message) s.Issues = [new PrinterIssue("klipper", IssueSeverity.Serious, message, null)];
+            if (s.State == JobState.Failed && !s.Canceled && state == "error" && Text(ps["message"]) is { Length: > 0 } message) s.Issues = [new PrinterIssue("klipper", IssueSeverity.Serious, message, null)];
         }
         if (m["extruder"] is JsonObject nozzle) { s.Nozzle = Temp(nozzle, "temperature", "target"); s.NozzleDiameter = Number(nozzle["nozzle_diameter"]) ?? s.NozzleDiameter; }
         if (m["extruder1"] is JsonObject second) s.SecondNozzle = Temp(second, "temperature", "target");
@@ -175,7 +194,7 @@ public static class CrealityReportParser
                 var nativeName = (Text(native["printFileName"]) ?? "").Replace('\\', '/').Split('/').Last();
                 var nativePercent = Number(native["printProgress"]);
                 var sameJob = nativeName.Length == 0 || s.JobName.Length == 0 || nativeName == s.JobName;
-                if (nativePercent is >= 0 and <= 100 && Int(native["state"]) is 1 or 5 && sameJob)
+                if (nativePercent is >= 0 and <= 100 && nativeActive && sameJob)
                     s.Progress = (int)Math.Round(nativePercent.Value);
                 else if (Number(sd["progress"]) is double p && p >= 0 && p <= 100)
                 {
@@ -191,7 +210,7 @@ public static class CrealityReportParser
             var nativeJob = (Text(native["printFileName"]) ?? "").Replace('\\','/').Split('/').Last();
             var sameCountdownJob = nativeJob.Length == 0 || s.JobName.Length == 0 || nativeJob == s.JobName;
             if (Number(native["printLeftTime"]) is >= 0 and var nativeSeconds &&
-                Int(native["state"]) is 1 or 5 && sameCountdownJob)
+                nativeActive && sameCountdownJob)
                 s.RemainingMinutes = SecondsToMinutes(nativeSeconds);
             else if (Number(sd["time_remaining"]) is >= 0 and var seconds)
                 s.RemainingMinutes = SecondsToMinutes(seconds);

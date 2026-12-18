@@ -72,7 +72,7 @@ public static class Probe
         string Opt<T>(T? v) where T : struct => v is { } x ? Convert.ToString(x, System.Globalization.CultureInfo.InvariantCulture)! : "-";
         var lines = new List<string>
         {
-            $"{s.State.Title()}, stage {Opt(s.StageId)} ({s.StageText ?? "-"})",
+            $"{s.StateTitle}, stage {Opt(s.StageId)} ({s.StageText ?? "-"})",
             $"job \"{s.JobName}\" {s.Progress}% layer {s.Layer}/{s.TotalLayers}, {s.RemainingMinutes} min left",
             $"nozzle {s.Nozzle.Current}/{s.Nozzle.Target} bed {s.Bed.Current}/{s.Bed.Target} chamber {Opt(s.Chamber)}",
             $"fans part {s.PartFan ?? -1}% aux {s.AuxFan ?? -1}% exhaust {s.ExhaustFan ?? -1}%  speed {s.Speed.Title()}",

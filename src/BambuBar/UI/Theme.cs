@@ -115,6 +115,7 @@ public static class Palette
     public static Color ColorFor(JobState state)=>state switch
     {
         JobState.Idle=>IdleGray, JobState.Preparing=>Preparing, JobState.Printing=>Printing,
+        JobState.Pausing or JobState.Stopping or JobState.Restoring=>Preparing,
         JobState.Paused=>Paused,JobState.Finished=>Finished,_=>Failed
     };
     public static Color ColorFor(PrinterStatus status)=>status.State==JobState.Failed&&status.Canceled?ColorFor(JobState.Idle):ColorFor(status.State);

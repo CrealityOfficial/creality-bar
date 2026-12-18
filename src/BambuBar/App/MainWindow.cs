@@ -221,10 +221,7 @@ internal sealed class MainWindow : Window
     /// <summary>Printer name and live state, always visible under the sidebar.</summary>
     private static FrameworkElement SidebarFooter()
     {
-        string line;
-        if (!Store.IsConfigured) line = "Set up to begin";
-        else if (Store.Status is not { } s || !Store.IsOnline) line = Store.LinkSummary;
-        else line = s.State.IsActive() ? $"{s.State.Title()} · {s.Progress}%" : s.State.Title();
+        var line = Store.Current?.ShortState ?? "Set up to begin";
         return Row(10,
             new CrealityCoverView(Store.Config?.ModelName, 26, 31),
             Grow(Column(1, Text(Store.IsConfigured ? Store.PrinterName : "No printer", 12, Semibold), Text(line, 10.5, color: Theme.Secondary))))

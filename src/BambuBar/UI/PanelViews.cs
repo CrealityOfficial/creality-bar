@@ -42,8 +42,8 @@ public static class PanelViews
 
     private static string? PillText(PrinterStatus status)
     {
-        if (status.State == JobState.Printing && status.Speed != SpeedLevel.Standard) return $"Printing · {status.Speed.Title()}";
-        if (status.State == JobState.Idle && status.DoorOpen == true) return "Ready · Door open";
+        if (status.State == JobState.Printing && status.Speed != SpeedLevel.Standard) return $"{status.StateTitle} · {status.Speed.Title()}";
+        if (status.State == JobState.Idle && status.DoorOpen == true) return $"{status.StateTitle} · Door open";
         return null;
     }
 
@@ -53,12 +53,12 @@ public static class PanelViews
         if (status.State == JobState.Printing && (status.StageId is null || status.StageId == 0))
         {
             if (status.ActiveSpool is { IsLoaded: true } spool) return $"{spool.DisplayName} · {spool.Label}";
-            return status.Speed == SpeedLevel.Standard ? "Printing" : $"{status.Speed.Title()} speed";
+            return status.Speed == SpeedLevel.Standard ? status.StateTitle : $"{status.Speed.Title()} speed";
         }
         if (status.State == JobState.Finished && Store.LastJob is { Outcome: JobOutcome.Finished, EndedAt: { } end } job)
             return $"Finished {Format.Relative(end)}" + (job.Duration is { } d ? $" · took {Format.Duration(d)}" : "");
         if (status.State == JobState.Failed)
-            return status.TotalLayers > 0 ? $"Stopped at layer {status.Layer} of {status.TotalLayers}" : "Stopped";
+            return status.TotalLayers > 0 ? $"Stopped at layer {status.Layer} of {status.TotalLayers}" : status.StateTitle;
         return status.DetailText;
     }
 
@@ -126,7 +126,7 @@ public static class PanelViews
             var lastLine = Text($"Last: {last.Name}", size, color: Theme.Secondary);
             return
             [
-                Column(2, Text("Ready to print", compact ? 15 : 22, Semibold), lastLine),
+                Column(2, Text(JobState.Idle.Title(), compact ? 15 : 22, Semibold), lastLine),
                 Row(6,
                     Icons.Make(ok ? Icon.CheckCircle : Icon.XCircle, size, Theme.Brush(ok ? Palette.Finished : Palette.Failed)),
                     Text(last.Outcome.Title(), size, Medium),
@@ -136,7 +136,7 @@ public static class PanelViews
         }
         return
         [
-            Column(3, Text("Ready to print", compact ? 15 : 22, Semibold),
+            Column(3, Text(JobState.Idle.Title(), compact ? 15 : 22, Semibold),
                 Text("Send a job from Creality Print or the printer and it shows up here.", size, color: Theme.Secondary, wrap: true)),
         ];
     }
@@ -400,8 +400,8 @@ public static class PanelViews
         string timing;
         switch (s.State)
         {
-            case JobState.Finished: timing = "Done"; break;
-            case JobState.Paused: timing = $"{Format.Duration(s.RemainingMinutes)} left · paused"; break;
+            case JobState.Finished: timing = s.StateTitle; break;
+            case JobState.Paused: timing = $"{Format.Duration(s.RemainingMinutes)} left · {s.StateTitle}"; break;
             default:
                 if (s.EstimatedEnd is not { } end) { timing = s.StageText ?? ""; break; }
                 var left = Format.Duration(s.RemainingMinutes);

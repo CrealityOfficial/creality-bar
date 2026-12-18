@@ -159,15 +159,8 @@ public sealed class PrinterSession : IDisposable
         _ => null,
     };
 
-    /// <summary>"Printing · 64%", "Ready", "Offline": one line for menus and lists.</summary>
-    public string ShortState
-    {
-        get
-        {
-            if (Status is not { } s || !IsOnline) return LinkSummary;
-            return s.State.IsActive() ? $"{s.State.Title()} · {s.Progress}%" : s.StateTitle;
-        }
-    }
+    /// <summary>One line for menus and lists, including progress while active.</summary>
+    public string ShortState => IsOnline && Status is { } s ? s.ShortState : LinkSummary;
 
     /// <summary>Where the printer sorts in the fleet: what needs a person first, then what finishes soonest.</summary>
     public (int Group, int Minutes) AttentionRank
@@ -179,7 +172,7 @@ public sealed class PrinterSession : IDisposable
             if (s.State == JobState.Paused || (s.MostSevereIssue is { } issue && issue.Severity <= IssueSeverity.Serious)) return (1, 0);
             return s.State switch
             {
-                JobState.Printing or JobState.Preparing => (2, s.RemainingMinutes),
+                _ when s.State.IsActive() => (2, s.RemainingMinutes),
                 JobState.Finished => (3, 0),
                 _ => (4, 0),
             };

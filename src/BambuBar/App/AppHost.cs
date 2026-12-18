@@ -221,7 +221,7 @@ internal sealed class AppHost : IShell
             for (var i = 0; i < Store.Sessions.Count; i++)
             {
                 var session = Store.Sessions[i];
-                Add(printers, MenuCommand.PrinterBase + i, $"{session.Config.Name}\t{session.ShortState}", check: session.Id == Store.Current?.Id);
+                Add(printers, MenuCommand.PrinterBase + i, $"{session.Config.Name}\t{L10n.T(session.ShortState)}", check: session.Id == Store.Current?.Id);
             }
             Native.AppendMenu(menu, Native.MF_POPUP, printers, $"Printer: {Store.PrinterName}");
         }
@@ -230,7 +230,7 @@ internal sealed class AppHost : IShell
         Add(menu, MenuCommand.Refresh, "Refresh", Store.IsConfigured);
         Add(menu, MenuCommand.Pause, "Pause", online && state is JobState.Printing or JobState.Preparing);
         Add(menu, MenuCommand.Resume, "Resume", online && state is JobState.Paused);
-        Add(menu, MenuCommand.Stop, "Stop…", online && (state?.IsActive() ?? false));
+        Add(menu, MenuCommand.Stop, "Stop…", online && (state?.CanControl() ?? false));
         Add(menu, MenuCommand.Light, Store.ChamberLightOn ? "Turn Chamber Light Off" : "Turn Chamber Light On", online && Store.Status?.ChamberLightOn is not null);
         Separator();
         Add(menu, MenuCommand.Widgets, "Widgets…");

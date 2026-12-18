@@ -75,11 +75,11 @@ public static class ShowcaseInfo
 
     public static string Title(this ShowcaseScene scene) => scene switch
     {
-        ShowcaseScene.Printing => "Printing",
+        ShowcaseScene.Printing => JobState.Printing.Title(),
         ShowcaseScene.Preparing => "Heating",
-        ShowcaseScene.Paused => "Paused",
-        ShowcaseScene.Finished => "Finished",
-        _ => "Ready",
+        ShowcaseScene.Paused => JobState.Paused.Title(),
+        ShowcaseScene.Finished => JobState.Finished.Title(),
+        _ => JobState.Idle.Title(),
     };
 
     public static Icon Icon(this ShowcaseScene scene) => scene switch

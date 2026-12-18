@@ -283,7 +283,7 @@ public sealed class PrinterStore
                 return status.State switch
                 {
                     JobState.Paused => 4,
-                    JobState.Printing or JobState.Preparing => 3,
+                    _ when status.State.IsActive() => 3,
                     JobState.Failed or JobState.Finished => 1,
                     _ => 0,
                 };
@@ -626,7 +626,7 @@ public sealed class PrinterStore
         var name = fresh.JobName.Length == 0 ? "Untitled print" : fresh.JobName;
         var spool = fresh.ActiveSpool;
         // Notification titles name the printer once there's more than one.
-        var prefix = HasMultiplePrinters ? $"{session.Config.Name}: " : "";
+        var prefix = HasMultiplePrinters ? $"{session.Config.Name} · " : "";
         var running = History.FindIndex(j => j.PrinterSerial == serial && j.Outcome == JobOutcome.Running);
 
         // Start of a job, or the first report of one already running.
@@ -677,8 +677,8 @@ public sealed class PrinterStore
                 _historyStore.Save(History);
             }
         }
-        if (notify && old is not null && old.State is JobState.Printing or JobState.Preparing && fresh.State == JobState.Paused && NotifyPaused)
-            _notifier.Post(prefix + "Print paused", $"{name}: {fresh.DetailText}", $"pause.{serial}");
+        if (notify && old is not null && old.State is JobState.Printing or JobState.Preparing or JobState.Pausing && fresh.State == JobState.Paused && NotifyPaused)
+            _notifier.Post(prefix + fresh.StateTitle, fresh.DetailText == fresh.StateTitle ? name : $"{name}: {fresh.DetailText}", $"pause.{serial}");
         if (notify && old is not null)
         {
             var freshIssues = fresh.Issues.Where(i => i.Severity <= IssueSeverity.Serious && !old.Issues.Any(o => o.Id == i.Id)).ToList();
@@ -693,13 +693,13 @@ public sealed class PrinterStore
         switch (job.Outcome)
         {
             case JobOutcome.Finished when NotifyFinished:
-                _notifier.Post(prefix + "Print finished", $"{job.Name} finished{duration}. It's ready to take off the plate.", $"end.{serial}");
+                _notifier.Post(prefix + job.Outcome.Title(), $"{job.Name} finished{duration}. It's ready to take off the plate.", $"end.{serial}");
                 break;
             case JobOutcome.Failed when NotifyFailed:
-                _notifier.Post(prefix + "Print failed", $"{job.Name}: {status.Issues.FirstOrDefault()?.Message ?? "the printer stopped the job."}", $"end.{serial}");
+                _notifier.Post(prefix + job.Outcome.Title(), $"{job.Name}: {status.Issues.FirstOrDefault()?.Message ?? "the printer stopped the job."}", $"end.{serial}");
                 break;
             case JobOutcome.Canceled when NotifyFailed:
-                _notifier.Post(prefix + "Print canceled", job.Name, $"end.{serial}");
+                _notifier.Post(prefix + job.Outcome.Title(), job.Name, $"end.{serial}");
                 break;
         }
     }
@@ -745,26 +745,10 @@ public sealed class PrinterStore
         .OrderBy(s => s.AttentionRank.Group).ThenBy(s => s.AttentionRank.Minutes)
         .ThenBy(s => s.Config.Name, NaturalStringComparer.Instance).ToList();
 
-    /// <summary>"6 printing · 1 paused · 2 finished · 1 offline".</summary>
-    public string FleetSummary
-    {
-        get
-        {
-            var counts = new List<string>();
-            void Count(string title, Func<PrinterSession, bool> match)
-            {
-                var n = _sessions.Count(match);
-                if (n > 0) counts.Add($"{n} {title}");
-            }
-            Count("need attention", s => s.AttentionRank.Group == 0);
-            Count("printing", s => s.IsOnline && s.Status?.State is JobState.Printing or JobState.Preparing);
-            Count("paused", s => s.IsOnline && s.Status?.State == JobState.Paused);
-            Count("finished", s => s.IsOnline && s.Status?.State == JobState.Finished);
-            Count("ready", s => s.IsOnline && s.Status?.State == JobState.Idle);
-            Count("offline", s => !s.IsOnline);
-            return string.Join(" · ", counts);
-        }
-    }
+    /// <summary>Count each printer once under the same label used by its state chip.</summary>
+    public string FleetSummary => string.Join(" · ", FleetSessions
+        .GroupBy(s => s.IsOnline && s.Status is { } status ? status.StateTitle : "Offline")
+        .Select(group => $"{group.Count()} {group.Key}"));
 
     // MARK: - Demo
 

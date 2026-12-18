@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text.RegularExpressions;
+using BambuBar.Models;
 using BambuBar.Services;
 
 namespace BambuBar.UI;
@@ -8,6 +9,21 @@ namespace BambuBar.UI;
 public static class L10n
 {
     private const string Key = "language";
+    private static readonly Dictionary<string, string> PrinterStates = new(StringComparer.Ordinal)
+    {
+        [JobState.Idle.Title()] = "空闲",
+        [JobState.Printing.Title()] = "正在打印",
+        [JobState.Finished.Title()] = "打印完成",
+        [JobState.Failed.Title()] = "打印失败",
+        [JobState.Failed.Title(canceled: true)] = "打印终止",
+        [JobState.Paused.Title()] = "打印已暂停",
+        [JobState.Pausing.Title()] = "暂停中",
+        [JobState.Stopping.Title()] = "停止中",
+        [JobState.Restoring.Title()] = "恢复中",
+        [JobState.Preparing.Title()] = "准备中",
+        ["Offline"] = "离线",
+    };
+
     private static readonly Dictionary<string, string> Chinese = new(StringComparer.Ordinal)
     {
         ["Four-spool rack"] = "四卷料架",
@@ -77,14 +93,12 @@ public static class L10n
         ["Check Now"] = "立即检查", ["Download"] = "下载", ["Checking…"] = "检查中…",
         ["Check for updates automatically"] = "自动检查更新", ["Tray icon"] = "托盘图标",
         ["Open at sign-in"] = "登录时启动", ["Show Widgets"] = "显示桌面组件",
-        ["Print finished"] = "打印完成", ["Print failed, canceled or an error"] = "打印失败、取消或出错",
-        ["Print paused (filament runout, user)"] = "打印暂停（断料或用户操作）", ["Print started"] = "打印开始",
+        ["Print finished"] = "打印完成", ["Print failed, canceled or an error"] = "打印失败、打印终止或出错",
+        ["Print paused (filament runout, user)"] = "打印已暂停（断料或用户操作）", ["Print started"] = "打印开始",
         ["Ask before stopping a print"] = "停止打印前询问", ["Desktop widgets"] = "桌面组件",
         ["Language"] = "语言", ["System default"] = "跟随系统", ["中文"] = "中文", ["English"] = "English",
         ["Current: Chinese"] = "当前：中文", ["Current: English"] = "当前：英文",
-        ["Ready"] = "就绪", ["Printing"] = "打印中", ["Preparing"] = "准备中", ["Paused"] = "已暂停",
-        ["Finished"] = "已完成", ["Failed"] = "失败", ["Canceled"] = "已取消", ["Offline"] = "离线",
-        ["Idle"] = "空闲", ["No printer"] = "无打印机", ["Set up to begin"] = "完成设置后开始",
+        ["No printer"] = "无打印机", ["Set up to begin"] = "完成设置后开始",
         ["Connected"] = "已连接", ["Unknown"] = "未知", ["Open Startup Apps"] = "打开启动应用",
         ["Automatic"] = "自动", ["Showing"] = "当前显示", ["Show"] = "显示",
         ["While printing, show"] = "打印时显示", ["Icon"] = "图标", ["Percent"] = "百分比",
@@ -117,13 +131,11 @@ public static class L10n
         ["layers"] = "层",
         ["Left"] = "左侧",
         ["Right"] = "右侧",
-        ["Ready to print"] = "准备就绪",
         ["Getting ready"] = "准备中",
         ["Untitled print"] = "未命名打印任务",
         ["Needs attention"] = "需要处理",
         ["Clear the plate to print again"] = "清理打印平台后可再次打印",
         ["Estimating…"] = "估算中…",
-        ["Stopped"] = "已停止",
         ["Heating"] = "加热中",
         ["Done"] = "完成",
         ["Empty"] = "空",
@@ -166,7 +178,7 @@ public static class L10n
         ["Notifications appear in Windows' notification center; click one to show that printer. Focus assist and Do Not Disturb can hold them back."] = "通知显示在 Windows 通知中心，点击即可查看对应打印机。专注助手和勿扰模式可能会屏蔽通知。",
         ["Controls use the same LAN commands as Creality Print. A command is confirmed only after matching printer telemetry arrives."] = "控制采用与 Creality Print 相同的局域网命令，收到对应设备状态回报后才确认成功。",
         ["See what each widget size shows, put your printers on the desktop, and choose where they sit."] = "预览不同尺寸的桌面组件，将打印机状态放到桌面并自由摆放。",
-        ["Automatic shows whichever printer is busy (paused first, then printing), otherwise the one you last looked at."] = "自动优先显示暂停中的打印机，其次是打印中的设备；没有任务时显示最近查看的设备。",
+        ["Automatic shows whichever printer is busy (paused first, then printing), otherwise the one you last looked at."] = "自动优先显示已暂停打印的设备，其次是正在打印的设备；没有任务时显示最近查看的设备。",
         ["The tray icon shows the printer, with the part rising inside it as it prints."] = "托盘图标以打印机示意图展示打印进度。",
         ["The tray icon shows the percentage, with a bar of the progress under it."] = "托盘图标显示百分比，下方附有进度条。",
         ["The tray icon shows the time left in hours or minutes, with a bar of the progress under it."] = "托盘图标显示剩余小时或分钟，下方附有进度条。",
@@ -287,10 +299,8 @@ public static class L10n
         ["Rename this printer in Creality Monitor"] = "修改 Creality Monitor 中的打印机名称",
         ["Only in Creality Monitor, for the tray, window and widgets. The printer keeps its own name."] = "名称仅用于 Creality Monitor 的托盘、窗口和桌面组件，不修改打印机自身名称。",
         ["Aux"] = "辅助",
-        ["paused"] = "已暂停",
-        ["ready"] = "就绪",
         ["Drying"] = "烘干中",
-        ["Ready · Door open"] = "就绪 · 舱门已打开",
+        ["Door open"] = "舱门已打开",
         ["Standard"] = "标准",
         ["Silent"] = "静音",
         ["Sport"] = "运动",
@@ -298,8 +308,6 @@ public static class L10n
         ["Printer icon"] = "打印机图标",
         ["Percentage"] = "百分比",
         ["Time remaining"] = "剩余时间",
-        ["Print paused"] = "打印暂停",
-        ["Print canceled"] = "打印已取消",
         ["Stopping…"] = "正在停止…",
         ["Pausing…"] = "正在暂停…",
         ["Resuming…"] = "正在继续…",
@@ -310,7 +318,6 @@ public static class L10n
         ["Demo: material slot 4 needs filament. Insert a spool to continue."] = "演示：料槽 4 需要耗材，装料后可继续。",
         ["The nozzle is clogged with filament. The print has been stopped."] = "喷嘴堵塞，打印已停止。",
         ["Skip This Version"] = "跳过此版本",
-        ["● Printing"] = "● 打印中",
         ["Wi-Fi excellent"] = "Wi-Fi 信号极佳",
         ["Wi-Fi good"] = "Wi-Fi 信号良好",
         ["Wi-Fi fair"] = "Wi-Fi 信号一般",
@@ -347,11 +354,15 @@ public static class L10n
     public static string T(string text)
     {
         if (!IsChinese || string.IsNullOrEmpty(text)) return text;
+        if (PrinterStates.TryGetValue(text, out var state)) return state;
         if (Chinese.TryGetValue(text, out var exact)) return exact;
         var known = Chinese.FirstOrDefault(p => string.Equals(p.Key,text,StringComparison.OrdinalIgnoreCase));
         if (known.Key is not null) return known.Value;
         text = MaterialUnit(text);
         if (text.Contains(" · ")) return string.Join(" · ", text.Split(" · ").Select(T));
+        var space = text.IndexOf(' ');
+        if (space > 0 && int.TryParse(text.AsSpan(0, space), out var count) && PrinterStates.TryGetValue(text[(space + 1)..], out state))
+            return $"{count} 台{state}";
         foreach (var (pattern, replacement) in Patterns)
             if (Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase))
                 return Units(Regex.Replace(text, pattern, replacement, RegexOptions.IgnoreCase));
@@ -383,10 +394,7 @@ public static class L10n
         (@"^Version (.+) for Windows$", "Windows 版本 $1"), (@"^Version (.+)$", "版本 $1"),
         (@"^Add all ([0-9]+) saved printers$", "添加全部 $1 台已保存打印机"),
         (@"^Imported ([0-9]+) device entries\.$", "已导入 $1 台设备。"),
-        (@"^([0-9]+) printers$", "$1 台打印机"), (@"^([0-9]+) printing$", "$1 台打印中"),
-        (@"^([0-9]+) paused$", "$1 台已暂停"), (@"^([0-9]+) finished$", "$1 台已完成"),
-        (@"^([0-9]+) ready$", "$1 台就绪"), (@"^([0-9]+) offline$", "$1 台离线"),
-        (@"^([0-9]+) need attention$", "$1 台需要处理"),
+        (@"^([0-9]+) printers$", "$1 台打印机"),
         (@"^([0-9]+) spools? loaded$", "已装入 $1 卷耗材"), (@"^([0-9]+) loaded$", "已装入 $1 卷耗材"),
         (@"^selected (.+)$", "已选择 $1"), (@"^(.+) of filament on hand$", "可用耗材 $1"),
         (@"^([0-9]+)% humidity$", "湿度 $1%"), (@"^Humidity ([0-9]+)(?: of |/)5$", "湿度 $1/5"),
@@ -397,6 +405,7 @@ public static class L10n
         (@"^Forget (.+)\?$", "移除 $1？"), (@"^Use “(.+)”$", "使用“$1”"),
         (@"^The printer calls itself “(.+)”\. This name is only used in Creality Monitor\.$", "打印机自身名称为“$1”。此处名称仅用于 Creality Monitor。"),
         (@"^Print speed: (.+)$", "打印速度：$1"), (@"^Last: (.+)$", "上次任务：$1"),
+        (@"^Finished (.+)$", "$1打印完成"), (@"^took (.+)$", "用时 $1"),
         (@"^Stopped at layer ([0-9]+) of ([0-9]+)$", "停止于第 $1 层，共 $2 层"),
         (@"^Connection failed: (.+) Check the IP and LAN access settings\.$", "连接失败：$1。请检查 IP 和局域网访问设置。"),
         (@"^Could not open Creality Print: (.+)$", "无法打开 Creality Print：$1"),

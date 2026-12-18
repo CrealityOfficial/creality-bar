@@ -51,8 +51,7 @@ public readonly record struct WidgetState(SharedSnapshot Snapshot, DateTime Date
                 case SharedSnapshot.LinkState.Connecting when Status is null: return "Connecting…";
             }
             if (Status is not { } s) return "Offline";
-            if (s.State == JobState.Idle) return "Ready";
-            return s.JobName.Length == 0 ? s.State.Title() : s.JobName;
+            return s.State == JobState.Idle || s.JobName.Length == 0 ? s.StateTitle : s.JobName;
         }
     }
 
@@ -70,7 +69,7 @@ public readonly record struct WidgetState(SharedSnapshot Snapshot, DateTime Date
                 };
             }
             if (s.State == JobState.Printing && MinutesLeft is int left) return $"{Format.Duration(left)} left";
-            if (s.State == JobState.Idle) return LastJobLine ?? "Ready to print";
+            if (s.State == JobState.Idle) return LastJobLine ?? s.StateTitle;
             return s.DetailText;
         }
     }
@@ -160,7 +159,7 @@ public static class WidgetViews
         }
         switch (s.State)
         {
-            case JobState.Printing:
+            case JobState.Printing or JobState.Pausing or JobState.Stopping or JobState.Restoring:
                 yield return Fit(Rounded(w.MinutesLeft is int m ? Format.Duration(m) : "–", 19));
                 yield return Text("left", 12, color: Theme.Secondary);
                 break;
@@ -184,7 +183,7 @@ public static class WidgetViews
                 }
                 else
                 {
-                    yield return Rounded(s.State == JobState.Finished ? "Done" : "Stopped", 17);
+                    yield return Fit(Rounded(s.StateTitle, 17));
                 }
                 break;
             default:
@@ -235,7 +234,7 @@ public static class WidgetViews
             JobState.Preparing => s.Nozzle.IsHeating ? $"Nozzle {(int)s.Nozzle.Current}° → {(int)s.Nozzle.Target}°" : "Starting soon",
             JobState.Paused => string.Join(" · ", new[] { layers is null ? null : $"Layer {layers}", $"{s.Progress}%" }.OfType<string>()),
             JobState.Finished => "Ready to remove" + (layers is null ? "" : $" · {layers}"),
-            JobState.Failed => s.Canceled ? "Canceled" : s.Issues.FirstOrDefault()?.Message ?? "Print failed",
+            JobState.Failed => s.DetailText,
             _ => "",
         };
     }
@@ -255,7 +254,7 @@ public static class WidgetViews
         UIElement Centre(UIElement e) { ((FrameworkElement)e).HorizontalAlignment = HorizontalAlignment.Center; ((FrameworkElement)e).VerticalAlignment = VerticalAlignment.Center; return e; }
         switch (s?.State)
         {
-            case JobState.Printing or JobState.Paused:
+            case JobState.Printing or JobState.Paused or JobState.Pausing or JobState.Stopping or JobState.Restoring:
                 Ring(w.Progress, w.Tint);
                 var percent = Row(0, Rounded(w.PercentText, 17, Bold), Text("%", 9, Bold, Theme.Secondary, display: true).WithMargin(0, 0, 0, 2).Aligned(vertical: VerticalAlignment.Bottom));
                 percent.HorizontalAlignment = HorizontalAlignment.Center;

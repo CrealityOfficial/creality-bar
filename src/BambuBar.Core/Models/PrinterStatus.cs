@@ -3,9 +3,9 @@ using System.Text.Json.Serialization;
 
 namespace BambuBar.Models;
 
-/// <summary>What the printer is doing, folded from <c>print.gcode_state</c>.</summary>
+/// <summary>What the printer is doing, including in-progress Creality commands.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<JobState>))]
-public enum JobState { Idle, Preparing, Printing, Paused, Finished, Failed }
+public enum JobState { Idle, Preparing, Printing, Paused, Finished, Failed, Pausing, Stopping, Restoring }
 
 public static class JobStateExtensions
 {
@@ -19,18 +19,25 @@ public static class JobStateExtensions
         _ => JobState.Idle,
     };
 
-    /// <summary>A job is on the plate and not over yet.</summary>
-    public static bool IsActive(this JobState state) =>
+    public static bool CanControl(this JobState state) =>
         state is JobState.Preparing or JobState.Printing or JobState.Paused;
 
-    public static string Title(this JobState state) => state switch
+    /// <summary>Keep the job active while the printer processes a command.</summary>
+    public static bool IsActive(this JobState state) =>
+        state.CanControl() || state is JobState.Pausing or JobState.Stopping or JobState.Restoring;
+
+    // Translation keys from Creality Print's device manager.
+    public static string Title(this JobState state, bool canceled = false) => state switch
     {
-        JobState.Idle => "Ready",
+        JobState.Idle => "Idle",
         JobState.Preparing => "Preparing",
         JobState.Printing => "Printing",
-        JobState.Paused => "Paused",
-        JobState.Finished => "Finished",
-        JobState.Failed => "Failed",
+        JobState.Paused => "Printing Paused",
+        JobState.Finished => "Printing Complete",
+        JobState.Failed => canceled ? "Print Abort" : "Printing Failed",
+        JobState.Pausing => "Printing Pausing",
+        JobState.Stopping => "Printing Stopping",
+        JobState.Restoring => "Printing Restoring",
         _ => "",
     };
 }
@@ -253,8 +260,8 @@ public sealed record PrinterStatus
     /// <summary>When this status was last refreshed from the printer (UTC).</summary>
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
-    /// <summary>"Canceled" for a job someone stopped, otherwise the state's own title.</summary>
-    [JsonIgnore] public string StateTitle => State == JobState.Failed && Canceled ? "Canceled" : State.Title();
+    [JsonIgnore] public string StateTitle => State.Title(Canceled);
+    [JsonIgnore] public string ShortState => State.IsActive() ? $"{StateTitle} · {Progress}%" : StateTitle;
 
     [JsonIgnore]
     public string? StageDescription { get; set; }
@@ -272,18 +279,16 @@ public sealed record PrinterStatus
                 case JobState.Printing:
                     if (StageText is { } stage && StageId != 0) return stage;
                     if (TotalLayers > 0) return $"Layer {Layer} of {TotalLayers}";
-                    return "Printing";
+                    return StateTitle;
                 case JobState.Preparing:
-                    return StageText ?? "Preparing";
+                    return StageText ?? StateTitle;
                 case JobState.Paused:
                     if (StageText is { } paused && paused.StartsWith("Paused", StringComparison.Ordinal)) return paused;
-                    return "Paused";
-                case JobState.Finished:
-                    return "Finished";
-                case JobState.Failed:
-                    return Canceled ? "Canceled" : Issues.FirstOrDefault()?.Message ?? "Print failed";
+                    return StateTitle;
+                case JobState.Failed when !Canceled:
+                    return Issues.FirstOrDefault()?.Message ?? StateTitle;
                 default:
-                    return StageText ?? "Ready to print";
+                    return StateTitle;
             }
         }
     }
@@ -386,9 +391,9 @@ public static class JobOutcomeExtensions
     public static string Title(this JobOutcome outcome) => outcome switch
     {
         JobOutcome.Running => "In progress",
-        JobOutcome.Finished => "Finished",
-        JobOutcome.Failed => "Failed",
-        JobOutcome.Canceled => "Canceled",
+        JobOutcome.Finished => JobState.Finished.Title(),
+        JobOutcome.Failed => JobState.Failed.Title(),
+        JobOutcome.Canceled => JobState.Failed.Title(canceled: true),
         _ => "Ended",
     };
 }

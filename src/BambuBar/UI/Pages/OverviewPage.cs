@@ -40,7 +40,7 @@ public sealed class OverviewPage : ContentControl
         if (Store.Status is { } status && Store.IsOnline)
         {
             rows.Add(JobHero(status, compact: false));
-            if (status.State.IsActive())
+            if (status.State.CanControl())
             {
                 var controls = PrintControls(status);
                 controls.MaxWidth = 520;
