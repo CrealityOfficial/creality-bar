@@ -32,6 +32,7 @@ public sealed class PrinterSession : IDisposable
     public event Action<PrinterSession>? Heartbeat;
     /// <summary>Anything a view shows changed.</summary>
     public event Action? Changed;
+    internal event Action? ProfileChanged;
 
     private readonly PrinterConnection _connection = new();
     private readonly ICredentialStore _credentials;
@@ -45,6 +46,14 @@ public sealed class PrinterSession : IDisposable
         Config = config;
         _credentials = credentials;
         _connection.PhaseChanged += OnPhaseChanged;
+        _connection.SecureProfileChanged += profile =>
+        {
+            var updated = profile.ApplyTo(Config);
+            if (updated == Config) return;
+            Config = updated;
+            ProfileChanged?.Invoke();
+            Changed?.Invoke();
+        };
         _connection.StatusChanged += (status, doc) => Received(status, status.Canceled);
         _connection.Acknowledged += (command, ok, reason) =>
         {
@@ -103,6 +112,13 @@ public sealed class PrinterSession : IDisposable
         _connection.Dispose();
     }
 
+    public Task<byte[]?> Thumbnail(PrinterStatus status, CancellationToken token) => Config.UsesWss
+        ? _connection.SecureThumbnail(status, token)
+        : PrinterMedia.Thumbnail(Config, AccessCode,
+            string.IsNullOrEmpty(status.JobFilePath) ? status.JobName : status.JobFilePath, token);
+
+    public Task<string> CameraAnswer(string offer, CancellationToken token) => _connection.CameraAnswer(offer, token);
+
     public void Refresh()
     {
         if (_demo is null) _connection.Refresh();
@@ -112,7 +128,7 @@ public sealed class PrinterSession : IDisposable
     public void Restart()
     {
         if (_demo is not null) return;
-        var code = _credentials.AccessCode(Config.Serial) ?? "";
+        var code = AccessCode ?? "";
         _connection.Start(Config, code, _insecure);
     }
 
@@ -122,7 +138,7 @@ public sealed class PrinterSession : IDisposable
     public bool IsOnline => Status is not null && Phase is ConnectionPhase.Online or ConnectionPhase.Connecting;
     public bool ChamberLightOn => PendingLight ?? Status?.ChamberLightOn ?? false;
     public SpeedLevel Speed => PendingSpeed ?? Status?.Speed ?? SpeedLevel.Standard;
-    public string? AccessCode => _credentials.AccessCode(Config.Serial);
+    public string? AccessCode => Config.UsesWss ? null : _credentials.AccessCode(Config.Serial);
 
     public string LinkSummary => Phase switch
     {
@@ -139,7 +155,7 @@ public sealed class PrinterSession : IDisposable
     {
         ConnectionPhase.Offline offline => offline.Reason,
         ConnectionPhase.Unauthorized => "Check the access code on the printer's screen (Settings → Network) and enter it again.",
-        ConnectionPhase.CertificateRejected rejected => $"The printer's TLS certificate couldn't be verified: {rejected.Reason}",
+        ConnectionPhase.CertificateRejected rejected => rejected.Reason,
         _ => null,
     };
 

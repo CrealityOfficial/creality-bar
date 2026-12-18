@@ -19,7 +19,7 @@ public sealed class CameraWindow : Window
 {
     private static readonly Dictionary<string,CameraWindow> OpenWindows=[];
     private readonly PrinterConfig _config;
-    private readonly string? _key;
+    private readonly PrinterSession _session;
     private readonly CancellationTokenSource _cancel=new();
     private readonly CameraBridge _bridge=new();
     private readonly WebView2 _browser=new();
@@ -48,7 +48,7 @@ public sealed class CameraWindow : Window
     public static void CloseAll(){foreach(var window in OpenWindows.Values.ToArray())window.Close();}
     private CameraWindow(PrinterSession session)
     {
-        _config=session.Config with {};_key=session.AccessCode;
+        _session=session;_config=session.Config with {};
         Title=$"{L10n.T("Camera")} · {_config.Name} — Creality Monitor";
         Icon=new BitmapImage(new Uri("pack://application:,,,/Resources/CrealityMonitor.ico"));
         Width=860;Height=590;MinWidth=500;MinHeight=360;Background=Theme.Brush(Theme.WindowColor);
@@ -71,7 +71,13 @@ public sealed class CameraWindow : Window
             }
             else if(previous==WindowState.Minimized) await Restart();
         };
-        Closed+=(_,_)=>{_closed=true;_requestGeneration++;_cancel.Cancel();_bridge.Dispose();_browser.Dispose();_cancel.Dispose();OpenWindows.Remove(session.Id);};
+        // Do not leave a legacy stream alive after an address or transport change.
+        void CheckEndpoint()
+        {
+            if (session.Config.UsesWss != _config.UsesWss || session.Config.Host != _config.Host) Close();
+        }
+        session.Changed += CheckEndpoint;
+        Closed+=(_,_)=>{session.Changed -= CheckEndpoint;_closed=true;_requestGeneration++;_cancel.Cancel();_bridge.Dispose();_browser.Dispose();_cancel.Dispose();OpenWindows.Remove(session.Id);};
     }
     private void UpdatePin()
     {
@@ -120,11 +126,13 @@ public sealed class CameraWindow : Window
     private static void OpenWeb(string uri)=>System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri){UseShellExecute=true});
     private async Task Restart(bool manual=true)
     {
-        if(!_ready||_closed)return;
+        if(!_ready||_closed||WindowState == WindowState.Minimized)return;
         _mediaCancel?.Cancel();
         if(manual)_automaticRetries=0;
         _requestGeneration++;Frames=0;ConnectionState="connecting";UpdateConnectionControls();
-        try{await _browser.ExecuteScriptAsync("start("+(L10n.T("Camera")=="摄像头"?"true":"false")+")");}
+        var chinese = L10n.T("Camera") == "摄像头";
+        var secure = _session.Config.UsesWss;
+        try { await _browser.ExecuteScriptAsync($"start({JsonSerializer.Serialize(chinese)},{JsonSerializer.Serialize(secure)})"); }
         catch(Exception e) when(e is InvalidOperationException or System.Runtime.InteropServices.COMException){}
     }
     private async Task Message(string json)
@@ -140,10 +148,8 @@ public sealed class CameraWindow : Window
                     _mediaCancel?.Cancel();var pending=_requestGeneration;
                     if(_automaticRetries++<2){_state.Text=L10n.T("Reconnecting camera…");await Task.Delay(2000);if(!_closed&&pending==_requestGeneration&&WindowState!=WindowState.Minimized)await Restart(false);}
                 }return;}
-            if(type!="mse-ready")return;
+            if(type is not ("mse-ready" or "offer") || WindowState == WindowState.Minimized) return;
             var generation=data.GetProperty("generation").GetInt32();
-            var codecs=data.GetProperty("codecs").GetString()??"";
-            if(codecs.Length>512)return;
             _mediaCancel?.Cancel();
             using var cancel=CancellationTokenSource.CreateLinkedTokenSource(_cancel.Token);
             _mediaCancel=cancel;
@@ -155,7 +161,17 @@ public sealed class CameraWindow : Window
             }
             try
             {
-                await _bridge.Start(_config,cancel.Token);
+                if (type == "offer")
+                {
+                    var sdp = data.GetProperty("sdp").GetString() ?? "";
+                    var answer = await _session.CameraAnswer(sdp, cancel.Token);
+                    Send("answer", answer);
+                    return;
+                }
+                if (_session.Config.UsesWss) throw new IOException("Secure camera requires WebRTC");
+                var codecs = data.GetProperty("codecs").GetString() ?? "";
+                if (codecs.Length > 512) return;
+                await _bridge.Start(_session.Config,cancel.Token);
                 using var socket=new System.Net.WebSockets.ClientWebSocket();
                 socket.Options.SetRequestHeader("Authorization",_bridge.Authorization);
                 await socket.ConnectAsync(_bridge.StreamUri,cancel.Token);
@@ -183,9 +199,9 @@ public sealed class CameraWindow : Window
                     }
                 }
             }
-            catch(Exception e) when(e is HttpRequestException or IOException or OperationCanceledException or System.Net.WebSockets.WebSocketException or System.ComponentModel.Win32Exception)
+            catch(Exception e) when(e is HttpRequestException or IOException or OperationCanceledException or System.Net.WebSockets.WebSocketException or System.ComponentModel.Win32Exception or System.Net.Sockets.SocketException)
             {
-                if(!cancel.IsCancellationRequested){Diagnostic=e.GetType().Name+": "+e.Message;Send("error","Video connection unavailable");}
+                if(!cancel.IsCancellationRequested){Diagnostic=e.GetType().Name+": "+e.Message;Send("error",type == "offer" ? (e is IOException ? e.Message : e.GetType().Name) : "Video connection unavailable");}
             }
             finally{if(ReferenceEquals(_mediaCancel,cancel))_mediaCancel=null;}
         }

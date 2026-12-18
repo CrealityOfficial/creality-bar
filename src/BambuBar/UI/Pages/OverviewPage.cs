@@ -86,7 +86,7 @@ public sealed class OverviewPage : ContentControl
     private static string Subtitle()
     {
         if (Store.Config is not { } config) return "";
-        List<string> parts = [$"Creality · {config.ModelName}", config.Host];
+        List<string> parts = [$"Creality · {config.ModelName}", config.UsesWss ? $"WSS · {config.Host}" : config.Host];
         if (Store.Status?.Firmware is { Length: > 0 } fw) parts.Add($"Firmware {fw}");
         return string.Join(" · ", parts);
     }

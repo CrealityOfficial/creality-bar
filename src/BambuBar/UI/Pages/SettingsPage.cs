@@ -21,6 +21,7 @@ public sealed class SettingsPage : ContentControl
     private readonly TextBox _host = new() { Width = 220, Padding = new Thickness(6, 3, 6, 3) };
     private readonly PasswordBox _code = new() { Width = 220, Padding = new Thickness(6, 3, 6, 3) };
     private bool _editingConnection;
+    private bool _checkingConnection;
     private PrinterConfig? _shownConfig;
 
     public SettingsPage()
@@ -43,7 +44,7 @@ public sealed class SettingsPage : ContentControl
         Store.NotifyFinished, Store.NotifyFailed, Store.NotifyPaused, Store.NotifyStarted, Store.ConfirmStop,
         LoginItem.Shared.IsEnabled, LoginItem.Shared.DisabledBySystem, LoginItem.Shared.Error,
         Updates.State, Updates.LastChecked is { } last ? Format.Relative(last) : null, Updates.ChecksAutomatically,
-        _editingConnection, _name.Text, _host.Text.Length == 0, _code.Password.Length >= 4,
+        _editingConnection, _checkingConnection, _name.Text, _host.Text.Length == 0, _code.Password.Length >= 4,
         Store.Config is { } c ? Store.AnnouncedName(c.Serial) : null);
 
     private UIElement Build()
@@ -134,9 +135,9 @@ public sealed class SettingsPage : ContentControl
         if (_editingConnection)
         {
             rows.Add(SettingRow("IP address", Reuse.Place(_host)));
-            rows.Add(SettingRow("API key (optional)", Reuse.Place(_code)));
-            var reconnect = Push("Reconnect", ApplyConnection, accent: true);
-            reconnect.IsEnabled = _host.Text.Length > 0;
+            if (!config.UsesWss) rows.Add(SettingRow("API key (optional)", Reuse.Place(_code)));
+            var reconnect = Push(_checkingConnection ? "Connecting…" : "Reconnect", ApplyConnection, accent: true);
+            reconnect.IsEnabled = !_checkingConnection && _host.Text.Length > 0;
             rows.Add(Row(8, Spacer(), Push("Cancel", () => { _editingConnection = false; Live.Invalidate(); }), reconnect));
         }
         else
@@ -164,13 +165,31 @@ public sealed class SettingsPage : ContentControl
         if (answer == MessageBoxResult.OK) Store.Forget(config.Serial);
     }
 
-    private void ApplyConnection()
+    private async void ApplyConnection()
     {
-        if (Store.Config is not { } config || _host.Text.Trim().Length == 0) return;
-        Store.Connect(config with { Host = _host.Text.Trim() }, _code.Password);
-        _editingConnection = false;
-        _code.Password = "";
+        var host = _host.Text.Trim();
+        if (_checkingConnection || Store.Config is not { } config || host.Length == 0) return;
+        _checkingConnection = true;
         Live.Invalidate();
+        try
+        {
+            var target = config with { Host = host };
+            if (target.UsesWss || Store.SlicerPrinterAt(host)?.SecureConnection == true)
+            {
+                var verified = await Store.InspectPrinter(host, config);
+                if (!_editingConnection || Store.Config != config || host != _host.Text.Trim()) return;
+                target = verified.ToConfig(config.Name) with { Serial = config.Serial };
+            }
+            Store.Connect(target, target.UsesWss ? null : _code.Password);
+            _editingConnection = false;
+            _code.Password = "";
+        }
+        catch (Exception e)
+        {
+            if (_editingConnection && IsVisible)
+                MessageBox.Show(Window.GetWindow(this)!, L10n.T(e.Message), L10n.T("Reconnect"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally { _checkingConnection = false; Live.Invalidate(); }
     }
 
     private static FrameworkElement TrayGroup()

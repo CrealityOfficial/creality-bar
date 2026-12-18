@@ -1,8 +1,8 @@
 ﻿<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#0e1118;color:#e7e7e7;font:14px "Segoe UI","Microsoft YaHei",sans-serif}body{overflow:hidden}video{width:100%;height:100%;object-fit:contain}#status{position:absolute;left:20px;bottom:16px;padding:8px 14px;background:#141c29dd;border:1px solid #435064;border-radius:9px;pointer-events:none}#status.error{color:#ffbdad}#status.live{color:#b1e67a}</style></head><body><video id="video" autoplay muted playsinline></video><div id="status"></div><script>
-let ms=null,sb=null,queue=[],queued=0,gen=0,watch=null,timer=null,zh=true,last=0,changed=0,url=null;
+let peer=null,ms=null,sb=null,queue=[],queued=0,gen=0,watch=null,timer=null,zh=true,last=0,changed=0,url=null;
 const video=document.querySelector('video'),label=document.querySelector('#status');
 function say(en,cn,kind=''){label.textContent=zh?cn:en;label.className=kind;}
-function stop(){gen++;clearTimeout(timer);clearInterval(watch);queue=[];queued=0;sb=null;ms=null;video.pause();video.removeAttribute('src');video.load();if(url){URL.revokeObjectURL(url);url=null;}}
+function stop(){gen++;clearTimeout(timer);clearInterval(watch);queue=[];queued=0;sb=null;ms=null;if(peer){peer.close();peer=null;}video.pause();video.srcObject=null;video.removeAttribute('src');video.load();if(url){URL.revokeObjectURL(url);url=null;}}
 function fail(detail){stop();say('Camera unavailable. Check the printer and choose Reconnect.','摄像头不可用，请检查打印机后点击“重新连接”。','error');chrome.webview.postMessage({type:'state',state:'failed',detail});}
 function pump(){
  if(!sb||sb.updating)return;
@@ -14,13 +14,35 @@ function pump(){
   if(queue.length){const data=queue.shift();queued-=data.byteLength;sb.appendBuffer(data);}
  }catch(e){fail(e.name+': '+e.message+' video='+(video.error?.message||''));}
 }
-function start(chinese=true){
+// WSS uses the browser's receive-only WebRTC stack. The native session handles the authenticated POST.
+async function openPeer(g){
+ const pc=peer=new RTCPeerConnection({iceServers:[]});
+ pc.ontrack=e=>{
+  if(g!==gen)return;
+  video.srcObject=new MediaStream([e.track]);
+  video.play().catch(()=>{if(g===gen)fail('Camera playback failed');});
+ };
+ pc.onconnectionstatechange=()=>{if(g===gen&&pc.connectionState==='failed')fail('WebRTC connection failed');};
+ pc.onicecandidate=e=>{
+  if(g===gen&&!e.candidate&&pc.localDescription)
+   chrome.webview.postMessage({type:'offer',generation:g,sdp:pc.localDescription.sdp});
+ };
+ const receiver=pc.addTransceiver('video',{direction:'recvonly'});
+ const h264=RTCRtpReceiver.getCapabilities('video').codecs.filter(c=>c.mimeType.toLowerCase()==='video/h264');
+ if(h264.length&&receiver.setCodecPreferences)receiver.setCodecPreferences([h264[0]]);
+ const offer=await pc.createOffer();
+ if(g===gen)await pc.setLocalDescription(offer);
+}
+function start(chinese=true,secure=false){
  stop();zh=chinese;last=0;changed=Date.now();const g=gen;
  say('Connecting to printer camera…','正在连接打印机摄像头…');chrome.webview.postMessage({type:'state',state:'connecting'});
  try{
+  if(secure)openPeer(g).catch(e=>{if(g===gen)fail('Camera offer failed: '+e.name);});
+  else {
   ms=new MediaSource();url=URL.createObjectURL(ms);video.src=url;video.muted=true;
   ms.addEventListener('sourceopen',()=>{if(g!==gen)return;const codecs=['avc1.640029','avc1.64002A','avc1.640033','avc1.4d4029','avc1.42E01E'].filter(c=>MediaSource.isTypeSupported('video/mp4; codecs="'+c+'"')).join(',');chrome.webview.postMessage({type:'mse-ready',generation:g,codecs});},{once:true});
   video.play().catch(e=>{if(g===gen&&e.name!=='AbortError')fail(e.name+': '+e.message+' video='+(video.error?.message||''));});
+  }
   timer=setTimeout(()=>{if(g===gen)fail('No camera frames');},30000);
   watch=setInterval(()=>{
    if(g!==gen)return;
@@ -34,6 +56,9 @@ function start(chinese=true){
 chrome.webview.addEventListener('message',e=>{
  const m=e.data;if(m.generation!==gen)return;
  try{
+  if(m.type==='answer'&&peer){
+   peer.setRemoteDescription({type:'answer',sdp:m.value}).catch(e=>{if(m.generation===gen)fail('Camera answer failed: '+e.name);});
+  }
   if(m.type==='mse'){if(!ms||ms.readyState!=='open')return;sb=ms.addSourceBuffer(m.value);sb.mode='segments';sb.addEventListener('updateend',pump);}
   if(m.type==='fragment'){if(!sb)return;const decoded=atob(m.value),bytes=Uint8Array.from(decoded,c=>c.charCodeAt(0));queued+=bytes.byteLength;if(queued>8*1024*1024){fail('Video buffer overflow');return;}queue.push(bytes);pump();}
   if(m.type==='error')fail(m.value||'Video stream failed');

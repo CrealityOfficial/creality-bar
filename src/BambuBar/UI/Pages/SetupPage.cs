@@ -12,21 +12,27 @@ namespace BambuBar.UI.Pages;
 public sealed class SetupPage : ContentControl
 {
     private static PrinterStore Store => PrinterStore.Shared;
-    private readonly TextBox _host = new() { MinWidth = 220, Padding = new Thickness(8), ToolTip = "Printer IP or ws://host:port" };
+    private readonly TextBox _host = new() { MinWidth = 220, Padding = new Thickness(8), ToolTip = "Printer IP, ws://host:port or wss://IP" };
     private readonly TextBox _name = new() { MinWidth = 220, Padding = new Thickness(8) };
     private readonly CheckBox _login = new() { Content = "Open Creality Monitor at sign-in", IsChecked = false };
     private bool _busy;
+    private CancellationTokenSource? _pending;
+    private bool UsesWss => Store.SlicerPrinterAt(_host.Text)?.SecureConnection == true ||
+        _host.Text.Trim().StartsWith("wss://", StringComparison.OrdinalIgnoreCase);
     private string _message = "Enter the printer IP, or pick a device saved in Creality Print. No cloud account is required.";
     public SetupPage()
     {
-        Content = new Live(() => (_busy, _message, Store.SlicerPrinters, Store.Discovered.Count, Store.IsConfigured), Build);
+        Content = new Live(() => (_busy, _message, Store.SlicerPrinters, Store.Discovered.Count, Store.IsConfigured, UsesWss), Build);
+        _host.TextChanged += (_, _) => Live.Invalidate();
         _host.KeyDown += (_,e) => { if(e.Key == System.Windows.Input.Key.Enter) Connect(); };
+        Unloaded += (_, _) => _pending?.Cancel();
         IsVisibleChanged += (_,_) => { if(IsVisible) { Store.ReloadSlicerPrinters(); if(Navigation.Shared.SetupCandidate is {} d) { Pick(d.Host,d.Name); Navigation.Shared.SetupCandidate=null; } } };
     }
     private UIElement Build()
     {
+        _host.IsEnabled = _name.IsEnabled = !_busy;
         _login.Content = L10n.T("Open Creality Monitor at sign-in");
-        _host.ToolTip = L10n.T("Printer IP or ws://host:port");
+        _host.ToolTip = L10n.T("Printer IP, ws://host:port or wss://IP");
         var rows = new List<UIElement?>
         {
             PageHeader("Add a Creality printer", "Print status, filament and desktop widgets — connected to Creality Print compatible printers."),
@@ -37,48 +43,102 @@ public sealed class SetupPage : ContentControl
         var devices = new StackPanel();
         foreach(var p in Store.SlicerPrinters.Where(p=>Store.Session(p.Serial) is null))
         {
-            var item=p;
-            var modelName = PrinterModel.NameFor(p.ModelCode);
-            var details = Column(3, Text(modelName, 12.5, Semibold), Text($"{p.Host}" + (string.IsNullOrWhiteSpace(p.Name) ? "" : " · " + p.Name), 11.5, color: Theme.Secondary));
+            var modelName = p.ModelName;
+            var subtitle = p.Name is null || p.Name == modelName ? p.Host! : $"{p.Host} · {p.Name}";
+            var details = Column(3, Text(modelName, 12.5, Semibold), Text(subtitle, 11.5, color: Theme.Secondary));
             var cover = new CrealityCoverView(modelName, 52, 48);
-            devices.Children.Add(Button(Panel(Row(10, cover, Grow(details)), 12, 8), () => Pick(item.Host!, item.Name ?? "")).WithMargin(0,0,0,6));
+            var notice = p.SecureConnection ? Text("WSS · Encrypted", 12, Semibold, Theme.Secondary) : null;
+            var row = Panel(Row(10, cover, Grow(details), notice), 12, 8);
+            devices.Children.Add(Button(row, () => Pick(p.Host!, p.DisplayName)).WithMargin(0,0,0,6));
         }
         if (devices.Children.Count > 0) rows.Add(new ScrollViewer { Content=devices, MaxHeight=190, VerticalScrollBarVisibility=ScrollBarVisibility.Auto, HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled });
-        if(Store.ReadySlicerPrinters.Count>1) rows.Add(Push($"Add all {Store.ReadySlicerPrinters.Count} saved printers",()=>{Store.AddAll(Store.ReadySlicerPrinters);Navigation.Shared.AddingPrinter=false;}));
+        if (Store.ReadySlicerPrinters.Count > 1)
+        {
+            var all = Push($"Add all {Store.ReadySlicerPrinters.Count} saved printers", () => Connect(true));
+            all.IsEnabled = !_busy;
+            rows.Add(all);
+        }
         rows.Add(SectionLabel("2  Connection"));
         rows.Add(Row(10,Text("Printer IP",12).Sized(120),Reuse.Place(_host)));
         rows.Add(Row(10,Text("Display name",12).Sized(120),Reuse.Place(_name)));
-        rows.Add(Text("Enter the printer IP on the same network. Save after the connection check succeeds.",12,color:Theme.Secondary,wrap:true));
-        rows.Add(new Expander { Header=L10n.T("Advanced connection details"), Foreground=Theme.Secondary, FontSize=12, Content=Text("The address is checked before saving. Standard Creality LAN uses WebSocket 9999; Moonraker 7125 adds material and stage details when available. Protected WSS devices require their own authorized connection.",12,color:Theme.Secondary,wrap:true).WithMargin(0,8,0,0) });
+        rows.Add(Text(UsesWss
+            ? "WSS verifies the printer certificate and device identity before connecting."
+            : "Enter the printer IP on the same network. Save after the connection check succeeds.", 12, color: Theme.Secondary, wrap: true));
+        rows.Add(new Expander { Header=L10n.T("Advanced connection details"), Foreground=Theme.Secondary, FontSize=12, Content=Text("Enter an IP for automatic detection. WSS uses HTTPS device information and a verified certificate. Standard WS uses port 9999 and optional Moonraker on port 7125.",12,color:Theme.Secondary,wrap:true).WithMargin(0,8,0,0) });
         rows.Add(Reuse.Place(_login));
-        var button=ControlButton(_busy?"Connecting…":"Connect",null,Connect,Palette.AccentDeep,prominent:true);button.IsEnabled=!_busy;
+        var button=ControlButton(_busy?"Connecting…":"Connect",null,() => Connect(),Palette.AccentDeep,prominent:true);button.IsEnabled = !_busy;
         rows.Add(Row(12,button,Store.IsConfigured?Push("Cancel",()=>Navigation.Shared.AddingPrinter=false):null));
         AllowDrop=true;
         Drop -= OnDrop; Drop += OnDrop;
         return Column(16,[..rows]);
     }
-    private void Pick(string host,string name) { _host.Text=host; _name.Text=name; }
+    private void Pick(string host,string name) { if (_busy) return; _host.Text=host; _name.Text=name; }
     private void Import()
     {
         var dialog=new Microsoft.Win32.OpenFileDialog{Title=L10n.T("Choose Creality Print deviceInfo.json"),Filter="Creality device settings|deviceInfo.json|JSON files|*.json",InitialDirectory=SlicerImport.SuggestedFolder};
-        if(dialog.ShowDialog()==true){var count=Store.ImportSlicerSettings(dialog.FileName);_message=$"Imported {count} Creality device entries. Pick one to connect.";Live.Invalidate();}
+        if (dialog.ShowDialog() == true) ImportDevices(dialog.FileName);
     }
-    private void OnDrop(object sender,DragEventArgs e) { if(e.Data.GetData(DataFormats.FileDrop) is string[] {Length:>0} paths){var count=Store.ImportSlicerSettings(paths[0]);_message=$"Imported {count} device entries.";Live.Invalidate();} }
-    private async void Connect()
+    private void OnDrop(object sender, DragEventArgs e)
     {
-        if(_busy)return;
-        if(string.IsNullOrWhiteSpace(_host.Text)){_message="Enter a printer IP to connect";Live.Invalidate();_host.Focus();return;}
-        _busy=true;_message="Checking the printer…";Live.Invalidate();
+        if (e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } paths) ImportDevices(paths[0]);
+    }
+    private void ImportDevices(string path)
+    {
+        var count = Store.ImportSlicerSettings(path);
+        _message = $"Imported {count} device entries.";
+        Live.Invalidate();
+    }
+    private async void Connect(bool all = false)
+    {
+        if (_busy) return;
+        var host = _host.Text.Trim();
+        if (!all && host.Length == 0)
+        {
+            _message = "Enter a printer IP to connect";
+            Live.Invalidate();
+            _host.Focus();
+            return;
+        }
+        using var pending = new CancellationTokenSource();
+        _pending = pending;
+        _busy = true;
+        _message = "Checking the printer…";
+        Live.Invalidate();
         try
         {
-            var host=_host.Text.Trim();var match=Store.SlicerPrinters.FirstOrDefault(p=>p.Host==host);
-            var d=await PrinterDiscovery.Inspect(host,match?.Serial);
-            var config=new PrinterConfig{Host=host,Serial=d.Serial.ToUpperInvariant(),Name=string.IsNullOrWhiteSpace(_name.Text)?d.Name:_name.Text.Trim(),ModelCode=d.ModelCode};
-            Store.Connect(config);Navigation.Shared.AddingPrinter=false;
-            if(_login.IsChecked==true&&!LoginItem.Shared.IsEnabled)LoginItem.Shared.SetEnabled(true);
-            _host.Text="";_name.Text="";_message="Connected. You can add another printer here.";
+            if (all)
+            {
+                // Keep the page loaded while a later WSS check awaits network I/O.
+                // The first WS printer can make the store configured immediately.
+                Navigation.Shared.AddingPrinter = true;
+                int failed = await Store.AddAllAsync(Store.ReadySlicerPrinters, pending.Token);
+                if (failed > 0)
+                {
+                    _message = "Some printers could not be verified. Select a printer to retry.";
+                    return;
+                }
+            }
+            else
+            {
+                var device = await Store.InspectPrinter(host, token: pending.Token);
+                pending.Token.ThrowIfCancellationRequested();
+                Store.Connect(device.ToConfig(_name.Text));
+            }
+            if (_login.IsChecked == true && !LoginItem.Shared.IsEnabled) LoginItem.Shared.SetEnabled(true);
+            _host.Text = _name.Text = "";
+            _message = "Connected. You can add another printer here.";
+            Navigation.Shared.AddingPrinter = false;
         }
-        catch(Exception e){_message="Connection failed: "+e.Message+" Check the IP and LAN access settings.";}
-        finally{_busy=false;Live.Invalidate();}
+        catch (OperationCanceledException) when (pending.IsCancellationRequested) { }
+        catch (Exception e)
+        {
+            _message = L10n.T("Connection failed: ") + L10n.T(e.Message);
+        }
+        finally
+        {
+            _pending = null;
+            _busy = false;
+            Live.Invalidate();
+        }
     }
 }

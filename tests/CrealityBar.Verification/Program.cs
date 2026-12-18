@@ -23,14 +23,87 @@ foreach(var pair in new[]{(0,JobState.Idle),(1,JobState.Printing),(2,JobState.Fi
 {var n=(JsonObject)native.DeepClone();n["state"]=pair.Item1;var parsed=CrealityReportParser.Parse(n);Check(parsed.State==pair.Item2,"Native state "+pair.Item1);Check(parsed.Canceled==(pair.Item1==4),"Cancellation distinction "+pair.Item1);}
 var partial=(JsonObject)native.DeepClone();var oldBed=partial["bedTemp0"]!.ToString();CrealityReportParser.Merge(partial,new JsonObject{["nozzleTemp"]="215.5"});Check(partial["bedTemp0"]!.ToString()==oldBed && CrealityReportParser.Parse(partial).Nozzle.Current==215.5,"Delta merge preserves unchanged fields");
 Check(PrinterModel.NameFor("F030")=="SPARKX i8","Official model registry");
+
+// Creality Print 8.0 stores model codes even when the user has not named the printer.
+var importDir = Directory.CreateTempSubdirectory("CrealityMonitor-import-");
+try
+{
+    var path = Path.Combine(importDir.FullName, "deviceInfo.json");
+    File.WriteAllText(path, """
+        {"groups":[{"list":[
+            {"address":"192.0.2.12","mac":"AA:BB:CC:00:00:01","model":"F039","secureConnection":false},
+            {"address":"192.0.2.10","mac":"aabbcc000001","model":"F039","name":"","secureConnection":true,"wssPort":"8443","videoPort":9443},
+            {"address":"192.0.2.11","mac":"aabbcc000002","model":"F030","name":"  ","secureConnection":false}
+        ]}]}
+        """);
+    var store = new PrinterStore(new SettingsStore(null), new MemoryCredentialStore(), new NullNotifier(), new HistoryStore(null));
+    Check(store.ImportSlicerSettings(path) == 2, "Import lists both protected and standard printers");
+    var protectedPrinter = store.SlicerPrinter("AABBCC000001")!;
+    Check(protectedPrinter is { SecureConnection: true, ModelCode: "F039", DisplayName: "K3" }, "Protected K3 keeps its model and gets a default display name");
+    Check(store.ReadySlicerPrinters.OrderBy(p => p.Serial).ToArray() is [{ SecureConnection: true, WssPort: 8443, VideoPort: 9443 },
+        { SecureConnection: false, ModelCode: "F030", DisplayName: "SPARKX i8" }], "Bulk add accepts WSS and WS with model name fallback");
+    Check(store.SlicerPrinterAt("ws://192.0.2.10:9999") == protectedPrinter && store.SlicerPrinterAt("192.0.2.10:9999") == protectedPrinter,
+        "Entering a port or WebSocket URL still identifies a protected printer");
+    Check(store.SlicerPrinterAt("wss://192.0.2.10:8443") == protectedPrinter, "WSS URL matches protected printer");
+    Check(await store.AddAllAsync([protectedPrinter with { Host = "invalid-host" }]) == 1 && store.Sessions.Count == 0,
+        "Bulk add never persists an unverified WSS endpoint");
+    Check(store.ImportSlicerSettings(importDir.FullName) == 2 && store.SlicerPrinters.Count == 2, "Rescanning the folder keeps both models without duplicates");
+
+    File.WriteAllText(path, """
+        {"deviceInfomation":[{"ipAddress":"192.0.2.11","macAddress":"aabbcc000002","modelName":"F030","deviceName":"Workshop"}]}
+        """);
+    Check(SlicerImport.ReadPicked(path).Single() is { ModelName: "SPARKX i8", DisplayName: "Workshop" },
+        "A saved custom name takes precedence over the model on legacy imports");
+
+    File.WriteAllText(path, """
+        {"deviceInfomation":[{"ipAddress":"192.0.2.12","macAddress":"aa-bb-cc-00-00-01","modelName":"F039"}]}
+        """);
+    store.ImportSlicerSettings(path);
+    Check(store.SlicerPrinters.Count == 2 && store.SlicerPrinter("aa:bb:cc:00:00:01") is { SecureConnection: true, Host: "192.0.2.10", WssPort: 8443 },
+        "A stale manual import with MAC separators cannot override a secure printer");
+    var old = new PrinterConfig { Host = "192.0.2.10", Serial = "AA:BB:CC:00:00:01", ModelCode = "F039" };
+    var upgraded = store.RequireSavedTransport(old);
+    Check(upgraded.UsesWss && upgraded.DeviceMac == "AABBCC000001" && upgraded.Serial == old.Serial,
+        "An old Monitor profile for a known WSS printer upgrades before connecting");
+    Check(store.RequireSavedTransport(old with { Serial = "AABBCC000099" }).DeviceMac == "AABBCC000099",
+        "A reused IP cannot override a saved MAC");
+    var ws = new PrinterConfig { Host = "192.0.2.11", Serial = "AABBCC000002", ModelCode = "F030" };
+    Check(store.RequireSavedTransport(ws) == ws, "Keep the transport of the other WS printer");
+    using var session = store.Add(upgraded);
+    Check(store.Session("aabbcc000001") == session && store.ReadySlicerPrinters.Single().Serial == ws.Serial,
+        "Same MAC with different separators refers to the existing session");
+    bool rejected = false;
+    try { store.Connect(old with { Serial = "aabbcc000001" }); }
+    catch (IOException) { rejected = true; }
+    Check(rejected, "Refuse reconnecting a protected device via an old WS alias");
+}
+finally { importDir.Delete(true); }
+
 Check(CrealityErrors.Describe("951302", "[3]").Contains("slot 3"), "Official fault description interpolates slot");
 Check(CrealityErrors.Describe("999999", null).Contains("999999"), "Unknown fault code preserved");
+await LanChecks.Offline(Check);
+if (args.Contains("--wss-thumbnail-live"))
+    await LanChecks.ThumbnailLive(DeviceHost("CREALITY_TEST_WSS_HOST"), Check);
+if (args.Contains("--wss-live"))
+{
+    MainThread.Initialize(new SerialContext());
+    await LanChecks.Live(DeviceHost("CREALITY_TEST_WSS_HOST"), Check);
+}
 if(args.Contains("--live"))
 {
-    var device=await PrinterDiscovery.Inspect(DeviceHost("CREALITY_TEST_I8_HOST"));Check(device.ModelCode=="F030","Live native discovery returns F030");
+    var host = DeviceHost("CREALITY_TEST_I8_HOST");
+    var store = new PrinterStore(new SettingsStore(null), new MemoryCredentialStore(), new NullNotifier(), new HistoryStore(null));
+    store.ImportSlicerSettings(SlicerImport.SuggestedFolder);
+    var device = await store.InspectPrinter(host);
+    Check(device is { ModelCode: "F030", SecureConnection: false }, "Live native discovery returns F030 over WS");
+    if (System.Net.IPAddress.TryParse(host, out var ip) && ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+    {
+        var manual = await PrinterDiscovery.Inspect($"ws://{host}:9999");
+        Check(manual is { ModelCode: "F030", SecureConnection: false }, "Live native discovery via explicit WS URL without saved profiles");
+    }
     MainThread.Initialize(new SerialContext());using var connection=new PrinterConnection();var ready=new TaskCompletionSource<PrinterStatus>();
     connection.StatusChanged+=(status,_)=>{if(status.Ams.Count>0)ready.TrySetResult(status);};
-    connection.Start(new PrinterConfig{Host=DeviceHost("CREALITY_TEST_I8_HOST"),Serial=device.Serial,ModelCode=device.ModelCode},"");
+    connection.Start(device.ToConfig(), "");
     var live=await ready.Task.WaitAsync(TimeSpan.FromSeconds(15));Check(live.Nozzle.Current>0 && live.Ams.Count>0,"Live native plus Moonraker telemetry");connection.Stop();
     Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new{live.State,live.JobName,live.Progress,live.Nozzle,live.Bed,slots=live.Ams.SelectMany(u=>u.Spools).Select(x=>new{x.Label,x.Material,x.IsLoaded,x.Color})}));
 }

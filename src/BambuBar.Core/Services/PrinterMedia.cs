@@ -71,8 +71,14 @@ public static class PrinterMedia
 
     public static async Task<byte[]?> Thumbnail(PrinterConfig config, string? key, string filename, CancellationToken token)
     {
-        // Secure printers must never send credentials to a plaintext fallback.
-        if (PrinterConnection.NativeUri(config).Scheme == "wss") return null;
+        if (config.UsesWss)
+        {
+            // Revalidate the address for this independent request, including after a DHCP change.
+            var mac = config.DeviceMac ?? CrealityWss.NormalizeMac(config.Serial);
+            if (mac == null) return null;
+            var profile = await CrealityWss.Probe(config.Host, mac, config.ModelCode, token).ConfigureAwait(false);
+            return await CrealitySecureMedia.Thumbnail(profile, null, token).ConfigureAwait(false);
+        }
         using var client = Client();
         var file = FileUri(config, filename);
         try
@@ -104,6 +110,6 @@ public static class PrinterMedia
     {
         var native = PrinterConnection.NativeUri(config);
         return new UriBuilder(native.Scheme == "wss" ? "https" : "http",native.Host,
-            native.Scheme == "wss" ? 443 : 8000,"/call/webrtc_local").Uri;
+            config.UsesWss ? (config.VideoPort > 0 ? config.VideoPort : 443) : 8000,"/call/webrtc_local").Uri;
     }
 }

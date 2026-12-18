@@ -320,20 +320,29 @@ internal static class Snapshots
         var session=PrinterStore.Shared.Current;
         if(session is null)throw new InvalidOperationException("Missing live session");
         var checks=new List<string>();
-        var status=session.Status!;
-        if(status.State.IsActive())
+        var only = AppArguments.Current.Has("--media-only");
+        var readyBy = DateTime.UtcNow.AddSeconds(25);
+        while (!session.IsOnline && DateTime.UtcNow < readyBy) await Task.Delay(250);
+        var status = session.Status ?? throw new InvalidOperationException("Missing live telemetry");
+        byte[]? bytes = null;
+        if (status.State.IsActive() || (only && session.Config.UsesWss))
         {
-            var bytes=await PrinterMedia.Thumbnail(session.Config,session.AccessCode,
-                string.IsNullOrEmpty(status.JobFilePath)?status.JobName:status.JobFilePath,CancellationToken.None);
-            if(bytes is null)throw new InvalidOperationException("Live task thumbnail unavailable");
-            File.WriteAllBytes(Path.Combine(dir,"actual-task-thumbnail.png"),bytes);
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(36));
+            bytes = await session.Thumbnail(status, timeout.Token);
+            if (status.State.IsActive() && bytes == null) throw new InvalidOperationException("Live task thumbnail unavailable");
+        }
+        if (only) File.WriteAllText(Path.Combine(dir, "preview-result.json"),
+            System.Text.Json.JsonSerializer.Serialize(new { active = status.State.IsActive(), available = bytes != null }));
+        if (bytes != null)
+        {
+            if (!only) File.WriteAllBytes(Path.Combine(dir,"actual-task-thumbnail.png"),bytes);
             checks.Add("Current live job thumbnail decoded from printer");
             var view=new JobThumbnail(session,status,260,260);
-            await Render(Card(view,Theme.WindowColor),Path.Combine(dir,"task-thumbnail-view.png"));
+            if (!only) await Render(Card(view,Theme.WindowColor),Path.Combine(dir,"task-thumbnail-view.png"));
             view=new JobThumbnail(session,status,260,260);
             var host=new Window{Content=view,Left=-20000,Top=-20000,ShowInTaskbar=false};
             host.Show();
-            var imageDeadline=DateTime.UtcNow.AddSeconds(22);
+            var imageDeadline=DateTime.UtcNow.AddSeconds(36);
             while(view.Child is not System.Windows.Controls.Image && DateTime.UtcNow<imageDeadline)await Task.Delay(300);
             if(view.Child is not System.Windows.Controls.Image)throw new InvalidOperationException("Thumbnail UI not displaying decoded image");
             host.Content=null;host.Close();
@@ -344,10 +353,18 @@ internal static class Snapshots
         if(!ReferenceEquals(window,same))throw new InvalidOperationException("Duplicate camera window");
         checks.Add("Repeated open reuses the same printer camera window");
         var deadline=DateTime.UtcNow.AddSeconds(95);
-        while(window.Frames<5 && DateTime.UtcNow<deadline)await Task.Delay(500);
+        while (window.Frames < 5 && DateTime.UtcNow < deadline)
+        {
+            if (only && window.ConnectionState == "failed" && window.StreamGeneration >= 3) break;
+            await Task.Delay(500);
+        }
         var first=window.Frames;
-        await Task.Delay(AppArguments.Current.Has("--media-long")?30000:3000);
-        await window.Capture(Path.Combine(dir,"camera-frame.png"));
+        await Task.Delay(AppArguments.Current.Has("--media-long") ? 30000 : 3000);
+        // Static LAN scenes sometimes produce a short burst followed by several seconds of silence.
+        var advanceBy = DateTime.UtcNow.AddSeconds(9);
+        while (first > 0 && window.Frames == first && window.ConnectionState == "live" && DateTime.UtcNow < advanceBy)
+            await Task.Delay(300);
+        if (!only) await window.Capture(Path.Combine(dir,"camera-frame.png"));
         File.WriteAllText(Path.Combine(dir,"camera-result.json"),System.Text.Json.JsonSerializer.Serialize(
             new{window.ConnectionState,window.Diagnostic,first,window.Frames,window.FrameWidth,window.FrameHeight},JsonOptions.Indented));
         if(first<=0||window.Frames<=first||window.ConnectionState!="live"){window.Close();throw new InvalidOperationException("Camera frames did not remain live and advancing");}
@@ -376,6 +393,12 @@ internal static class Snapshots
             // Let the demo emit its first status.
             await Task.Delay(AppArguments.Current.Has("--observe") ? 6000 : 1500);
             var store = PrinterStore.Shared;
+            if (AppArguments.Current.Has("--media-only"))
+            {
+                await ValidateMedia(dir);
+                shell.Quit();
+                return;
+            }
             ValidateV2(dir);
             if(AppArguments.Current.Has("--ui-audit"))await ValidateV16(dir);
             if(AppArguments.Current.Has("--media-audit"))await ValidateMedia(dir);

@@ -33,13 +33,14 @@ public sealed class JobThumbnail : Border
     private async Task Load()
     {
         var generation=++_generation;
-        if(_session is null || string.IsNullOrWhiteSpace(_status.JobName)){Child=Placeholder("No task preview");return;}
+        if (_session is null || (string.IsNullOrWhiteSpace(_status.JobName) &&
+            (!_session.Config.UsesWss || _status.TaskId == null && _status.JobMediaId == null))){Child=Placeholder("No task preview");return;}
         var filename=string.IsNullOrEmpty(_status.JobFilePath)?_status.JobName:_status.JobFilePath;
-        var key=string.Join("|",_session.Id,_session.Config.Host,_session.Config.MoonrakerPort,filename,_status.JobMediaId,_status.TaskId);
+        var key=string.Join("|",_session.Id,_session.Config.Host,_session.Config.UsesWss,_session.Config.MoonrakerPort,filename,_status.JobMediaId,_status.TaskId);
         if(!Cache.TryGetValue(key,out var cached) || cached.Task.IsCompleted && cached.Task.Result is null && DateTime.UtcNow-cached.Created>TimeSpan.FromSeconds(30))
         {
             if(Cache.Count>=48)Cache.Remove(Cache.MinBy(x=>x.Value.Created).Key);
-            cached=new(Download(_session.Config with {},_session.AccessCode,filename),DateTime.UtcNow);
+            cached=new(Download(_session, _status),DateTime.UtcNow);
             Cache[key]=cached;
         }
         var image=await cached.Task;
@@ -47,17 +48,17 @@ public sealed class JobThumbnail : Border
         Child=image is null?Placeholder("No task preview"):new Image{Source=image,Stretch=Stretch.Uniform};
         ToolTip=L10n.T(image is null?"The print file has no available thumbnail.":"Current print preview");
     }
-    private static async Task<BitmapSource?> Download(PrinterConfig config,string? key,string filename)
+    private static async Task<BitmapSource?> Download(PrinterSession session, PrinterStatus status)
     {
         try
         {
-            using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(20));
-            var data=await PrinterMedia.Thumbnail(config,key,filename,timeout.Token);
+            using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(session.Config.UsesWss ? 35 : 20));
+            var data=await session.Thumbnail(status, timeout.Token);
             if(data is null)return null;
             using var stream=new MemoryStream(data);
             var bitmap=new BitmapImage();bitmap.BeginInit();bitmap.CacheOption=BitmapCacheOption.OnLoad;
             bitmap.DecodePixelWidth=640;bitmap.StreamSource=stream;bitmap.EndInit();bitmap.Freeze();return bitmap;
         }
-        catch(Exception e) when(e is System.Net.Http.HttpRequestException or IOException or OperationCanceledException or ArgumentException or NotSupportedException or FormatException or System.Text.RegularExpressions.RegexMatchTimeoutException){return null;}
+        catch(Exception e) when(e is System.Net.WebSockets.WebSocketException or System.Net.Http.HttpRequestException or IOException or ObjectDisposedException or OperationCanceledException or ArgumentException or NotSupportedException or FormatException or System.Text.RegularExpressions.RegexMatchTimeoutException){return null;}
     }
 }

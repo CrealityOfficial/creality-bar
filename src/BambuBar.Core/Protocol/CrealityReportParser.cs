@@ -51,6 +51,8 @@ public static class CrealityReportParser
         if (native["err"] is JsonObject error && Int(error["errcode"]) != 0 && Int(error["key"]) != 0)
             s.Issues = [new PrinterIssue("creality-" + Text(error["key"]), IssueSeverity.Serious, CrealityErrors.Describe(Text(error["key"]) ?? "unknown", Text(error["value"])), null)];
         if (moon is not null) ApplyMoonraker(s, moon, native);
+        else if (native["boxsInfo"] is JsonObject boxes && boxes["materialBoxs"] is JsonArray units)
+            ApplyNativeMaterials(s, units);
         s.Nozzles = ReadNozzles(native, moon, nozzleInventory);
         if (s.AllNozzles.FirstOrDefault() is { Current: double current, Target: double target }) s.Nozzle = new(current,target);
         s.SecondNozzle = s.AllNozzles.Skip(1).FirstOrDefault() is { Current: double secondCurrent, Target: double secondTarget } ? new(secondCurrent,secondTarget) : null;
@@ -63,6 +65,21 @@ public static class CrealityReportParser
     private static ValueList<NozzleStatus> ReadNozzles(JsonObject native, JsonObject? moon, IEnumerable<string>? inventory)
     {
         var heads = new SortedDictionary<int, NozzleStatus>();
+        // Creality's nozzleState uses one-based physical ids. nozzleTemp on a multi-head
+        // printer is the current tool, so do not duplicate it onto every other head.
+        if (moon == null && native["nozzleState"] is JsonObject state && state["nozzles"] is JsonArray nozzles)
+        {
+            foreach (var nozzle in nozzles.OfType<JsonObject>())
+            {
+                int id = Int(nozzle["id"]);
+                if (id is < 1 or > 64) continue;
+                bool selected = id == Int(state["selected"]);
+                heads[id - 1] = new(id - 1, id == 1 ? "extruder" : "extruder" + (id - 1),
+                    Number(nozzle["temperature"]) ?? (selected ? Number(native["nozzleTemp"]) : null),
+                    Number(nozzle["targetTemp"]) ?? (selected ? Number(native["targetNozzleTemp"]) : null));
+            }
+            if (heads.Count > 0) return heads.Values.ToValueList();
+        }
         var names = (inventory ?? []).Concat(moon?.Select(p => p.Key) ?? []).Where(IsNozzleObject).Distinct();
         foreach (var name in names)
         {
@@ -87,6 +104,51 @@ public static class CrealityReportParser
             heads[0] = single with { Current = single.Current ?? Number(native["nozzleTemp"]), Target = single.Target ?? Number(native["targetNozzleTemp"]) };
         return heads.Values.ToValueList();
     }
+    private static void ApplyNativeMaterials(PrinterStatus status, JsonArray boxes)
+    {
+        var units = new SortedDictionary<int, AmsUnit>();
+        foreach (var box in boxes.OfType<JsonObject>())
+        {
+            if (box["materials"] is not JsonArray materials) continue;
+            int kind = Int(box["type"], -1);
+            bool external = kind == 1;
+            int unit = Int(box["id"]) - 1;
+            if (!external && (kind != 0 || unit is < 0 or > 15)) continue;
+            var spools = new SortedDictionary<int, Spool>();
+            foreach (var material in materials.OfType<JsonObject>())
+            {
+                int slot = Int(material["id"], -1);
+                if (slot is < 0 or > 3) continue;
+                var type = Valid(Text(material["type"]));
+                var raw = Valid(Text(material["color"]))?.TrimStart('#');
+                bool loaded = Number(material["state"]) is double state ? state > 0 : type != null || raw != null;
+                // Native boxsInfo uses AARRGGBB. The Monitor model uses RRGGBBAA.
+                var color = Color(loaded && raw?.Length == 8 ? raw[2..] : loaded ? raw : null);
+                var spool = new Spool
+                {
+                    Id = external ? Spool.ExternalId : unit * 4 + slot,
+                    Unit = external ? 0 : unit, Slot = slot, IsLoaded = loaded,
+                    SlotLabel = external ? null : $"T{unit + 1}{(char)('A' + slot)}",
+                    Material = loaded ? type ?? "Unknown" : "",
+                    Brand = loaded ? VendorName(Text(material["vendor"])) : null,
+                    Color = color, Colors = [color]
+                };
+                if (loaded && Int(material["selected"]) == 1) status.ActiveSpoolId = spool.Id;
+                if (external) status.ExternalSpool = spool;
+                else spools[slot] = spool;
+            }
+            if (external || spools.Count == 0) continue;
+            var humidity = Number(box["humidity"]);
+            units[unit] = new AmsUnit
+            {
+                Id = unit, Kind = AmsKind.Cfs, Temperature = Number(box["temp"]),
+                Humidity = humidity is >= 0 and <= 100 ? (int)humidity : null,
+                Spools = spools.Values.ToValueList()
+            };
+        }
+        status.Ams = units.Values.ToValueList();
+    }
+
     private static void ApplyMoonraker(PrinterStatus s, JsonObject m, JsonObject native)
     {
         if (m["print_stats"] is JsonObject ps)

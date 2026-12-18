@@ -50,10 +50,9 @@ public sealed class PrinterStore
     public string? SelectedSerial { get; private set; }
     public List<JobRecord> History { get; private set; } = [];
     public List<DiscoveredPrinter> Discovered { get; } = [];
-    /// <summary>Printers whose access code a slicer already knows (this PC's Bambu Studio or OrcaSlicer, or a settings
-    /// file imported from another computer this session).</summary>
+    /// <summary>All printers from Creality Print, including WSS devices.</summary>
     public IReadOnlyList<SlicerPrinter> SlicerPrinters { get; private set; } = [];
-    private readonly List<SlicerPrinter> _importedPrinters = [];
+    private List<SlicerPrinter> _importedPrinters = [];
     /// <summary>A short-lived message after a command ("The printer refused…").</summary>
     public ToastMessage? Toast { get; private set; }
     public bool IsDemo { get; private set; }
@@ -183,10 +182,13 @@ public sealed class PrinterStore
             return;
         }
 
-        foreach (var config in LoadConfigs())
+        var configs = LoadConfigs();
+        // Check for a firmware upgrade to WSS before the first WS/Moonraker request.
+        if (configs.Any(c => !c.UsesWss)) SlicerPrinters = SlicerImport.Scan();
+        foreach (var config in configs)
         {
-            var session = Add(config);
-            session.Start(_credentials.AccessCode(config.Serial) ?? "", insecure: _insecureTls);
+            var session = Add(RequireSavedTransport(config));
+            session.Start(session.AccessCode ?? "", insecure: _insecureTls);
         }
         History = _historyStore.Load();
         // History from single-printer versions belongs to the printer that was set up then.
@@ -197,7 +199,7 @@ public sealed class PrinterStore
         }
         if (SelectedSerial is null || Session(SelectedSerial) is null) SelectedSerial = _sessions.FirstOrDefault()?.Id;
         _discovery.Start();
-        ReloadSlicerPrinters();
+        if (configs.All(c => c.UsesWss)) ReloadSlicerPrinters();
         NotifyChanged();
     }
 
@@ -206,10 +208,10 @@ public sealed class PrinterStore
     {
         for (var i = 0; i < 16; i++)
         {
-            if (SlicerPrinters.Count > 0 && SlicerPrinters.All(p => Discovered.Any(d => d.Serial == p.Serial))) break;
+            if (SlicerPrinters.Count > 0 && SlicerPrinters.All(p => p.SecureConnection || Discovered.Any(d => d.Serial == p.Serial))) break;
             await Task.Delay(500);
         }
-        MainThread.Post(() => AddAll(SlicerPrinters));
+        MainThread.Post(() => _ = AddAllAsync(SlicerPrinters));
     }
 
     public void Stop()
@@ -231,6 +233,7 @@ public sealed class PrinterStore
         var session = new PrinterSession(config, _credentials);
         session.StatusChanged += (s, old, fresh, canceled) => TrackJob(s, old, fresh, canceled);
         session.Acknowledged += (s, _, ok, reason) => OnAcknowledged(s, ok, reason);
+        session.ProfileChanged += SaveConfigs;
         session.Changed += NotifyChanged;
         _sessions.Add(session);
         return session;
@@ -238,7 +241,23 @@ public sealed class PrinterStore
 
     // MARK: - Printers
 
-    public PrinterSession? Session(string serial) => _sessions.FirstOrDefault(s => s.Id == serial);
+    public PrinterSession? Session(string serial) => _sessions.FirstOrDefault(s =>
+        SlicerImport.SameDevice(s.Id, serial) || s.Config.DeviceMac is { } mac && SlicerImport.SameDevice(mac, serial));
+
+    internal PrinterConfig RequireSavedTransport(PrinterConfig config)
+    {
+        if (config.UsesWss) return config;
+        var saved = SlicerPrinter(config.Serial) ?? SlicerPrinterAt(config.Host);
+        if (saved?.SecureConnection != true) return config;
+        // Never replace a known identity just because its old IP was reassigned.
+        var mac = config.DeviceMac ?? CrealityWss.NormalizeMac(config.Serial) ?? CrealityWss.NormalizeMac(saved.Serial);
+        return config with { SecureConnection = true, DeviceMac = mac };
+    }
+
+    private bool RequiresWss(SlicerPrinter printer, string host) =>
+        printer.SecureConnection || SlicerPrinter(printer.Serial)?.SecureConnection == true ||
+        SlicerPrinterAt(host)?.SecureConnection == true || Session(printer.Serial)?.Config.UsesWss == true ||
+        _sessions.Any(s => s.Config.UsesWss && Address(s.Config.Host) == Address(host));
 
     /// <summary>The printer the window and panel show.</summary>
     public PrinterSession? Current => (SelectedSerial is { } serial ? Session(serial) : null) ?? _sessions.FirstOrDefault();
@@ -282,10 +301,14 @@ public sealed class PrinterStore
     /// <summary>Saves a printer and connects using its stored credential unless a new one is supplied.</summary>
     public void Connect(PrinterConfig config, string? accessCode = null, IEnumerable<string>? alternatives = null)
     {
-        var code = accessCode?.Trim() ?? _credentials.AccessCode(config.Serial) ?? "";
-        if (!IsDemo && accessCode is not null) _credentials.SetAccessCode(code, config.Serial);
+        var existing = Session(config.Serial);
+        if (!config.UsesWss && (existing?.Config.UsesWss == true || RequireSavedTransport(config).UsesWss))
+            throw new IOException("A secure printer requires WSS.");
+        if (existing != null) config = config with { Serial = existing.Id };
+        var code = config.UsesWss ? "" : accessCode?.Trim() ?? _credentials.AccessCode(config.Serial) ?? "";
+        if (!config.UsesWss && !IsDemo && accessCode is not null) _credentials.SetAccessCode(code, config.Serial);
         PrinterSession session;
-        if (Session(config.Serial) is { } existing)
+        if (existing != null)
         {
             existing.Config = config;
             session = existing;
@@ -305,45 +328,74 @@ public sealed class PrinterStore
     public List<SlicerPrinter> ReadySlicerPrinters =>
         SlicerPrinters.Where(p => Session(p.Serial) is null && HostFor(p) is not null).ToList();
 
-    private string? HostFor(SlicerPrinter printer) => Discovered.FirstOrDefault(d => d.Serial == printer.Serial)?.Host ?? printer.Host;
+    private string? HostFor(SlicerPrinter printer) =>
+        Discovered.FirstOrDefault(d => SlicerImport.SameDevice(d.Serial, printer.Serial) && d.SecureConnection == printer.SecureConnection)?.Host ?? printer.Host;
 
-    /// <summary>Adds every printer a slicer knows in one go, named and typed from their network announcements when
-    /// they've been seen, else after their model and serial ("P2S 495").</summary>
-    public void AddAll(IEnumerable<SlicerPrinter> printers)
+    /// <summary>Check the transport and identity before saving a new address or changing an existing one.</summary>
+    public Task<DiscoveredPrinter> InspectPrinter(string host, PrinterConfig? current = null, CancellationToken token = default)
     {
-        var added = new List<PrinterSession>();
-        foreach (var printer in printers.OrderBy(NameFor, NaturalStringComparer.Instance))
+        var match = SlicerPrinterAt(host);
+        var saved = current ?? _sessions.Select(s => s.Config).FirstOrDefault(c => Address(c.Host) == Address(host));
+        bool? secure = saved?.UsesWss == true || host.TrimStart().StartsWith("wss://", StringComparison.OrdinalIgnoreCase)
+            ? true : match?.SecureConnection;
+        var identity = saved?.DeviceMac ?? saved?.Serial ?? match?.Serial;
+        if (secure == true && CrealityWss.NormalizeMac(identity) == null)
+            identity = CrealityWss.NormalizeMac(match?.Serial);
+        return PrinterDiscovery.Inspect(host, identity, token, secure, saved?.ModelCode ?? match?.ModelCode);
+    }
+
+    /// <summary>Keep legacy WS bulk import immediate. Verify secure devices individually before persisting them.</summary>
+    public async Task<int> AddAllAsync(IEnumerable<SlicerPrinter> printers, CancellationToken token = default)
+    {
+        int failed = 0;
+        foreach (var printer in printers.OrderBy(NameFor, NaturalStringComparer.Instance).ToList())
         {
-            if (Session(printer.Serial) is not null) continue;
-            if (HostFor(printer) is not { } host || printer.AccessCodes.FirstOrDefault() is not { } code) continue;
-            var seen = Discovered.FirstOrDefault(d => d.Serial == printer.Serial);
-            var config = new PrinterConfig
+            token.ThrowIfCancellationRequested();
+            if (Session(printer.Serial) != null || HostFor(printer) is not { } host) continue;
+            PrinterConfig config;
+            if (RequiresWss(printer, host))
             {
-                Host = host, Serial = printer.Serial.ToUpperInvariant(), Name = NameFor(printer), ModelCode = seen?.ModelCode ?? printer.ModelCode,
-            };
-            if (!IsDemo) _credentials.SetAccessCode(code, config.Serial);
+                try
+                {
+                    var device = await PrinterDiscovery.Inspect(host, printer.Serial, token, true, printer.ModelCode);
+                    config = device.ToConfig(NameFor(printer));
+                }
+                catch (Exception e) when (!token.IsCancellationRequested && e is IOException or HttpRequestException
+                    or System.Net.WebSockets.WebSocketException or OperationCanceledException or ArgumentException)
+                {
+                    failed++;
+                    continue;
+                }
+            }
+            else
+            {
+                var seen = Discovered.FirstOrDefault(d => SlicerImport.SameDevice(d.Serial, printer.Serial));
+                config = new PrinterConfig
+                {
+                    Host = host, Serial = printer.Serial.ToUpperInvariant(), Name = NameFor(printer), ModelCode = seen?.ModelCode ?? printer.ModelCode
+                };
+            }
+            token.ThrowIfCancellationRequested();
+            if (Session(config.Serial) != null) continue;
+            var code = config.UsesWss ? "" : printer.AccessCodes.FirstOrDefault() ?? "";
+            if (!IsDemo && !config.UsesWss) _credentials.SetAccessCode(code, config.Serial);
             var session = Add(config);
             session.Start(code, printer.AccessCodes.Skip(1), _insecureTls);
-            added.Add(session);
+            SaveConfigs();
+            if (SelectedSerial == null) Select(session.Id);
+            NotifyChanged();
         }
-        if (added.Count == 0) return;
-        SaveConfigs();
-        if (SelectedSerial is null || Session(SelectedSerial) is null) Select(added[0].Id);
-        NotifyChanged();
+        return failed;
     }
 
     private string NameFor(SlicerPrinter printer)
     {
-        var seen = Discovered.FirstOrDefault(d => d.Serial == printer.Serial);
-        if (seen is { Name: { Length: > 0 } name } && name != printer.Serial) return name;
-        var model = PrinterModel.Find(seen?.ModelCode ?? "", printer.Serial);
-        var suffix = printer.Serial.Length > 3 ? printer.Serial[^3..] : printer.Serial;
-        return $"{model?.Name ?? "Printer"} {suffix}";
+        return printer.Name ?? AnnouncedName(printer.Serial) ?? printer.ModelName;
     }
 
     /// <summary>The name the printer announces on the network (set in Bambu Handy or Bambu Studio), when it has been seen.</summary>
     public string? AnnouncedName(string serial) =>
-        Discovered.FirstOrDefault(d => d.Serial == serial)?.Name is { Length: > 0 } name && name != serial ? name : null;
+        Discovered.FirstOrDefault(d => SlicerImport.SameDevice(d.Serial, serial))?.Name is { Length: > 0 } name && name != serial ? name : null;
 
     public void Rename(string serial, string name)
     {
@@ -369,25 +421,31 @@ public sealed class PrinterStore
 
     public void Refresh()
     {
-        _discovery.Search();
+        SearchForPrinters();
         Current?.Refresh();
     }
 
     public void SearchForPrinters()
     {
-        _discovery.Search();
-        ReloadSlicerPrinters();
+        UpdateSlicerPrinters(SlicerImport.Scan());
+        _discovery.Search(SlicerPrinters.Select(p => RequiresWss(p, p.Host!)
+            ? p with { SecureConnection = true } : p).ToArray());
     }
 
     private void OnFound(DiscoveredPrinter printer)
     {
-        var index = Discovered.FindIndex(d => d.Serial == printer.Serial);
+        var index = Discovered.FindIndex(d => SlicerImport.SameDevice(d.Serial, printer.Serial));
         if (index >= 0) Discovered[index] = printer;
         else Discovered.Add(printer);
         // Follow a printer when DHCP hands it a new address.
-        if (Session(printer.Serial) is { } session && session.Config.Host != printer.Host && !IsDemo)
+        if (Session(printer.Serial) is { } session && !IsDemo &&
+            (session.Config.Host != printer.Host || session.Config.UsesWss != printer.SecureConnection))
         {
-            session.Config = session.Config with { Host = printer.Host };
+            if (session.Config.UsesWss && !printer.SecureConnection) return;
+            if (printer.SecureConnection && session.Config.DeviceMac is { } mac && mac != printer.DeviceMac) return;
+            session.Config = printer.SecureConnection
+                ? printer.ToConfig(session.Config.Name) with { Serial = session.Id }
+                : session.Config with { Host = printer.Host };
             SaveConfigs();
             session.Restart();
         }
@@ -402,51 +460,60 @@ public sealed class PrinterStore
         _ = Task.Run(() =>
         {
             var scanned = SlicerImport.Scan();
-            MainThread.Post(() =>
-            {
-                var all = new List<SlicerPrinter>(_importedPrinters);
-                foreach (var printer in scanned)
-                {
-                    if (!all.Any(p => p.Serial == printer.Serial)) all.Add(printer);
-                }
-                if (!all.SequenceEqual(SlicerPrinters))
-                {
-                    SlicerPrinters = all;
-                    NotifyChanged();
-                }
-            });
+            MainThread.Post(() => UpdateSlicerPrinters(scanned));
         });
     }
 
-    /// <summary>Reads a <c>BambuStudio.conf</c> / <c>OrcaSlicer.conf</c> the person picked or dropped (say, copied from the computer
-    /// that runs the slicer). Returns how many printers it knew; they're kept for this session only.</summary>
+    private void UpdateSlicerPrinters(IEnumerable<SlicerPrinter> scanned)
+    {
+        var all = SlicerImport.Merge(_importedPrinters.Concat(scanned));
+        if (all.SequenceEqual(SlicerPrinters)) return;
+        SlicerPrinters = all;
+        if (!IsDemo)
+        {
+            foreach (var session in _sessions.Where(s => !s.Config.UsesWss))
+            {
+                var updated = RequireSavedTransport(session.Config);
+                if (!updated.UsesWss) continue;
+                session.Config = updated;
+                session.Restart();
+            }
+        }
+        NotifyChanged();
+    }
+
+    /// <summary>Reads a picked or dropped Creality Print device list for this session only.</summary>
     public int ImportSlicerSettings(string path)
     {
         var found = SlicerImport.ReadPicked(path);
-        foreach (var printer in found)
-        {
-            _importedPrinters.RemoveAll(p => p.Serial == printer.Serial);
-            _importedPrinters.Insert(0, printer);
-        }
-        var all = new List<SlicerPrinter>(_importedPrinters);
-        foreach (var printer in SlicerPrinters)
-        {
-            if (!all.Any(p => p.Serial == printer.Serial)) all.Add(printer);
-        }
-        SlicerPrinters = all;
-        NotifyChanged();
+        _importedPrinters = SlicerImport.Merge(found.Concat(_importedPrinters));
+        UpdateSlicerPrinters(SlicerPrinters);
         return found.Count;
     }
 
     public SlicerPrinter? SlicerPrinter(string serial) =>
-        SlicerPrinters.FirstOrDefault(p => string.Equals(p.Serial, serial, StringComparison.OrdinalIgnoreCase));
+        SlicerPrinters.FirstOrDefault(p => SlicerImport.SameDevice(p.Serial, serial));
+
+    private static string Address(string value) =>
+        Uri.TryCreate(value.Contains("://") ? value : "ws://" + value, UriKind.Absolute, out var uri) ? uri.Host : value;
+
+    /// <summary>Match the same printer when the address is entered as an IP, host:port or WebSocket URL.</summary>
+    public SlicerPrinter? SlicerPrinterAt(string host)
+    {
+        if (string.IsNullOrWhiteSpace(host)) return null;
+        var address = Address(host.Trim());
+        return SlicerPrinters.Where(p => p.Host is not null &&
+            string.Equals(Address(p.Host), address, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(p => p.SecureConnection).FirstOrDefault();
+    }
 
     /// <summary>A slicer code for the current printer that differs from the one that was just rejected.</summary>
     public SlicerPrinter? ReplacementCode
     {
         get
         {
-            if (Current is not { } current || SlicerPrinter(current.Id) is not { } printer) return null;
+            if (Current is not { } current || current.Config.UsesWss ||
+                SlicerPrinter(current.Id) is not { SecureConnection: false } printer) return null;
             var code = current.AccessCode;
             return printer.AccessCodes.Any(c => c != code) ? printer : null;
         }

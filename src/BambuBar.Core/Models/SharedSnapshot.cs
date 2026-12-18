@@ -10,6 +10,13 @@ public sealed record PrinterConfig
     public string ModelCode { get; set; } = "";
     public int NativePort { get; set; } = 9999;
     public int MoonrakerPort { get; set; } = 7125;
+    public bool SecureConnection { get; init; }
+    public int WssPort { get; init; }
+    public int VideoPort { get; init; }
+    public string? DeviceMac { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool UsesWss => SecureConnection || Host.TrimStart().StartsWith("wss://", StringComparison.OrdinalIgnoreCase);
 
     public string ModelName => PrinterModel.NameFor(ModelCode, Serial);
     public PrinterModel? Model => PrinterModel.Find(ModelCode, Serial);
