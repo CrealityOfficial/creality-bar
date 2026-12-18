@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.Runtime.InteropServices;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -94,17 +95,20 @@ public sealed class DesktopWidgets
     }
 }
 
-/// <summary>One widget on the desktop. Drag it anywhere; right-click it for its printer, size and layer.</summary>
+/// <summary>One widget on the desktop. Right-click it for its printer, size and layer.</summary>
 internal sealed class WidgetWindow : Window
 {
     private static PrinterStore Store => PrinterStore.Shared;
-    private const int WM_WINDOWPOSCHANGING = 0x0046;
+    private const int WM_WINDOWPOSCHANGING = 0x0046, WM_MOVING = 0x0216, SPI_SETWORKAREA = 0x002F;
+    private const double ShadowMargin = 14;
 
     public DesktopWidgets.Placement Placement { get; private set; }
     public event Action? PlacementChanged;
     public event Action? Removed;
 
     private readonly Live _view;
+    private readonly Viewbox _frame;
+    private bool _dragged;
 
     public WidgetWindow(DesktopWidgets.Placement placement)
     {
@@ -118,8 +122,12 @@ internal sealed class WidgetWindow : Window
         ShowActivated = false;
         SizeToContent = SizeToContent.WidthAndHeight;
         Topmost = placement.OnTop;
-        _view = new Live(Key, Build) { Margin = new Thickness(14) };  // room for the shadow
-        Content = _view;
+        _view = new Live(Key, Build);
+        _frame = new Viewbox
+        {
+            Child = _view, Margin = new Thickness(ShadowMargin), StretchDirection = StretchDirection.DownOnly,
+        };
+        Content = _frame;
         SourceInitialized += (_, _) =>
         {
             var hwnd = Handle;
@@ -127,17 +135,20 @@ internal sealed class WidgetWindow : Window
             // Out of Alt+Tab and the taskbar.
             Native.SetWindowLongPtr(hwnd, Native.GWL_EXSTYLE, new IntPtr((style | Native.WS_EX_TOOLWINDOW) & ~Native.WS_EX_APPWINDOW));
             HwndSource.FromHwnd(hwnd)?.AddHook(WndProc);
-            MoveToSaved();
+            if (Placement.X is int x && Placement.Y is int y) MoveTo(x, y);
+            if (!Placement.OnTop) SendToBottom();
         };
         MouseLeftButtonDown += (_, _) =>
         {
-            // DragMove returns once the button is released; a click that didn't move it opens the printer, like
-            // clicking a macOS widget.
+            // DragMove runs a native move loop until the mouse is released.
             var before = Position();
             DragMove();
+            // Dragging outwards from an edge can leave the window at its starting point.
+            var dragged = _dragged;
+            _dragged = false;
             var after = Position();
             if (before != after) Remember(after);
-            else OpenPrinter();
+            else if (!dragged) OpenPrinter();
         };
         MouseRightButtonUp += (_, e) => { ShowMenu(); e.Handled = true; };
         Theme.Changed += RefreshTheme;
@@ -230,36 +241,65 @@ internal sealed class WidgetWindow : Window
 
     private void Remember((int X, int Y) at) => Change(Placement with { X = at.X, Y = at.Y });
 
-    /// <summary>Back where it was, or onto the main screen if that place is gone (a monitor unplugged).</summary>
-    private void MoveToSaved()
-    {
-        if (Placement.X is not int x || Placement.Y is not int y) return;
-        var work = Native.WorkAreaAt(x + 20, y + 20);
-        var visible = x + 40 > work.Left && x < work.Right - 40 && y + 20 > work.Top && y < work.Bottom - 40;
-        if (!visible) return;
+    private void MoveTo(int x, int y) =>
         Native.SetWindowPos(Handle, IntPtr.Zero, x, y, 0, 0, Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
-        if (!Placement.OnTop) SendToBottom();
-    }
 
     private void SendToBottom() =>
         Native.SetWindowPos(Handle, Native.HWND_BOTTOM, 0, 0, 0, 0, Native.SWP_NOSIZE | Native.SWP_NOMOVE | Native.SWP_NOACTIVATE);
 
-    /// <summary>Keeps a desktop widget under other windows even when it's clicked.</summary>
+    /// <summary>Constrain the proposed move before Windows draws it, including size-only changes near an edge.</summary>
+    private void KeepVisible(IntPtr hwnd, ref WINDOWPOS pos)
+    {
+        var move = (pos.flags & Native.SWP_NOMOVE) == 0;
+        var resize = (pos.flags & Native.SWP_NOSIZE) == 0;
+        if ((!move && !resize) || !Native.GetWindowRect(hwnd, out var current)) return;
+        var x = move ? pos.x : current.Left;
+        var y = move ? pos.y : current.Top;
+        var width = resize ? pos.cx : current.Width;
+        var height = resize ? pos.cy : current.Height;
+
+        // Follow the pointer across monitors. A resize should stay on the original monitor.
+        var work = _dragged && Native.GetCursorPos(out var cursor)
+            ? Native.WorkAreaAt(cursor.X, cursor.Y)
+            : Native.WorkAreaAt(x + current.Width / 2, y + current.Height / 2);
+        if (work.Width <= 0 || work.Height <= 0) return;
+
+        // The card can touch an edge. Only the transparent space for its shadow may extend past it.
+        var scale = Native.GetDpiForWindow(hwnd) / 96.0;
+        var margin = (int)Math.Floor(ShadowMargin * scale);
+        _frame.MaxWidth = work.Width / scale;
+        _frame.MaxHeight = work.Height / scale;
+
+        int left = work.Left - margin, top = work.Top - margin;
+        // Windows may stop the native drag at the top of the work area to keep a title bar accessible.
+        if (_dragged && y == work.Top) y = top;
+        pos.x = Math.Clamp(x, left, Math.Max(left, work.Right + margin - width));
+        pos.y = Math.Clamp(y, top, Math.Max(top, work.Bottom + margin - height));
+        if (pos.x != x || pos.y != y) pos.flags &= ~Native.SWP_NOMOVE;
+    }
+
     private IntPtr WndProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (message == WM_WINDOWPOSCHANGING && !Placement.OnTop)
+        if (message == WM_MOVING) _dragged = true;
+        else if (message == WM_WINDOWPOSCHANGING)
         {
-            var pos = System.Runtime.InteropServices.Marshal.PtrToStructure<WINDOWPOS>(lParam);
-            if ((pos.flags & Native.SWP_NOZORDER) == 0)
-            {
+            var pos = Marshal.PtrToStructure<WINDOWPOS>(lParam);
+            KeepVisible(hwnd, ref pos);
+            if (!Placement.OnTop && (pos.flags & Native.SWP_NOZORDER) == 0)
                 pos.hwndInsertAfter = Native.HWND_BOTTOM;
-                System.Runtime.InteropServices.Marshal.StructureToPtr(pos, lParam, false);
-            }
+            Marshal.StructureToPtr(pos, lParam, false);
+        }
+        else if (message == Native.WM_DISPLAYCHANGE || (message == Native.WM_SETTINGCHANGE && wParam == SPI_SETWORKAREA))
+        {
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (IsVisible && Native.GetWindowRect(hwnd, out var r)) MoveTo(r.Left, r.Top);
+            });
         }
         return IntPtr.Zero;
     }
 
-    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Sequential)]
     private struct WINDOWPOS
     {
         public IntPtr hwnd, hwndInsertAfter;

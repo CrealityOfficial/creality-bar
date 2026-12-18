@@ -194,6 +194,47 @@ internal static class Snapshots
             Check(Walk(widget).OfType<TextBlock>().Any(t=>t.Text==snap.PrinterName),"Printer identity remains visible: "+size);
             var camera=Walk(widget).OfType<Tap>().First(t=>System.Windows.Automation.AutomationProperties.GetName(t)==L10n.T("View camera"));
             Check(camera.ActualWidth>=32 && camera.ActualHeight>=32,"Camera hit area: "+size);
+
+            var work = Native.WorkAreaAt(0, 0);
+            var desktop = new WidgetWindow(new DesktopWidgets.Placement
+            {
+                Size = size, OnTop = size == WidgetSize.Medium, X = work.Left - 60, Y = work.Top - 60,
+            }) { Opacity = 0 };
+            try
+            {
+                desktop.Show();
+                await Settle();
+                var hwnd = new WindowInteropHelper(desktop).Handle;
+                var card = Walk(desktop).OfType<Live>().First();
+                var start = card.PointToScreen(new Point());
+                Check(Math.Abs(start.X - work.Left) <= 1 && Math.Abs(start.Y - work.Top) <= 1,
+                    $"Restored {size} widget stays on screen");
+
+                if (!Native.GetWindowRect(hwnd, out var bounds)) throw new InvalidOperationException("Missing widget bounds");
+                static bool Fits(int direction, double start, double end, int min, int max)
+                {
+                    if (start < min || end > max) return false;
+                    return direction switch
+                    {
+                        -1 => start - min <= 1,
+                        1 => max - end <= 1,
+                        _ => Math.Abs((start + end) - (min + max)) <= 2,
+                    };
+                }
+                foreach (var dx in new[] { -1, 0, 1 })
+                foreach (var dy in new[] { -1, 0, 1 })
+                {
+                    // Request a position partway over each edge, with the center still on this monitor.
+                    var x = work.Left + (work.Width - bounds.Width) / 2 + dx * (work.Width / 2 - bounds.Width / 4);
+                    var y = work.Top + (work.Height - bounds.Height) / 2 + dy * (work.Height / 2 - bounds.Height / 4);
+                    Native.SetWindowPos(hwnd, IntPtr.Zero, x, y, 0, 0, Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
+                    var first = card.PointToScreen(new Point());
+                    var last = card.PointToScreen(new Point(card.ActualWidth, card.ActualHeight));
+                    Check(Fits(dx, first.X, last.X, work.Left, work.Right) && Fits(dy, first.Y, last.Y, work.Top, work.Bottom),
+                        $"{size} widget at ({dx}, {dy}) stays fully visible: {first} to {last}");
+                }
+            }
+            finally { desktop.Close(); }
         }
         var window=new MainWindow { Width=820,Height=600,Left=-20000,Top=-20000,ShowActivated=false,ShowInTaskbar=false };
         try
