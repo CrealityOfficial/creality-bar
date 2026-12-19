@@ -324,25 +324,48 @@ public sealed class PrinterConnection : IDisposable
         }
         StatusChanged?.Invoke(status, _document);
     }
-    public void Pause() => Command("pause", new() { ["pause"] = 1 }, s => s.State == JobState.Paused, "printer/print/pause");
-    public void Resume() => Command("resume", new() { ["pause"] = 0 }, s => s.State is JobState.Printing or JobState.Preparing, "printer/print/resume");
-    public void StopPrint() => Command("stop", new() { ["stop"] = 1 }, s => !s.State.IsActive(), "printer/print/cancel");
-    public void SetSpeed(SpeedLevel level) => Command("print_speed", new() { ["setFeedratePct"] = level.Percent() }, s => Math.Abs((s.ActualSpeedPercent ?? -1) - level.Percent()) < 1, "printer/gcode/script?script=" + Uri.EscapeDataString("M220 S" + level.Percent()));
-    public void SetChamberLight(bool on) => Command("ledctrl", new() { ["lightSw"] = on ? 1 : 0 }, s => s.ChamberLightOn == on, null);
-    private async void Command(string command, JsonObject parameters, Func<PrinterStatus, bool> expected, string? fallback)
+    public void Pause() => Command("pause", [new() { ["pause"] = 1 }], s => s.State == JobState.Paused, "printer/print/pause");
+    public void Resume() => Command("resume", [new() { ["pause"] = 0 }], s => s.State is JobState.Printing or JobState.Preparing, "printer/print/resume");
+    public void StopPrint() => Command("stop", [new() { ["stop"] = 1 }], s => !s.State.IsActive(), "printer/print/cancel");
+    public void SetSpeed(SpeedLevel level) =>
+        Command("print_speed", SpeedParameters(level, _native["speedMode"] is not null),
+            s => level.Matches(s.ActualSpeedPercent), "printer/gcode/script?script=" + Uri.EscapeDataString("M220 S" + level.Percent()));
+
+    internal static JsonObject[] SpeedParameters(SpeedLevel level, bool supportsMode)
+    {
+        // Creality Print sends separate LAN messages, in order, when leaving silent mode.
+        var feedrate = new JsonObject { ["setFeedratePct"] = level.Percent() };
+        if (!supportsMode) return [feedrate];
+        if (level == SpeedLevel.CrealitySilent) return [new() { ["speedMode"] = 1 }];
+        return [new() { ["speedMode"] = 0 }, feedrate];
+    }
+
+    public void SetChamberLight(bool on) => Command("ledctrl", [new() { ["lightSw"] = on ? 1 : 0 }], s => s.ChamberLightOn == on, null);
+    private async void Command(string command, JsonObject[] messages, Func<PrinterStatus, bool> expected, string? fallback)
     {
         if (AppArguments.Current.Has("--observe")) { Acknowledged?.Invoke(command, false, "Read-only observation session"); return; }
         if (_config is not { } config || _cancel is null || Phase is not ConnectionPhase.Online) { Acknowledged?.Invoke(command, false, "Printer offline"); return; }
         var generation = _generation; var token = _cancel.Token;
+        var pending = (Command: command, Match: expected, Sent: DateTime.UtcNow);
         try
         {
             await _send.WaitAsync(token);
             try
             {
+                // Register before sending so an immediate delta cannot beat the acknowledgement handler.
+                Deliver(generation, () =>
+                {
+                    if (command == "print_speed") _pending.RemoveAll(p => p.Command == command);
+                    _pending.Add(pending);
+                    _ = ExpirePending(generation, pending, token);
+                });
                 if (_socket is { State: WebSocketState.Open } socket && _nativeOnline)
                 {
-                    var payload = Encoding.UTF8.GetBytes(new JsonObject { ["method"] = "set", ["params"] = parameters }.ToJsonString());
-                    await socket.SendAsync(new ArraySegment<byte>(payload), WebSocketMessageType.Text, true, token);
+                    foreach (var parameters in messages)
+                    {
+                        var payload = Encoding.UTF8.GetBytes(new JsonObject { ["method"] = "set", ["params"] = parameters }.ToJsonString());
+                        await socket.SendAsync(new ArraySegment<byte>(payload), WebSocketMessageType.Text, true, token);
+                    }
                 }
                 else if (fallback is not null && _moonOnline)
                 {
@@ -351,12 +374,11 @@ public sealed class PrinterConnection : IDisposable
                     using var response = await _http.SendAsync(request, token); response.EnsureSuccessStatusCode();
                 }
                 else throw new IOException("This capability is unavailable on the current connection.");
-                Deliver(generation, () => { var pending = (Command: command, Match: expected, Sent: DateTime.UtcNow); _pending.Add(pending); _ = ExpirePending(generation, pending, token); });
             }
             finally { _send.Release(); }
         }
         catch (Exception ex) when (ex is WebSocketException or HttpRequestException or IOException or OperationCanceledException or ObjectDisposedException)
-        { Deliver(generation, () => Acknowledged?.Invoke(command, false, ex.Message)); }
+        { Deliver(generation, () => { if (_pending.Remove(pending)) Acknowledged?.Invoke(command, false, ex.Message); }); }
     }
     private async Task ExpirePending(int generation, (string Command, Func<PrinterStatus, bool> Match, DateTime Sent) pending, CancellationToken token)
     {

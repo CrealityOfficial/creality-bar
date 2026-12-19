@@ -178,6 +178,9 @@ internal static class Snapshots
             for(var i=0;i<VisualTreeHelper.GetChildrenCount(node);i++)
                 foreach(var child in Walk(VisualTreeHelper.GetChild(node,i)))yield return child;
         }
+        ContextMenu? OpenMenu() => PresentationSource.CurrentSources.OfType<PresentationSource>()
+            .SelectMany(source => Walk(source.RootVisual)).OfType<ContextMenu>().SingleOrDefault(popup => popup.IsOpen);
+
         var previous=Theme.Current.Id;
         try
         {
@@ -253,6 +256,41 @@ internal static class Snapshots
                 Navigation.Shared.Section=section;await Settle();
                 await RenderWindow(window,Path.Combine(dir,"v16-minimum-"+section+".png"));
                 checks.Add("Minimum window rendered for visual review: "+section);
+                if (section == AppSection.Overview && DemoDriver.RequestedScenario is DemoDriver.Scenario.Printing or DemoDriver.Scenario.Paused &&
+                    PrinterStore.Shared.Current is { Status: { } initial } demo)
+                {
+                    var speed = Walk(window).OfType<Tap>().Single(t => Equals(t.ToolTip, L10n.T("Print speed: 100%")));
+                    speed.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                    await Settle();
+                    var menu = OpenMenu();
+                    Check(menu is not null && menu.PlacementTarget == window, "Speed menu anchored to the overview window");
+                    for (int i = 1; i <= 3; i++)
+                    {
+                        demo.ShowDemoStatus(initial with { WifiSignal = -40 - i });
+                        await Settle();
+                    }
+                    Check(PresentationSource.FromVisual(speed) is null && menu!.IsOpen, "Speed menu stays open across printer reports");
+                    demo.ShowDemoStatus(initial with { ActualSpeedPercent = 50, Speed = SpeedLevel.Silent });
+                    await Settle();
+                    Check(Equals(menu!.Items.OfType<MenuItem>().Single(item => item.IsChecked).Header, "50%"),
+                        "Open speed menu reflects a speed change from the printer");
+                    var fast = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "125%"));
+                    fast.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                    menu.IsOpen = false;
+                    await Settle();
+                    Check(demo.Status?.ActualSpeedPercent == 125 && demo.PendingSpeed is null &&
+                        Walk(window).OfType<Tap>().Any(t => Equals(t.ToolTip, L10n.T("Print speed: 125%"))),
+                        "Speed selection after refresh reaches the demo printer and updates the button");
+                    var updated = Walk(window).OfType<Tap>().Single(t => Equals(t.ToolTip, L10n.T("Print speed: 125%")));
+                    updated.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                    await Settle();
+                    var reopened = OpenMenu();
+                    demo.ShowDemoStatus(initial with { State = JobState.Finished });
+                    await Settle();
+                    Check(reopened is { IsOpen: false }, "Speed menu closes when the print finishes");
+                    demo.SetSpeed(initial.Speed);
+                    await Settle();
+                }
             }
         }
         finally { window.Quitting=true;window.Close();Navigation.Shared.Section=AppSection.Overview; }
@@ -274,8 +312,7 @@ internal static class Snapshots
                 var picker = Walk(flyout).OfType<Tap>().Single(tap => Equals(tap.ToolTip, L10n.T("Show another printer")));
                 picker.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
-                var menu = PresentationSource.CurrentSources.OfType<PresentationSource>()
-                    .SelectMany(source => Walk(source.RootVisual)).OfType<ContextMenu>().SingleOrDefault(popup => popup.IsOpen);
+                var menu = OpenMenu();
                 Check(flyout.IsVisible && menu is not null, "Tray printer picker opens without hiding the panel");
                 var headers = menu!.Items.OfType<MenuItem>().Select(entry => entry.Header as string).ToList();
                 foreach (var session in store.Sessions)

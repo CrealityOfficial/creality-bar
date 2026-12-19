@@ -226,7 +226,7 @@ public sealed class DemoDriver
     }
 
     public void SetLight(bool on) { _status.ChamberLightOn = on; Emit(); }
-    public void SetSpeed(SpeedLevel level) { _status.Speed = level; Emit(); }
+    public void SetSpeed(SpeedLevel level) { _status.Speed = level; _status.ActualSpeedPercent = level.Percent(); Emit(); }
 
     public static List<JobRecord> SampleHistory(IReadOnlyList<string> serials)
     {

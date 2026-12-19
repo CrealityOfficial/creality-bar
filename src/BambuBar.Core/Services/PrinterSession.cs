@@ -38,7 +38,7 @@ public sealed class PrinterSession : IDisposable
     private readonly ICredentialStore _credentials;
     private DemoDriver? _demo;
     private bool _insecure;
-    private MainTimer? _pendingTimer;
+    private MainTimer? _lightTimer;
 
     public PrinterSession(PrinterConfig config, ICredentialStore credentials)
     {
@@ -57,7 +57,12 @@ public sealed class PrinterSession : IDisposable
         _connection.StatusChanged += (status, doc) => Received(status, status.Canceled);
         _connection.Acknowledged += (command, ok, reason) =>
         {
-            if (!ok) { PendingLight = null; PendingSpeed = null; Changed?.Invoke(); }
+            if (!ok)
+            {
+                if (command == "ledctrl") PendingLight = null;
+                if (command == "print_speed") PendingSpeed = null;
+                Changed?.Invoke();
+            }
             Acknowledged?.Invoke(this, command, ok, reason);
         };
         _connection.Heartbeat += () =>
@@ -107,7 +112,7 @@ public sealed class PrinterSession : IDisposable
 
     public void Dispose()
     {
-        _pendingTimer?.Dispose();
+        _lightTimer?.Dispose();
         _demo?.Stop();
         _connection.Dispose();
     }
@@ -204,27 +209,21 @@ public sealed class PrinterSession : IDisposable
         var on = !ChamberLightOn;
         PendingLight = on;
         if (_demo is not null) _demo.SetLight(on); else _connection.SetChamberLight(on);
-        ClearPendingSoon();
+        _lightTimer?.Dispose();
+        _lightTimer = MainTimer.After(TimeSpan.FromSeconds(6), () =>
+        {
+            PendingLight = null;
+            Changed?.Invoke();
+        });
         Changed?.Invoke();
     }
 
     public void SetSpeed(SpeedLevel level)
     {
         PendingSpeed = level;
+        // The connection owns the speed timeout. An unrelated light update must not reset it.
         if (_demo is not null) _demo.SetSpeed(level); else _connection.SetSpeed(level);
-        ClearPendingSoon();
         Changed?.Invoke();
-    }
-
-    private void ClearPendingSoon()
-    {
-        _pendingTimer?.Dispose();
-        _pendingTimer = MainTimer.After(TimeSpan.FromSeconds(6), () =>
-        {
-            PendingLight = null;
-            PendingSpeed = null;
-            Changed?.Invoke();
-        });
     }
 
     // MARK: - Updates
@@ -241,6 +240,7 @@ public sealed class PrinterSession : IDisposable
             return;
         }
         if (phase is ConnectionPhase.Online) FallbackCodes = [];
+        if (phase is not ConnectionPhase.Online) PendingSpeed = null;
         Phase = phase;
         PhaseChanged?.Invoke(this, phase);
         Changed?.Invoke();
@@ -255,7 +255,8 @@ public sealed class PrinterSession : IDisposable
         Status = fresh;
         LastHeard = DateTime.UtcNow;
         if (PendingLight is bool light && fresh.ChamberLightOn == light) PendingLight = null;
-        if (PendingSpeed is SpeedLevel level && fresh.Speed == level) PendingSpeed = null;
+        if (!fresh.State.IsActive() || PendingSpeed is SpeedLevel level && level.Matches(fresh.ActualSpeedPercent))
+            PendingSpeed = null;
         StatusChanged?.Invoke(this, old, fresh, canceled);
         HasBaseline = true;
         Changed?.Invoke();

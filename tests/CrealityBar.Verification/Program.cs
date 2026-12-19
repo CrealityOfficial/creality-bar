@@ -18,6 +18,29 @@ Check(s.Ams[0].Spools.All(x=>x.Remain is null && x.GramsLeft is null),"666666 pl
 Check(s.Ams[0].Spools[0].Color=="F7CA99FF" && s.Ams[0].Spools[0].Material=="PLA","Real color and material names parsed");
 Check(s.ActiveSpoolId==3 && s.ActiveSpool?.Label=="T1D","Native slot identity preserved");
 Check(s.State == JobState.Printing, "Native printing wins over an older standby poll");
+Check(SpeedLevelExtensions.CrealityPresets.Select(l => l.Percent()).SequenceEqual(new[] { 25, 50, 100, 125 }),
+    "Creality Print speed presets");
+foreach (var level in SpeedLevelExtensions.CrealityPresets)
+{
+    var plain = PrinterConnection.SpeedParameters(level, supportsMode: false);
+    Check(plain.Length == 1 && (int?)plain[0]["setFeedratePct"] == level.Percent(),
+        $"Feedrate-only printer selects {level.Title()}");
+    var commands = PrinterConnection.SpeedParameters(level, supportsMode: true);
+    Check(level == SpeedLevel.CrealitySilent
+        ? commands.Length == 1 && (int?)commands[0]["speedMode"] == 1 && commands[0].Count == 1
+        : commands.Length == 2 && (int?)commands[0]["speedMode"] == 0 && (int?)commands[1]["setFeedratePct"] == level.Percent(),
+        $"Mode-aware printer selects {level.Title()}");
+}
+var speedReport = new JsonObject { ["state"] = 5, ["curFeedratePct"] = 100, ["speedMode"] = 1 };
+var staleSpeed = new JsonObject { ["gcode_move"] = new JsonObject { ["speed_factor"] = 1.0 } };
+Check(CrealityReportParser.Parse(speedReport, staleSpeed) is { Speed: SpeedLevel.CrealitySilent, ActualSpeedPercent: 25 },
+    "Paused printer reports silent mode over the stored feedrate");
+CrealityReportParser.Merge(speedReport, new() { ["speedMode"] = 0 });
+CrealityReportParser.Merge(speedReport, new() { ["curFeedratePct"] = "125" });
+Check(CrealityReportParser.Parse(speedReport, staleSpeed) is { Speed: SpeedLevel.UltraFast, ActualSpeedPercent: 125 },
+    "Normal speed delta survives stale polling data");
+Check(CrealityReportParser.Parse(new(), staleSpeed).ActualSpeedPercent == 100, "Moonraker speed fallback");
+Check(!SpeedLevel.UltraFast.Matches(120) && !SpeedLevel.Standard.Matches(null), "Nearest and missing readings do not confirm a speed");
 var idle = CrealityReportParser.Parse(new JsonObject { ["state"] = 0, ["printLeftTime"] = 600 }, moon);
 Check(idle.State == JobState.Idle && idle.RemainingMinutes == 0, "Idle ignores stale ETA");
 Check(s.Chamber is null,"Missing chamber sensor remains unknown");

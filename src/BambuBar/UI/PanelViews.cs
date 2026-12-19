@@ -42,7 +42,7 @@ public static class PanelViews
 
     private static string? PillText(PrinterStatus status)
     {
-        if (status.State == JobState.Printing && status.Speed != SpeedLevel.Standard) return $"{status.StateTitle} · {status.Speed.Title()}";
+        if (status.State == JobState.Printing && ReportedSpeed(status) != 100) return $"{status.StateTitle} · {ReportedSpeed(status):0}%";
         if (status.State == JobState.Idle && status.DoorOpen == true) return $"{status.StateTitle} · Door open";
         return null;
     }
@@ -53,7 +53,7 @@ public static class PanelViews
         if (status.State == JobState.Printing && (status.StageId is null || status.StageId == 0))
         {
             if (status.ActiveSpool is { IsLoaded: true } spool) return $"{spool.DisplayName} · {spool.Label}";
-            return status.Speed == SpeedLevel.Standard ? status.StateTitle : $"{status.Speed.Title()} speed";
+            return ReportedSpeed(status) == 100 ? status.StateTitle : $"{ReportedSpeed(status):0}% speed";
         }
         if (status.State == JobState.Finished && Store.LastJob is { Outcome: JobOutcome.Finished, EndedAt: { } end } job)
             return $"Finished {Format.Relative(end)}" + (job.Duration is { } d ? $" · took {Format.Duration(d)}" : "");
@@ -242,36 +242,59 @@ public static class PanelViews
         {
             row.Children.Add(ControlButton("Stop", locked ? Icon.Lock : Icon.Stop, () => Store.StopPrint(), Palette.Failed, tip: locked ? LockedHelp : "Stop the print"));
             Tap? speed = null;
-            speed = ControlButton($"{L10n.T("Speed")} {Store.Speed.Percent()}%", SpeedIcon(Store.Speed), () => SpeedMenu(speed!), tip: $"Print speed: {Store.Speed.Title()}");
+            var percent = DisplaySpeed(status);
+            speed = ControlButton($"{L10n.T("Speed")} {percent:0}%", SpeedIcon(Store.Speed), () => SpeedMenu(speed!), tip: $"Print speed: {percent:0}%");
             row.Children.Add(speed);
         }
         return row;
     }
 
+    private static double ReportedSpeed(PrinterStatus status) => status.ActualSpeedPercent ?? status.Speed.Percent();
+
+    private static double DisplaySpeed(PrinterStatus status) =>
+        Store.Current?.PendingSpeed?.Percent() ?? ReportedSpeed(status);
+
     public static Icon SpeedIcon(SpeedLevel level) => level switch
     {
-        SpeedLevel.Silent => Icon.SpeedSilent,
+        SpeedLevel.CrealitySilent => Icon.SpeedSilent,
+        SpeedLevel.Silent or SpeedLevel.Sport => Icon.Speed,
         SpeedLevel.Standard => Icon.SpeedStandard,
-        SpeedLevel.Sport => Icon.Speed,
         _ => Icon.Bolt,
     };
 
     private static void SpeedMenu(FrameworkElement anchor)
     {
-        var menu = new ContextMenu { PlacementTarget = anchor, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
-        foreach (var level in new[] { SpeedLevel.Silent, SpeedLevel.Standard, SpeedLevel.Sport, SpeedLevel.Ludicrous })
+        if (Store.Current is not { Status: { } status } session) return;
+        bool SamePrint() => Store.Current == session && session.Phase is ConnectionPhase.Online &&
+            session.Status is { } current && current.State.CanControl() && current.JobName == status.JobName &&
+            (status.TaskId is null || current.TaskId is null || status.TaskId == current.TaskId);
+        if (!SamePrint()) return;
+
+        var menu = AnchoredMenu(anchor);
+        foreach (var level in SpeedLevelExtensions.CrealityPresets)
         {
             var item = new MenuItem
             {
-                Header = $"{level.Title()} ({level.Percent()}%)",
+                Header = level.Title(),
+                Tag = level,
                 IsCheckable = true,
-                IsChecked = Store.Speed == level,
+                IsChecked = level.Matches(DisplaySpeed(status)),
                 Icon = Icons.Make(SpeedIcon(level), 14, Theme.Primary),
             };
-            item.Click += (_, _) => Store.SetSpeed(level);
+            item.Click += (_, _) => { if (SamePrint()) Store.SetSpeed(level); };
             menu.Items.Add(item);
         }
+        Store.Changed += RefreshMenu;
+        menu.Closed += (_, _) => Store.Changed -= RefreshMenu;
         menu.IsOpen = true;
+
+        void RefreshMenu()
+        {
+            if (!SamePrint()) { menu.IsOpen = false; return; }
+            var percent = DisplaySpeed(session.Status!);
+            foreach (MenuItem item in menu.Items)
+                item.IsChecked = ((SpeedLevel)item.Tag).Matches(percent);
+        }
     }
 
     // MARK: - Without a live printer
@@ -439,19 +462,30 @@ public static class PanelViews
         return column;
     }
 
-    /// <summary>Switches which printer the panel and window show: each entry has the printer's state; "Add Printer…" at the end.</summary>
-    public static void ShowPrinterMenu(FrameworkElement anchor, Action<string>? selectPrinter = null)
+    private static ContextMenu AnchoredMenu(FrameworkElement anchor)
     {
         var menu = new ContextMenu { PlacementTarget = anchor, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
         if (Window.GetWindow(anchor) is { } host)
         {
-            // Status reports rebuild the picker button. Keep the popup attached to the window at the same position.
+            // Status reports rebuild the button. Keep the popup attached to the window at the same position.
             menu.PlacementRectangle = anchor.TransformToAncestor(host).TransformBounds(new Rect(anchor.RenderSize));
             menu.PlacementTarget = host;
             host.IsVisibleChanged += OnHostVisibilityChanged;
             menu.Closed += (_, _) => host.IsVisibleChanged -= OnHostVisibilityChanged;
         }
 
+        return menu;
+
+        void OnHostVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (!(bool)e.NewValue) menu.IsOpen = false;
+        }
+    }
+
+    /// <summary>Switches which printer the panel and window show: each entry has the printer's state; "Add Printer…" at the end.</summary>
+    public static void ShowPrinterMenu(FrameworkElement anchor, Action<string>? selectPrinter = null)
+    {
+        var menu = AnchoredMenu(anchor);
         foreach (var session in Store.Sessions)
         {
             var item = new MenuItem { Header = $"{session.Config.Name} — {L10n.T(session.ShortState)}", IsCheckable = true, IsChecked = session.Id == Store.Current?.Id };
@@ -464,11 +498,6 @@ public static class PanelViews
         add.Click += (_, _) => Shell.AddPrinter();
         menu.Items.Add(add);
         menu.IsOpen = true;
-
-        void OnHostVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
-        {
-            if (!(bool)e.NewValue) menu.IsOpen = false;
-        }
     }
 }
 

@@ -42,19 +42,23 @@ public static class JobStateExtensions
     };
 }
 
-/// <summary>The four motion profiles (<c>spd_lvl</c>).</summary>
-public enum SpeedLevel { Silent = 1, Standard = 2, Sport = 3, Ludicrous = 4 }
+// Values 1–4 also decode legacy spd_lvl reports.
+public enum SpeedLevel { Silent = 1, Standard = 2, Sport = 3, Ludicrous = 4, CrealitySilent = 5, UltraFast = 6 }
 
 public static class SpeedLevelExtensions
 {
-    public static readonly SpeedLevel[] All = [SpeedLevel.Silent, SpeedLevel.Standard, SpeedLevel.Sport, SpeedLevel.Ludicrous];
+    public static readonly SpeedLevel[] CrealityPresets = [SpeedLevel.CrealitySilent, SpeedLevel.Silent, SpeedLevel.Standard, SpeedLevel.UltraFast];
 
     public static string Title(this SpeedLevel level) => $"{level.Percent()}%";
 
-    /// <summary>Nominal speed relative to Standard, as Bambu Studio shows it.</summary>
+    public static bool Matches(this SpeedLevel level, double? percent) =>
+        percent is double value && Math.Abs(value - level.Percent()) < 1;
+
     public static int Percent(this SpeedLevel level) => level switch
     {
+        SpeedLevel.CrealitySilent => 25,
         SpeedLevel.Silent => 50,
+        SpeedLevel.UltraFast => 125,
         SpeedLevel.Standard => 100,
         SpeedLevel.Sport => 124,
         SpeedLevel.Ludicrous => 166,

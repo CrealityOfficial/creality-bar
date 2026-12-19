@@ -63,17 +63,19 @@ public static class CrealityReportParser
             LiveViewEnabled = native.ContainsKey("video") ? Int(native["video"]) == 1 : null,
             Firmware = Text(native["modelVersion"])?.Split(';').FirstOrDefault(x => x.StartsWith("printer sw ver:"))?.Replace("printer sw ver:", ""),
             TaskId = Text(native["printId"]) is { Length: > 0 } id ? id : Number(native["printStartTime"]) is double started && started > 0 ? started.ToString(CultureInfo.InvariantCulture) : null,
-            ActualSpeedPercent = Number(native["curFeedratePct"]),
+            // Silent mode overrides the stored normal feedrate until the printer exits it.
+            ActualSpeedPercent = Number(native["speedMode"]) == 1
+                ? SpeedLevel.CrealitySilent.Percent() : Number(native["curFeedratePct"]),
             UpdatedAt = DateTime.UtcNow,
         };
-        var percent = s.ActualSpeedPercent ?? 100;
-        s.Speed = SpeedLevelExtensions.All.MinBy(l => Math.Abs(l.Percent() - percent));
         if (Number(native["maxBoxTemp"]) > 0) { s.Chamber = Number(native["boxTemp"]); s.ChamberTarget = Number(native["targetBoxTemp"]); }
         if (native["err"] is JsonObject error && Int(error["errcode"]) != 0 && Int(error["key"]) != 0)
             s.Issues = [new PrinterIssue("creality-" + Text(error["key"]), IssueSeverity.Serious, CrealityErrors.Describe(Text(error["key"]) ?? "unknown", Text(error["value"])), null)];
         if (moon is not null) ApplyMoonraker(s, moon, native, nativeState?.IsActive() == true);
         else if (native["boxsInfo"] is JsonObject boxes && boxes["materialBoxs"] is JsonArray units)
             ApplyNativeMaterials(s, units);
+        var percent = s.ActualSpeedPercent ?? 100;
+        s.Speed = SpeedLevelExtensions.CrealityPresets.MinBy(l => Math.Abs(l.Percent() - percent));
         s.Nozzles = ReadNozzles(native, moon, nozzleInventory);
         if (s.AllNozzles.FirstOrDefault() is { Current: double current, Target: double target }) s.Nozzle = new(current,target);
         s.SecondNozzle = s.AllNozzles.Skip(1).FirstOrDefault() is { Current: double secondCurrent, Target: double secondTarget } ? new(secondCurrent,secondTarget) : null;
@@ -218,8 +220,8 @@ public static class CrealityReportParser
             s.StageDescription = Text(sd["work_phase"]) is { Length: > 0 } phase && phase != "idle" ? phase : null;
             if (s.State == JobState.Printing && s.Layer == 0 && s.Progress == 0 && (s.Nozzle.IsHeating && !s.Nozzle.IsAtTarget || s.Bed.IsHeating && !s.Bed.IsAtTarget)) s.State = JobState.Preparing;
         }
-        if (Number(m["gcode_move"]?["speed_factor"]) is double speed)
-        { s.ActualSpeedPercent = Math.Round(speed * 100); s.Speed = SpeedLevelExtensions.All.MinBy(l => Math.Abs(l.Percent() - s.ActualSpeedPercent.Value)); }
+        if (s.ActualSpeedPercent is null && Number(m["gcode_move"]?["speed_factor"]) is double speed)
+            s.ActualSpeedPercent = Math.Round(speed * 100);
         var units = new List<AmsUnit>();
         if (m["quad_rack"] is JsonObject quad && Int(quad["quad_rack_enabled"]) == 1 && quad["data"] is JsonObject data)
         {

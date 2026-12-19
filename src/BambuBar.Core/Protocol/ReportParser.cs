@@ -159,7 +159,7 @@ public static class ReportParser
         s.HeatbreakFan = Fan(p["heatbreak_fan_speed"]);
 
         var speed = J.Int(p["spd_lvl"]) ?? 2;
-        s.Speed = Enum.IsDefined(typeof(SpeedLevel), speed) ? (SpeedLevel)speed : SpeedLevel.Standard;
+        s.Speed = speed is >= 1 and <= 4 ? (SpeedLevel)speed : SpeedLevel.Standard;
         if (p["lights_report"] is JsonArray lights
             && lights.OfType<JsonObject>().FirstOrDefault(l => J.String(l["node"]) == "chamber_light") is { } light)
             s.ChamberLightOn = J.String(light["mode"]) != "off";
