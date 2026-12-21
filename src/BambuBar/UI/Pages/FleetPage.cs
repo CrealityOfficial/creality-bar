@@ -14,7 +14,12 @@ public static class FleetPage
 {
     private static PrinterStore Store => PrinterStore.Shared;
 
-    public static object Key() => string.Join("|", Store.Sessions.Select(s => (s.Id, s.Config.Name, s.Status, s.Phase).GetHashCode()));
+    // Only data that affects the cards or their order. Temperatures, Wi-Fi and report
+    // timestamps change frequently across the fleet without changing what we show.
+    public static object Key() => Store.Sessions.Select(s =>
+        (s.Id, s.Config.Name, s.Config.ModelName, s.Phase, s.AttentionRank, s.FleetDetail,
+         s.Status?.State, s.Status?.Canceled, s.Status?.Progress, s.Status?.RemainingMinutes,
+         s.Status?.StageText, s.Status?.EstimatedEnd?.Ticks / TimeSpan.TicksPerMinute)).ToValueList();
 
     public static UIElement Build()
     {

@@ -22,12 +22,20 @@ public sealed class Live : ContentControl
     private object? _last;
     private int _themeVersion;
     private int _localizationVersion;
+    private readonly bool _deferWhileCaptured;
     private bool _stale = true;
 
-    public Live(Func<object?> key, Func<UIElement?> build)
+    public Live(Func<object?> key, Func<UIElement?> build, bool deferWhileCaptured = false)
     {
         _key = key;
         _build = build;
+        _deferWhileCaptured = deferWhileCaptured;
+        if (deferWhileCaptured)
+            IsMouseCaptureWithinChanged += (_, _) =>
+            {
+                // Queue the refresh so Button can finish dispatching Click on release.
+                if (!IsMouseCaptureWithin && _stale) Invalidate();
+            };
         // Views built inside a theme override (widgets) keep it when they rebuild.
         _theme = Theme.CurrentOverride;
         Focusable = false;
@@ -47,6 +55,12 @@ public sealed class Live : ContentControl
     {
         var key = _key();
         if (!_stale && _themeVersion == Theme.Version && _localizationVersion == L10n.Version && Equals(key, _last)) return;
+        // Replacing a captured button between mouse down and mouse up cancels its click.
+        if (_deferWhileCaptured && IsMouseCaptureWithin)
+        {
+            _stale = true;
+            return;
+        }
         _last = key;
         _themeVersion = Theme.Version;
         _localizationVersion = L10n.Version;

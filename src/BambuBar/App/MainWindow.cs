@@ -81,7 +81,7 @@ internal sealed class MainWindow : Window
         var root = new Grid();
         root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(208) });
         root.ColumnDefinitions.Add(new ColumnDefinition());
-        var sidebar = new Live(SidebarKey, Sidebar);
+        var sidebar = new Live(SidebarKey, Sidebar, deferWhileCaptured: true);
         Grid.SetColumn(sidebar, 0);
         Grid.SetColumn(detail, 1);
         root.Children.Add(sidebar);
@@ -151,7 +151,7 @@ internal sealed class MainWindow : Window
 
     private UIElement PageFor(AppSection section, bool adding) => section switch
     {
-        AppSection.Fleet => Store.HasMultiplePrinters && !adding ? _fleet : Store.IsConfigured && !adding ? _overview : _setup,
+        AppSection.Fleet => Store.HasMultiplePrinters ? _fleet : Store.IsConfigured ? _overview : _setup,
         AppSection.Overview => Store.IsConfigured && !adding ? _overview : _setup,
         AppSection.Filament => _filament,
         AppSection.Widgets => _widgets,
@@ -214,7 +214,12 @@ internal sealed class MainWindow : Window
             Icons.Make(UI.Icon.ChevronDown, 10, Theme.Secondary));
         var body = new Border { Child = content, Padding = new Thickness(10, 8, 10, 8), CornerRadius = new CornerRadius(10) };
         Tap? picker = null;
-        picker = Button(body, () => ShowPrinterMenu(picker!), t => body.Background = Theme.Fill(t.IsMouseOver ? 0.09 : 0.06), "Choose a printer");
+        picker = Button(body, () => ShowPrinterMenu(picker!, id =>
+        {
+            Store.Select(id);
+            if (Navigation.AddingPrinter || Navigation.Section == AppSection.Fleet)
+                Navigation.Section = AppSection.Overview;
+        }), t => body.Background = Theme.Fill(t.IsMouseOver ? 0.09 : 0.06), "Choose a printer");
         return picker;
     }
 
@@ -403,7 +408,7 @@ internal sealed class MainWindow : Window
 /// <summary>Pages that are a plain build from state, hosted so they stay put across visits.</summary>
 internal sealed class FleetPageHost : ContentControl
 {
-    public FleetPageHost() { Focusable = false; Content = new Live(FleetPage.Key, FleetPage.Build); }
+    public FleetPageHost() { Focusable = false; Content = new Live(FleetPage.Key, FleetPage.Build, deferWhileCaptured: true); }
 }
 
 internal sealed class FilamentPageHost : ContentControl

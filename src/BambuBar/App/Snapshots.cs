@@ -9,6 +9,7 @@ using BambuBar.Models;
 using BambuBar.Platform;
 using BambuBar.Services;
 using BambuBar.UI;
+using BambuBar.UI.Pages;
 using BambuBar.UI.Widgets;
 
 namespace BambuBar.App;
@@ -251,6 +252,8 @@ internal static class Snapshots
         try
         {
             window.Show();
+            if (PrinterStore.Shared.HasMultiplePrinters && DemoDriver.RequestedScenario == DemoDriver.Scenario.Printing)
+                await CheckFleetNavigation();
             foreach(var section in new[]{AppSection.Overview,AppSection.Settings,AppSection.Widgets})
             {
                 Navigation.Shared.Section=section;await Settle();
@@ -363,6 +366,82 @@ internal static class Snapshots
             }
         }
         File.WriteAllText(Path.Combine(dir,"v16-ui-checks.json"),System.Text.Json.JsonSerializer.Serialize(new{passed=checks.Count,checks},JsonOptions.Indented));
+
+        async Task CheckFleetNavigation()
+        {
+            var store = PrinterStore.Shared;
+            var printer = store.Current!;
+            var initial = printer.Status!;
+            var shell = Shell.Current;
+            Tap ButtonWithText(string label) => Walk(window).OfType<Tap>().Single(tap =>
+                Walk(tap).OfType<TextBlock>().Any(text => text.Text == L10n.T(label)));
+            async Task Click(Tap tap)
+            {
+                tap.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            }
+            async Task ReportDuringPress(Tap tap, string name)
+            {
+                Check(tap.CaptureMouse(), name + " captures mouse");
+                try
+                {
+                    printer.ShowDemoStatus(initial with { Progress = printer.Status!.Progress + 1 });
+                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                    Check(tap.IsMouseCaptured && Window.GetWindow(tap) == window, name + " survives a progress update");
+                }
+                finally { tap.ReleaseMouseCapture(); }
+            }
+            try
+            {
+                Shell.Current = null; // Keep Add Printer in this off-screen test window.
+                Navigation.Shared.Section = AppSection.Overview;
+                await Settle();
+                var fleet = ButtonWithText("All Printers");
+                await ReportDuringPress(fleet, "All Printers");
+                await Click(fleet);
+                Check(Walk(window).OfType<FleetPageHost>().Any(), "Sidebar opens the fleet");
+                var add = ButtonWithText("Add Printer…");
+                printer.ShowDemoStatus(printer.Status! with { WifiSignal = -90 });
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                Check(Window.GetWindow(add) == window, "Unrelated telemetry keeps fleet controls in place");
+                await ReportDuringPress(add, "Canceled press");
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                Check(Walk(window).OfType<TextBlock>().Any(t => t.Text == $"{printer.Status!.Progress}%"),
+                    "Release without a click applies the deferred progress update");
+                add = ButtonWithText("Add Printer…");
+                await ReportDuringPress(add, "Add Printer");
+                await Click(add);
+                Check(Walk(window).OfType<SetupPage>().Any(), "Add Printer opens setup");
+                await Click(ButtonWithText("All Printers"));
+                Check(Walk(window).OfType<FleetPageHost>().Any() && !Navigation.Shared.AddingPrinter, "Fleet exits setup without Cancel");
+                var other = store.Sessions.First(s => s.Id != printer.Id);
+                var card = ButtonWithText(other.Config.Name);
+                await ReportDuringPress(card, "Printer card");
+                await Click(card);
+                Check(store.Current == other && Walk(window).OfType<OverviewPage>().Any(), "Card opens the chosen printer");
+                await Click(ButtonWithText("All Printers"));
+                await Click(ButtonWithText("Add Printer…"));
+                await Click(ButtonWithText("Printer"));
+                Check(Walk(window).OfType<OverviewPage>().Any(), "Reselecting Printer exits setup");
+
+                await Click(ButtonWithText("All Printers"));
+                await Click(Walk(window).OfType<Tap>().Single(t => Equals(t.ToolTip, L10n.T("Choose a printer"))));
+                var menu = OpenMenu() ?? throw new InvalidOperationException("Missing sidebar printer menu");
+                var item = menu.Items.OfType<MenuItem>().Single(entry =>
+                    entry.Header is string text && text.StartsWith(printer.Config.Name + " — ", StringComparison.Ordinal));
+                item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                menu.IsOpen = false;
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                Check(store.Current == printer && Walk(window).OfType<OverviewPage>().Any(), "Sidebar picker opens the chosen printer from the fleet");
+            }
+            finally
+            {
+                Shell.Current = shell;
+                store.Select(printer.Id);
+                printer.ShowDemoStatus(initial);
+                Navigation.Shared.Section = AppSection.Overview;
+            }
+        }
     }
     private static async Task ValidateMedia(string dir)
     {
@@ -487,8 +566,8 @@ internal static class Snapshots
                 ("settings", AppSection.Settings, false), ("about", AppSection.About, false), ("add-printer", AppSection.Overview, true)]);
             foreach (var (name, section, adding) in pages)
             {
-                Navigation.Shared.AddingPrinter = adding;
                 Navigation.Shared.Section = section;
+                Navigation.Shared.AddingPrinter = adding;
                 await Settle();
                 written.Add(await RenderWindow(window, Path.Combine(dir, $"window-{name}-{suffix}.png")));
             }

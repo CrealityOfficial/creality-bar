@@ -44,7 +44,8 @@ public sealed class Navigation
     public AppSection Section
     {
         get => _section;
-        set { if (_section != value) { _section = value; Notify(); } }
+        // Selecting Printer again must also leave its temporary setup form.
+        set => Navigate(value, false);
     }
 
     /// <summary>A discovered printer picked in the tray panel, to prefill the setup form.</summary>
@@ -58,7 +59,15 @@ public sealed class Navigation
     public bool AddingPrinter
     {
         get => _addingPrinter;
-        set { if (_addingPrinter != value) { _addingPrinter = value; Notify(); } }
+        set => Navigate(value ? AppSection.Overview : _section, value);
+    }
+
+    private void Navigate(AppSection section, bool adding)
+    {
+        if (_section == section && _addingPrinter == adding) return;
+        _section = section;
+        _addingPrinter = adding;
+        Notify();
     }
 
     private void Notify()

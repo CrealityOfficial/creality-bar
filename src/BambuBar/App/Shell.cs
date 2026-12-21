@@ -33,7 +33,7 @@ public static class Shell
     public static void AddPrinter()
     {
         Navigation.Shared.AddingPrinter = true;
-        ShowMainWindow(AppSection.Overview);
+        Current?.ShowMainWindow(AppSection.Overview);
     }
 
     internal static async Task OpenCrealityPrintAsync(bool showDialogOnError = false)
