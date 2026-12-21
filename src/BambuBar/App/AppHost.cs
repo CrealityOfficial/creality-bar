@@ -93,11 +93,15 @@ internal sealed class AppHost : IShell
             return;
         }
 
+        _app.SessionEnding += (_, _) => Quit();
+        _app.Exit += (_, _) => Cleanup();
+
         _tray = new TrayIcon();
         _tray.Activated += () => Flyout.Toggle(_tray.Bounds());
         _tray.ContextMenuRequested += ShowTrayMenu;
         _tray.RedrawNeeded += () => UpdateTrayIcon(force: true);
         _tray.ThemeChanged += Theme.Read;
+        _tray.CloseRequested += () => MainThread.Post(Quit);
         UpdateTrayIcon(force: true);
 
         UpdateChecker.Shared.StartAutomaticChecks();
@@ -130,6 +134,13 @@ internal sealed class AppHost : IShell
     public void Quit()
     {
         if (_quitting) return;
+        Cleanup();
+        _app.Shutdown();
+    }
+
+    private void Cleanup()
+    {
+        if (_quitting) return;
         _quitting = true;
         _clock?.Dispose();
         Store.Stop();
@@ -142,7 +153,6 @@ internal sealed class AppHost : IShell
             _main.Close();
         }
         _tray?.Dispose();
-        _app.Shutdown();
     }
 
     // MARK: - Events

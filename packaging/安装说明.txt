@@ -5,12 +5,12 @@
 本安装包独立于 Creality Print，无需先安装 CP。
 适用于 Windows 10 2004 或更新版本、Windows 11 的 x64 环境。
 安装了自包含 .NET 运行时的 v1.6.0 程序，无需 Visual Studio。
-默认安装到当前用户的 LocalAppData\Programs\Creality\Creality Monitor；可选择其他有写入权限的目录。
+默认安装到 Program Files\Creality\Creality Monitor（需要管理员权限；也可选择其他安装目录）。
 开始菜单创建 Creality Monitor 入口，桌面快捷方式可选。
 安装完成默认不运行程序，也不新增或开启登录启动。
 如果曾经使用 Monitor，沿用已有用户设备和偏好，不重置已有自启选择。
 
-安装前请从托盘退出正在运行的旧版 Monitor，否则启动新程序时会唤起旧实例。
+安装和卸载前会自动尝试关闭正在运行的 Creality Monitor；如仍被占用，请先从托盘右键选择“退出 Creality Monitor”后重试。
 旧版便携目录不会自动删除；旧版桌面快捷方式可能仍指向原位置，请使用本次安装的开始菜单入口。
 双击开始菜单中的 Creality Monitor，添加自己的局域网打印机即可使用。
 关闭主窗口会继续托盘监控；托盘选择“退出 Creality Monitor”才完全退出。
@@ -23,7 +23,7 @@ Windows 登录启动由 Monitor 设置管理。CP 开关不管理本程序。
 打印状态和摄像头仍受打印机支持能力及网络连接影响。
 
 卸载
-先从托盘退出 Monitor，再在 Windows 设置 → 应用中卸载 Creality Monitor。
+可在 Windows 设置 → 应用中直接卸载 Creality Monitor（卸载时会自动关闭正在运行的程序）。
 卸载保留 %APPDATA%\Creality Monitor 中的设备、历史和偏好，以及系统存储的设备凭据。
 卸载仅清理明确指向本安装 EXE 的 Monitor 自启项，不删除其他便携版的自启路径。
 需要彻底清除设备凭据时，请先在 Monitor 中移除对应设备。

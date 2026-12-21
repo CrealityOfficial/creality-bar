@@ -13,7 +13,7 @@ internal static partial class Native
     public const int NOTIFYICON_VERSION_4 = 4;
     public const int NIN_SELECT = 0x400, NIN_KEYSELECT = 0x401;
     public const int WM_CONTEXTMENU = 0x7B, WM_LBUTTONUP = 0x202, WM_RBUTTONUP = 0x205, WM_APP = 0x8000;
-    public const int WM_DPICHANGED = 0x02E0, WM_SETTINGCHANGE = 0x001A, WM_DISPLAYCHANGE = 0x007E;
+    public const int WM_CLOSE = 0x0010, WM_QUERYENDSESSION = 0x0011, WM_ENDSESSION = 0x0016, WM_DPICHANGED = 0x02E0, WM_SETTINGCHANGE = 0x001A, WM_DISPLAYCHANGE = 0x007E;
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     public struct NOTIFYICONDATA

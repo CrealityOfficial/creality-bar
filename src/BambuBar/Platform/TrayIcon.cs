@@ -15,6 +15,7 @@ internal sealed class TrayIcon : IDisposable
 
     private readonly HwndSource _window;
     private readonly int _taskbarCreated;
+    private readonly int _quitMessage;
     private IntPtr _icon;
     private string _tip = "Creality Monitor";
     private bool _added;
@@ -27,6 +28,8 @@ internal sealed class TrayIcon : IDisposable
     public event Action? RedrawNeeded;
     /// <summary>Windows switched between light and dark.</summary>
     public event Action? ThemeChanged;
+    /// <summary>An external close, Restart Manager shutdown, or installer quit signal reached the tray window.</summary>
+    public event Action? CloseRequested;
 
     public TrayIcon()
     {
@@ -34,6 +37,7 @@ internal sealed class TrayIcon : IDisposable
         _window = new HwndSource(new HwndSourceParameters("Creality Monitor tray") { Width = 0, Height = 0, WindowStyle = 0 });
         _window.AddHook(WndProc);
         _taskbarCreated = Native.RegisterWindowMessage("TaskbarCreated");
+        _quitMessage = Native.RegisterWindowMessage("CrealityMonitor.Quit");
     }
 
     public IntPtr Handle => _window.Handle;
@@ -117,6 +121,21 @@ internal sealed class TrayIcon : IDisposable
         else if (message == Native.WM_SETTINGCHANGE && lParam != IntPtr.Zero && Marshal.PtrToStringUni(lParam) == "ImmersiveColorSet")
         {
             ThemeChanged?.Invoke();
+        }
+        else if (message == Native.WM_QUERYENDSESSION)
+        {
+            handled = true;
+            return new IntPtr(1);
+        }
+        else if (message == Native.WM_ENDSESSION)
+        {
+            if (wParam != IntPtr.Zero) CloseRequested?.Invoke();
+            handled = true;
+        }
+        else if (message == Native.WM_CLOSE || (_quitMessage != 0 && message == _quitMessage))
+        {
+            CloseRequested?.Invoke();
+            handled = true;
         }
         return IntPtr.Zero;
     }
