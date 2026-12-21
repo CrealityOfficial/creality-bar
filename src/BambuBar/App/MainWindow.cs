@@ -52,7 +52,7 @@ internal sealed class MainWindow : Window
         MinWidth = 820;
         MinHeight = 600;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        Icon = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Resources/CrealityMonitor.ico"));
+        Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Resources/CrealityMonitor.ico"));
         LoadBounds();
 
         var page = new Live(() => (PageFor(Navigation.Section, Navigation.AddingPrinter), Theme.Version), () =>
@@ -289,7 +289,11 @@ internal sealed class MainWindow : Window
         var title = Text(Title, 12, color: foreground);
         title.VerticalAlignment = VerticalAlignment.Center;
         title.Margin = new Thickness(6, 0, 0, 0);
-        var icon = new Image { Source = Icon, Width = 16, Height = 16, Margin = new Thickness(8, 0, 0, 0) };
+        var captionSource = (Icon as System.Windows.Media.Imaging.BitmapFrame)?.Decoder?.Frames
+            .OrderBy(f => Math.Abs(f.PixelWidth - 32))
+            .FirstOrDefault() ?? Icon;
+        var icon = new Image { Source = captionSource, Width = 16, Height = 16, Margin = new Thickness(8, 0, 0, 0) };
+        RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
         var maximized = WindowState == WindowState.Maximized;
         var buttons = new StackPanel
         {

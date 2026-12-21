@@ -50,7 +50,7 @@ public sealed class CameraWindow : Window
     {
         _session=session;_config=session.Config with {};
         Title=$"{L10n.T("Camera")} · {_config.Name} — Creality Monitor";
-        Icon=new BitmapImage(new Uri("pack://application:,,,/Resources/CrealityMonitor.ico"));
+        Icon=BitmapFrame.Create(new Uri("pack://application:,,,/Resources/CrealityMonitor.ico"));
         Width=860;Height=590;MinWidth=500;MinHeight=360;Background=Theme.Brush(Theme.WindowColor);
         UpdatePin();
         UpdateConnectionControls();
