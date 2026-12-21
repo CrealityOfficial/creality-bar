@@ -72,8 +72,8 @@ public static class CrealityReportParser
         if (native["err"] is JsonObject error && Int(error["errcode"]) != 0 && Int(error["key"]) != 0)
             s.Issues = [new PrinterIssue("creality-" + Text(error["key"]), IssueSeverity.Serious, CrealityErrors.Describe(Text(error["key"]) ?? "unknown", Text(error["value"])), null)];
         if (moon is not null) ApplyMoonraker(s, moon, native, nativeState?.IsActive() == true);
-        else if (native["boxsInfo"] is JsonObject boxes && boxes["materialBoxs"] is JsonArray units)
-            ApplyNativeMaterials(s, units);
+        if (native["boxsInfo"] is JsonObject boxes && boxes["materialBoxs"] is JsonArray units)
+            ApplyNativeMaterials(s, units, moon);
         var percent = s.ActualSpeedPercent ?? 100;
         s.Speed = SpeedLevelExtensions.CrealityPresets.MinBy(l => Math.Abs(l.Percent() - percent));
         s.Nozzles = ReadNozzles(native, moon, nozzleInventory);
@@ -127,9 +127,11 @@ public static class CrealityReportParser
             heads[0] = single with { Current = single.Current ?? Number(native["nozzleTemp"]), Target = single.Target ?? Number(native["targetNozzleTemp"]) };
         return heads.Values.ToValueList();
     }
-    private static void ApplyNativeMaterials(PrinterStatus status, JsonArray boxes)
+    private static void ApplyNativeMaterials(PrinterStatus status, JsonArray boxes, JsonObject? moon)
     {
-        var units = new SortedDictionary<int, AmsUnit>();
+        // Moonraker can omit same_material entirely. Overlay the native slots by
+        // physical id, retaining other slots and climate data from the poll.
+        var units = status.Ams;
         foreach (var box in boxes.OfType<JsonObject>())
         {
             if (box["materials"] is not JsonArray materials) continue;
@@ -137,39 +139,56 @@ public static class CrealityReportParser
             bool external = kind == 1;
             int unit = Int(box["id"]) - 1;
             if (!external && (kind != 0 || unit is < 0 or > 15)) continue;
-            var spools = new SortedDictionary<int, Spool>();
+            var existing = external ? null : units.FirstOrDefault(u => u.Id == unit && u.Kind == AmsKind.Cfs)
+                ?? units.FirstOrDefault(u => u.Id == unit && u.Kind == AmsKind.Quad);
+            var poll = existing?.Kind switch
+            {
+                AmsKind.Quad => (moon?["quad_rack"] as JsonObject)?["data"] as JsonObject,
+                AmsKind.Cfs => (moon?["box"] as JsonObject)?[$"T{unit + 1}"] as JsonObject,
+                _ => null
+            };
+            var spools = existing?.Spools.ToDictionary(s => s.Slot) ?? [];
             foreach (var material in materials.OfType<JsonObject>())
             {
                 int slot = Int(material["id"], -1);
                 if (slot is < 0 or > 3) continue;
-                var type = Valid(Text(material["type"]));
+                var fallback = external ? status.ExternalSpool : spools.GetValueOrDefault(slot);
+                var type = MaterialName(Text(material["type"]));
+                var name = MaterialName(Text(material["name"]));
                 var raw = Valid(Text(material["color"]))?.TrimStart('#');
-                bool loaded = Number(material["state"]) is double state ? state > 0 : type != null || raw != null;
+                // An explicit empty flag beats cached metadata. If neither source
+                // reports occupancy, allow metadata from either to identify a spool.
+                var moonFlag = external ? Number((moon?["filament_rack"] as JsonObject)?["filament"])
+                    : Number((poll?["filament_loaded"] as JsonArray)?.ElementAtOrDefault(slot));
+                bool loaded = Number(material["state"]) is double state ? state > 0 :
+                    fallback?.IsLoaded == true || (moonFlag == null && (type != null || name != null || raw != null));
                 // Native boxsInfo uses AARRGGBB. The Monitor model uses RRGGBBAA.
-                var color = Color(loaded && raw?.Length == 8 ? raw[2..] : loaded ? raw : null);
+                if (raw?.Length == 8) raw = raw[2..];
+                var color = loaded ? Color(raw ?? fallback?.Color) : Color(null);
                 var spool = new Spool
                 {
                     Id = external ? Spool.ExternalId : unit * 4 + slot,
                     Unit = external ? 0 : unit, Slot = slot, IsLoaded = loaded,
                     SlotLabel = external ? null : $"T{unit + 1}{(char)('A' + slot)}",
-                    Material = loaded ? type ?? "Unknown" : "",
-                    Brand = loaded ? VendorName(Text(material["vendor"])) : null,
+                    Material = loaded ? type ?? name ?? MaterialName(fallback?.Material) ?? "Unknown" : "",
+                    Name = loaded ? name ?? "" : "",
+                    Brand = loaded ? VendorName(Text(material["vendor"])) ?? fallback?.Brand : null,
                     Color = color, Colors = [color]
                 };
                 if (loaded && Int(material["selected"]) == 1) status.ActiveSpoolId = spool.Id;
+                else if (!loaded && status.ActiveSpoolId == spool.Id) status.ActiveSpoolId = null;
                 if (external) status.ExternalSpool = spool;
                 else spools[slot] = spool;
             }
             if (external || spools.Count == 0) continue;
             var humidity = Number(box["humidity"]);
-            units[unit] = new AmsUnit
-            {
-                Id = unit, Kind = AmsKind.Cfs, Temperature = Number(box["temp"]),
-                Humidity = humidity is >= 0 and <= 100 ? (int)humidity : null,
-                Spools = spools.Values.ToValueList()
-            };
+            var merged = existing ?? new AmsUnit { Id = unit, Kind = AmsKind.Cfs };
+            merged.Temperature = Number(box["temp"]) ?? merged.Temperature;
+            if (humidity is >= 0 and <= 100) merged.Humidity = (int)humidity;
+            merged.Spools = spools.Values.OrderBy(s => s.Slot).ToValueList();
+            if (existing == null) units.Add(merged);
         }
-        status.Ams = units.Values.ToValueList();
+        units.Sort((a, b) => a.Id.CompareTo(b.Id));
     }
 
     private static void ApplyMoonraker(PrinterStatus s, JsonObject m, JsonObject native, bool nativeActive)
@@ -248,11 +267,18 @@ public static class CrealityReportParser
         s.Ams = units.ToValueList();
         if (m["filament_rack"] is JsonObject rack && Int(rack["filament_rack_enable"]) == 1)
         {
-            s.ExternalSpool = new Spool { Id = Spool.ExternalId, IsLoaded = Int(rack["filament"]) > 0, Color = Color(Text(rack["color_value"])), Material = Valid(Text(rack["material_type"])) ?? "Unknown", Brand = Valid(Text(rack["vender"])) };
+            s.ExternalSpool = new Spool { Id = Spool.ExternalId, IsLoaded = Int(rack["filament"]) > 0, Color = Color(Text(rack["color_value"])), Material = MaterialName(Text(rack["material_type"])) ?? "Unknown", Brand = VendorName(Text(rack["vender"])) };
             s.ActiveSpoolId = Spool.ExternalId;
         }
     }
-    public static string? Valid(string? text) => string.IsNullOrWhiteSpace(text) || text is "-1" or "None" or "null" ? null : text;
+    public static string? Valid(string? text)
+    {
+        text = text?.Trim();
+        return string.IsNullOrEmpty(text) || text == "-1" || text.Equals("none", StringComparison.OrdinalIgnoreCase) ||
+            text.Equals("null", StringComparison.OrdinalIgnoreCase) ? null : text;
+    }
+    private static string? MaterialName(string? text) => Valid(text) is { } value &&
+        !value.All(char.IsAsciiDigit) && !value.Equals("unknown", StringComparison.OrdinalIgnoreCase) ? value : null;
     public static string Color(string? color)
     {
         color = Valid(color)?.TrimStart('#');
@@ -284,7 +310,8 @@ public static class CrealityReportParser
             // An explicit empty flag always wins over cached metadata.
             var occupied = loaded is not null ? loaded == 1 : code is not null || rawColor is not null;
             spools.Add(new Spool { Id = unit * 4 + i, Unit = unit, Slot = i, SlotLabel = label,
-                Material = Valid(Text(material)) ?? (code is null ? "Unknown" : "Material " + code), Color = color, Colors = [color],
+                Material = occupied ? MaterialName(Text(material)) ?? MaterialName(code) ?? "Unknown" : "",
+                Color = color, Colors = [color],
                 IsLoaded = occupied,
                 Brand = VendorName(Text((data["vender"] as JsonArray)?.ElementAtOrDefault(i))), Remain = null, Weight = null });
         }

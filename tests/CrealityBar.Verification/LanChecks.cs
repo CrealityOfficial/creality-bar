@@ -99,6 +99,47 @@ internal static class LanChecks
         check(parsed.Ams.Count == 1 && parsed.ExternalSpool?.IsLoaded == false, "WSS external rack is separate from CFS");
         check(parsed.ActiveSpool is { Color: "EE4433FF", Material: "PLA", Label: "T1A" } &&
             !parsed.Ams[0].Spools[1].IsLoaded, "Native ARGB, selection and explicitly empty CFS slots");
+
+        // i7 over plain WS: the poll has no name table or occupancy flags.
+        var poll = JsonNode.Parse("""
+            {"box":{"enable":1,"same_material":[],"T1":{"state":"connect","dry_and_humidity":"37",
+                "material_type":["001001","none","none","101001"],
+                "color_value":["0763E29","none","none","00A2989"]}}}
+            """)!.AsObject();
+        var details = JsonNode.Parse("""
+            {"boxsInfo":{"materialBoxs":[
+                {"id":0,"type":1,"materials":[{"id":0,"state":1,"selected":1,"type":"PLA","name":"Hyper PLA","color":"#031d251"}]},
+                {"id":1,"type":0,"temp":26,"materials":[
+                    {"id":3,"state":2,"type":"PLA","name":"Hyper PLA","color":"#00a2989"},
+                    {"id":1,"state":0},{"id":2,"state":0},
+                    {"id":0,"state":1,"type":"PLA","name":"Hyper PLA","color":"#0763e29"}]}]}}
+            """)!.AsObject();
+        var pending = CrealityReportParser.Parse(new(), poll).Ams.Single();
+        check(pending.Spools is [{ IsLoaded: true, Material: "Unknown" }, { IsLoaded: false },
+            { IsLoaded: false }, { IsLoaded: true, Material: "Unknown" }], "No numeric names or phantom spools while waiting for boxsInfo");
+        var combined = CrealityReportParser.Parse(details, poll);
+        check(combined.Ams.Single() is { Temperature: 26, Humidity: 37, Spools: [
+            { Label: "T1A", Material: "PLA", DisplayName: "Hyper PLA", Color: "763e29FF" },
+            { IsLoaded: false }, { IsLoaded: false },
+            { Label: "T1D", IsLoaded: true, Material: "PLA", DisplayName: "Hyper PLA", Color: "0a2989FF" }] },
+            "Plain WS merges i7 CFS names, occupancy, colours and climate by slot");
+        check(combined.ActiveSpool is { IsExternal: true, Color: "31d251FF" }, "External holder stays separate from CFS slot zero");
+        poll["box"]!["same_material"] = JsonNode.Parse("""[["001001","0763E29",["T1A"],"PETG"],["101001","00A2989",["T1D"],"ABS"]]""");
+        poll["box"]!["T1"]!["material_type"]![1] = "001001";
+        poll["box"]!["T1"]!["material_type"]![2] = " NuLL ";
+        poll["box"]!["T1"]!["color_value"]![2] = "NONE";
+        details["boxsInfo"]!["materialBoxs"]![1]!["materials"] = JsonNode.Parse("""
+            [{"id":0,"state":1,"type":"PLA"},{"id":1,"state":0},{"id":3,"state":1,"type":"NONE","name":"null"}]
+            """);
+        check(CrealityReportParser.Parse(details, poll).Ams.Single().Spools is [
+            { Material: "PLA", Color: "763E29FF" }, { IsLoaded: false }, { IsLoaded: false }, { Material: "ABS" }],
+            "Native type and empty state win while missing slots, colours and names fall back to Moonraker");
+        details["boxsInfo"]!["materialBoxs"]![1]!["materials"] = JsonNode.Parse("""[{"id":2,"name":"Silk PLA"}]""");
+        check(CrealityReportParser.Parse(details, poll).Ams.Single().Spools[2] is { IsLoaded: true, Material: "Silk PLA" },
+            "Native name can identify an occupied slot when both occupancy flags are missing");
+        poll["box"]!["T1"]!["filament_loaded"] = new JsonArray(1, 0, 0, 1);
+        check(!CrealityReportParser.Parse(details, poll).Ams.Single().Spools[2].IsLoaded,
+            "Explicit Moonraker empty flag beats native metadata without a state");
     }
 
     // Exercise the image route even if there is no active print. Never print paths or retain images.

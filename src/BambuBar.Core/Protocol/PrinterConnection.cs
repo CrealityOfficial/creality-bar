@@ -213,22 +213,20 @@ public sealed class PrinterConnection : IDisposable
                     idle.CancelAfter(TimeSpan.FromSeconds(65));
                     var delta = await ReadReport(socket, idle.Token).ConfigureAwait(false);
                     if (delta == null) continue;
-                    if (c.UsesWss)
+                    if (c.UsesWss && CrealityReportParser.Text(delta["model"])?.Trim() is { Length: > 0 } model &&
+                        !string.Equals(model, c.ModelCode, StringComparison.OrdinalIgnoreCase))
+                        throw new IOException("The printer identity does not match the saved device.");
+
+                    // Plain WS printers can omit boxsInfo from the initial report too.
+                    haveBoxes |= delta["boxsInfo"] is JsonObject;
+                    haveNozzles |= delta["nozzleState"] is JsonObject state && state["nozzles"] is JsonArray { Count: > 0 };
+                    bool boxes = haveBoxes || requests < 3;
+                    bool nozzles = !haveNozzles && requests < 3;
+                    if (Environment.TickCount64 >= nextRequest && (boxes || nozzles))
                     {
-                        if (CrealityReportParser.Text(delta["model"])?.Trim() is { Length: > 0 } model &&
-                            !string.Equals(model, c.ModelCode, StringComparison.OrdinalIgnoreCase))
-                            throw new IOException("The printer identity does not match the saved device.");
-                        haveBoxes |= delta["boxsInfo"] is JsonObject;
-                        haveNozzles |= delta["nozzleState"] is JsonObject state && state["nozzles"] is JsonArray { Count: > 0 };
-                        bool refresh = Environment.TickCount64 >= nextRequest;
-                        bool boxes = haveBoxes || requests < 3;
-                        bool nozzles = !haveNozzles && requests < 3;
-                        if (refresh && (boxes || nozzles))
-                        {
-                            await RequestDetails(socket, boxes, nozzles, token).ConfigureAwait(false);
-                            requests++;
-                            nextRequest = Environment.TickCount64 + (requests < 3 && (!haveBoxes || !haveNozzles) ? 5000 : 20000);
-                        }
+                        await RequestDetails(socket, boxes, nozzles, token).ConfigureAwait(false);
+                        requests++;
+                        nextRequest = Environment.TickCount64 + (requests < 3 && (!haveBoxes || !haveNozzles) ? 5000 : 20000);
                     }
                     attempt = 0;
                     Deliver(generation, () =>
