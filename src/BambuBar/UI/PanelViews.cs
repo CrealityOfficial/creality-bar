@@ -440,9 +440,11 @@ public static class PanelViews
             return new Border { Height = compact ? 18 : 21 };  // same height as a job, so cards line up
         var timing = FleetProgressTiming(s);
         var size = compact ? 10 : 10.5;
+        var timingText = Text(timing, size, color: Theme.Secondary, digits: true);
+        timingText.TextAlignment = TextAlignment.Right;
         return Column(4,
             FilamentProgressBar(s.Progress / 100.0, Palette.ColorFor(s), compact ? 4 : 5),
-            Row(0, Text($"{s.Progress}%", size, Semibold, digits: true), Spacer(), Text(timing, size, color: Theme.Secondary, digits: true)));
+            Row(6, Text($"{s.Progress}%", size, Semibold, digits: true), Grow(timingText)));
     }
 
     /// <summary>The tray panel's list of every printer: one row each, click to see it.</summary>

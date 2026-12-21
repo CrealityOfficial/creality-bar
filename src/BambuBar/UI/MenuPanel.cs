@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using BambuBar.App;
 using BambuBar.Models;
 using BambuBar.Protocol;
@@ -14,10 +15,19 @@ public sealed class MenuPanel : ContentControl
 {
     private static PrinterStore Store => PrinterStore.Shared;
 
+    private const double PanelWidth = 380;
+    private const double HorizontalPadding = 12;
+    private const double ScrollBarEdgeMargin = 1;
+    // Leave 3 DIPs between cards and the 12 DIP Fluent overlay scrollbar, plus 1 DIP before the frame edge.
+    private const double ScrollBarGutter = 16;
+
     private readonly RefreshControl _refresh = new(compact: true);
     private readonly ScrollViewer _details = new()
     {
         Focusable = false,
+        Background = Brushes.Transparent,
+        Margin = new Thickness(0, 0, ScrollBarEdgeMargin, 0),
+        Padding = new Thickness(HorizontalPadding, 0, HorizontalPadding - ScrollBarEdgeMargin, 0),
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
     };
@@ -30,9 +40,22 @@ public sealed class MenuPanel : ContentControl
     {
         _showsAllOverride = showsAllOverride;
         Focusable = false;
-        Width = 372;
+        Width = PanelWidth;
         _details.Content = new Live(DetailsKey, BuildDetails);
-        Content = Pad(Column(10, new Live(HeaderKey, Header), Grow(_details), new Live(() => 0, Footer)), 12);
+        _details.ScrollChanged += (_, _) => UpdateDetailsPadding();
+        Content = Pad(Column(10,
+            Pad(new Live(HeaderKey, Header), HorizontalPadding, 0, HorizontalPadding, 0),
+            Grow(_details),
+            Pad(new Live(() => 0, Footer), HorizontalPadding, 0, HorizontalPadding, 0)),
+            0, 12, 0, 12);
+    }
+
+    private void UpdateDetailsPadding()
+    {
+        var scrolling = _details.ComputedVerticalScrollBarVisibility == Visibility.Visible;
+        var right = (scrolling ? ScrollBarGutter : HorizontalPadding) - ScrollBarEdgeMargin;
+        if (_details.Padding.Right != right)
+            _details.Padding = new Thickness(HorizontalPadding, 0, right, 0);
     }
 
     private bool ShowsAll
@@ -102,13 +125,20 @@ public sealed class MenuPanel : ContentControl
         if (Fleet)
         {
             title.Add(Text("All Printers", 14, Semibold));
-            title.Add(Text(Store.FleetSummary, 11, color: Theme.Secondary));
+            title.Add(Text(Store.FleetSummary, 11, color: Theme.Secondary, wrap: true));
         }
         else
         {
             if (Store.HasMultiplePrinters)
             {
-                var label = Row(5, Text(Store.PrinterName, 14, Semibold), Icons.Make(Icon.ChevronDown, 9.5, Theme.Secondary));
+                var label = new Grid();
+                label.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                label.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                var name = Text(Store.PrinterName, 14, Semibold);
+                var chevron = Icons.Make(Icon.ChevronDown, 9.5, Theme.Secondary).WithMargin(5, 0, 0, 0);
+                Grid.SetColumn(chevron, 1);
+                label.Children.Add(name);
+                label.Children.Add(chevron);
                 Tap? picker = null;
                 picker = Plain(label, () => ShowPrinterMenu(picker!, SelectPrinter), "Show another printer", 6, new Thickness(0));
                 picker.HorizontalAlignment = HorizontalAlignment.Left;
@@ -122,13 +152,15 @@ public sealed class MenuPanel : ContentControl
             link.HorizontalAlignment = HorizontalAlignment.Left;
             title.Add(link);
         }
-        var buttons = new List<UIElement?> { Grow(Column(1, [.. title])), Spacer(8) };
+        var buttons = new List<UIElement?> { Grow(Column(2, [.. title])) };
         if (Store.HasMultiplePrinters)
             buttons.Add(HeaderIcon(Icon.Grid, () => ShowsAll = !ShowsAll, ShowsAll ? "Show one printer" : "Show all printers")
-                .Fade(ShowsAll ? 1 : 0.85));
-        if (Store.IsConfigured) buttons.Add(Reuse.Place(_refresh));
-        buttons.Add(HeaderIcon(Icon.Settings, () => Shell.ShowMainWindow(AppSection.Settings), "Settings"));
-        return Row(10, [.. buttons]).WithMargin(4, 2, 4, 0);
+                .Fade(ShowsAll ? 1 : 0.85)
+                .Aligned(vertical: VerticalAlignment.Center));
+        if (Store.IsConfigured) buttons.Add(Reuse.Place(_refresh).Aligned(vertical: VerticalAlignment.Center));
+        buttons.Add(HeaderIcon(Icon.Settings, () => Shell.ShowMainWindow(AppSection.Settings), "Settings")
+            .Aligned(vertical: VerticalAlignment.Center));
+        return Row(8, [.. buttons]).WithMargin(4, 2, 4, 0);
     }
 
     private static System.Windows.Media.Color LinkColor() => Store.Phase switch

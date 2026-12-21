@@ -380,8 +380,15 @@ internal static class Snapshots
                 Check(flyout.IsVisible && menu is { IsOpen: true }, "Tray printer picker stays open during a printer report");
 
                 Check(!geometryChanged && TrayBounds().Equals(initialBounds), "Printer reports leave the tray panel bounds unchanged");
+                var panel = Walk(flyout).OfType<MenuPanel>().Single();
                 var details = Walk(flyout).OfType<ScrollViewer>().Single();
                 Check(details.ScrollableHeight > 0, "Tall printer details scroll inside the tray panel");
+                var vbar = (System.Windows.Controls.Primitives.ScrollBar)details.Template.FindName("PART_VerticalScrollBar", details);
+                var presenter = (ScrollContentPresenter)details.Template.FindName("PART_ScrollContentPresenter", details);
+                var vbarRect = vbar.TransformToAncestor(panel).TransformBounds(new Rect(vbar.RenderSize));
+                var presenterRect = presenter.TransformToAncestor(panel).TransformBounds(new Rect(presenter.RenderSize));
+                Check(panel.ActualWidth - vbarRect.Right <= 2.5, "Tray vertical scrollbar sits near the panel right edge");
+                Check(presenterRect.Right <= vbarRect.Left - 1.5, "Tray scrollable content clears the vertical scrollbar");
                 details.ScrollToEnd();
                 await Settle();
                 Check(details.VerticalOffset > 0, "Tray details scroll to the last controls");
@@ -401,6 +408,22 @@ internal static class Snapshots
                 flyout.ShowPanel(null);
                 await Settle();
                 Check(store.SelectedSerial == next.Id, "Reopening the tray panel keeps the manually selected printer");
+
+                var previousShowsAll = store.PanelShowsAll;
+                try
+                {
+                    store.PanelShowsAll = true;
+                    Live.Invalidate(force: true);
+                    await Settle();
+                    var summary = Walk(panel).OfType<TextBlock>().Single(t => t.Text == L10n.T(store.FleetSummary));
+                    Check(summary.ActualWidth >= 180 && summary.TextWrapping == TextWrapping.Wrap,
+                        "Tray fleet summary uses full header width and wraps cleanly");
+                }
+                finally
+                {
+                    store.PanelShowsAll = previousShowsAll;
+                    Live.Invalidate(force: true);
+                }
             }
             finally
             {
