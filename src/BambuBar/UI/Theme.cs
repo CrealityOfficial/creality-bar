@@ -22,11 +22,14 @@ public static class Theme
         new("sunset","Sunset Studio","Warm orange, lilac structure and soft blossom surfaces.","#F29B05","#7A5CE6","#F2B6C6","#F6F4F4","#FDFCFD","#29252B","#7A5CE6","#F29B05","#F2B6C6")
     ];
     private static string? _selected;
+    private static ColorTheme _current = Themes[2];
+    private static readonly Dictionary<string, Color> HexCache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<(Color Color, Color Surface, Color Primary, bool Dark), Color> InkCache = [];
     [ThreadStatic] private static bool? _override;
     public static int Version { get; private set; }
     public static event Action? Changed;
     public static bool TaskbarDark { get; private set; } = true;
-    public static ColorTheme Current => Themes.First(t=>t.Id == (_selected ?? "mist"));
+    public static ColorTheme Current => _current;
     public static bool Dark => _override ?? Current.IsDark;
     public static bool? CurrentOverride => _override;
     static Theme() => Read();
@@ -35,16 +38,19 @@ public static class Theme
         using var key=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
         var taskbarDark=key?.GetValue("SystemUsesLightTheme") is int value ? value==0 : true;
         var requested=AppArguments.Current.Value("--theme") ?? SettingsStore.Shared.GetString("colorTheme") ?? "mist";
-        var selected=Themes.Any(t=>t.Id==requested) ? requested : "mist";
+        var theme=Themes.FirstOrDefault(t=>t.Id==requested) ?? Themes[2];
+        var selected=theme.Id;
         if(_selected==selected && TaskbarDark==taskbarDark && Version>0)return;
-        _selected=selected;TaskbarDark=taskbarDark;Version++;Changed?.Invoke();
+        _selected=selected;_current=theme;TaskbarDark=taskbarDark;Version++;Changed?.Invoke();
     }
     public static void Select(string id)
     {
-        if(!Themes.Any(t=>t.Id==id))return;
+        var theme=Themes.FirstOrDefault(t=>t.Id==id);
+        if(theme is null)return;
         SettingsStore.Shared.Set("colorTheme",id);
         if (_selected == id) return;
         _selected = id;
+        _current = theme;
         Version++;
         Changed?.Invoke();
     }
@@ -53,7 +59,13 @@ public static class Theme
         var previous=_override;_override=dark;return new Restore(()=>_override=previous);
     }
     private sealed class Restore(Action action):IDisposable { public void Dispose()=>action(); }
-    public static Color Hex(string hex)=>(Color)ColorConverter.ConvertFromString(hex);
+    public static Color Hex(string hex)
+    {
+        if (HexCache.TryGetValue(hex, out var hit)) return hit;
+        var color = (Color)ColorConverter.ConvertFromString(hex);
+        if (HexCache.Count < 512) HexCache[hex] = color;
+        return color;
+    }
     public static Color Mix(Color a,Color b,double amount)=>Color.FromRgb(
         (byte)Math.Round(a.R+(b.R-a.R)*amount),(byte)Math.Round(a.G+(b.G-a.G)*amount),(byte)Math.Round(a.B+(b.B-a.B)*amount));
     public static Color AccentColor=>Hex(Current.Accent);
@@ -79,10 +91,20 @@ public static class Theme
     public static double Contrast(Color a,Color b){var x=Luminance(a);var y=Luminance(b);return (Math.Max(x,y)+.05)/(Math.Min(x,y)+.05);}
     public static Color Ink(Color color)
     {
-        if(Contrast(color,SurfaceColor)>=4.5)return color;
-        var destination=Dark?Hex("#FFFFFF"):Hex("#10121A");
-        for(var i=1;i<=20;i++){var candidate=Mix(color,destination,i/20.0);if(Contrast(candidate,SurfaceColor)>=4.5)return candidate;}
-        return PrimaryColor;
+        var surface=SurfaceColor;
+        var primary=PrimaryColor;
+        var dark=Dark;
+        var key=(color,surface,primary,dark);
+        if(InkCache.TryGetValue(key,out var hit))return hit;
+        var resolved=primary;
+        if(Contrast(color,surface)>=4.5)resolved=color;
+        else
+        {
+            var destination=dark?Hex("#FFFFFF"):Hex("#10121A");
+            for(var i=1;i<=20;i++){var candidate=Mix(color,destination,i/20.0);if(Contrast(candidate,surface)>=4.5){resolved=candidate;break;}}
+        }
+        if(InkCache.Count<512)InkCache[key]=resolved;
+        return resolved;
     }
     public static readonly FontFamily UiFont=new("Segoe UI Variable Text, Microsoft YaHei UI, Segoe UI");
     public static readonly FontFamily DisplayFont=new("Segoe UI Variable Display, Microsoft YaHei UI, Segoe UI");

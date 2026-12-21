@@ -385,32 +385,50 @@ public static class PanelViews
         return Dot(color, 7);
     }
 
+    internal static Color FleetTint(JobState? state, bool canceled) =>
+        state is { } s ? (s == JobState.Failed && canceled ? Palette.ColorFor(JobState.Idle) : Palette.ColorFor(s)) : Palette.Failed;
+
+    internal static (string Title, Brush Foreground, Brush Background) StateChipStyle(bool isOnline, bool isConnecting, JobState? state, bool canceled)
+    {
+        if (!isOnline || state is not { } jobState)
+        {
+            var title = isConnecting ? "Connecting" : "Offline";
+            var color = isConnecting ? Theme.Brush(Palette.Paused) : Theme.Secondary;
+            var background = isConnecting ? Palette.Paused : Theme.PrimaryColor.WithOpacity(0.6);
+            return (title, color, Theme.Brush(background, 0.14));
+        }
+        var c = FleetTint(jobState, canceled);
+        return (jobState.Title(canceled), Theme.Brush(c), Theme.Brush(c, 0.14));
+    }
+
+    internal static string FleetProgressTiming(PrinterStatus s)
+    {
+        switch (s.State)
+        {
+            case JobState.Finished: return s.StateTitle;
+            case JobState.Paused: return $"{Format.Duration(s.RemainingMinutes)} left · {s.StateTitle}";
+            default:
+                if (s.EstimatedEnd is not { } end) return s.StageText ?? "";
+                var left = Format.Duration(s.RemainingMinutes);
+                // The finish time only when it's today; "tomorrow 06:01" doesn't fit beside the percentage.
+                return end.ToLocalTime().Date == DateTime.Now.Date ? $"{left} · {Format.Finish(end)}" : $"{left} left";
+        }
+    }
+
     /// <summary>The printer's state as a small coloured label.</summary>
     public static FrameworkElement StateChip(PrinterSession session)
     {
-        string title;
-        Brush color;
-        Color background;
-        if (session.Status is not { } s || !session.IsOnline)
-        {
-            var connecting = session.Phase is ConnectionPhase.Connecting;
-            title = connecting ? "Connecting" : "Offline";
-            color = connecting ? Theme.Brush(Palette.Paused) : Theme.Secondary;
-            background = connecting ? Palette.Paused : Theme.PrimaryColor.WithOpacity(0.6);
-        }
-        else
-        {
-            title = s.StateTitle;
-            var c = Palette.ColorFor(s);
-            color = Theme.Brush(c);
-            background = c;
-        }
+        var (title, color, background) = StateChipStyle(
+            session.Status is not null && session.IsOnline,
+            session.Phase is ConnectionPhase.Connecting,
+            session.Status?.State,
+            session.Status?.Canceled ?? false);
         return new Border
         {
             Child = Text(title, 10.5, Semibold, color),
             Padding = new Thickness(7, 2, 7, 2),
             CornerRadius = new CornerRadius(10),
-            Background = Theme.Brush(background, 0.14),
+            Background = background,
             VerticalAlignment = VerticalAlignment.Center,
         };
     }
@@ -420,18 +438,7 @@ public static class PanelViews
     {
         if (session.Status is not { } s || !session.IsOnline || !(s.State.IsActive() || s.State == JobState.Finished))
             return new Border { Height = compact ? 18 : 21 };  // same height as a job, so cards line up
-        string timing;
-        switch (s.State)
-        {
-            case JobState.Finished: timing = s.StateTitle; break;
-            case JobState.Paused: timing = $"{Format.Duration(s.RemainingMinutes)} left · {s.StateTitle}"; break;
-            default:
-                if (s.EstimatedEnd is not { } end) { timing = s.StageText ?? ""; break; }
-                var left = Format.Duration(s.RemainingMinutes);
-                // The finish time only when it's today; "tomorrow 06:01" doesn't fit beside the percentage.
-                timing = end.ToLocalTime().Date == DateTime.Now.Date ? $"{left} · {Format.Finish(end)}" : $"{left} left";
-                break;
-        }
+        var timing = FleetProgressTiming(s);
         var size = compact ? 10 : 10.5;
         return Column(4,
             FilamentProgressBar(s.Progress / 100.0, Palette.ColorFor(s), compact ? 4 : 5),
@@ -457,7 +464,7 @@ public static class PanelViews
             column.Children.Add(Button(card, () => open(captured), t =>
             {
                 card.Background = t.IsMouseOver && !captured.NeedsAttention ? Theme.Fill(0.08) : background;
-            }, $"{session.Config.Name}: {session.FleetDetail}"));
+            }));
         }
         return column;
     }

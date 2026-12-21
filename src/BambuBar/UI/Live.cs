@@ -71,8 +71,11 @@ public sealed class Live : ContentControl
         using (Theme.Override(_theme))
         {
             var content = _build();
-            if (content is not null) Reuse.Detach(content);
-            Content = content;
+            if (!ReferenceEquals(content, Content))
+            {
+                if (content is not null) Reuse.Detach(content);
+                Content = content;
+            }
         }
         if (focused is not null && !focused.IsKeyboardFocused)
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => { if (IsAncestorOf(focused)) focused.Focus(); });

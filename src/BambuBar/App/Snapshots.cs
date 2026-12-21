@@ -295,6 +295,55 @@ internal static class Snapshots
                     await Settle();
                 }
             }
+            if (PrinterStore.Shared.HasMultiplePrinters)
+            {
+                Navigation.Shared.Section = AppSection.Fleet;
+                await Settle();
+                var fleetView = Walk(window).OfType<UI.Pages.FleetPageView>().Single();
+                var fleetGrid = Walk(fleetView).OfType<AdaptiveGrid>().Single();
+                var cardsBefore = Walk(fleetGrid).OfType<Tap>().ToList();
+                Check(cardsBefore.Count == PrinterStore.Shared.Sessions.Count, "Fleet page renders one card per printer");
+                Check(cardsBefore.All(card => card.ToolTip is null), "Fleet cards do not show redundant hover tooltips");
+
+                var fleetScroller = Walk(window).OfType<ScrollViewer>().Single();
+                if (fleetScroller.ScrollableHeight > 0)
+                {
+                    fleetScroller.ScrollToVerticalOffset(Math.Min(120, fleetScroller.ScrollableHeight));
+                    await Settle();
+                }
+                var scrolledOffset = fleetScroller.VerticalOffset;
+
+                var active = PrinterStore.Shared.Sessions.First(s => s.Status is { State: JobState.Printing });
+                var activeInitial = active.Status!;
+                var keyBefore = UI.Pages.FleetPage.Key();
+                active.ShowDemoStatus(activeInitial with
+                {
+                    UpdatedAt = new DateTime(activeInitial.UpdatedAt.Ticks - (activeInitial.UpdatedAt.Ticks % TimeSpan.TicksPerMinute), DateTimeKind.Utc).AddSeconds(5),
+                    Nozzle = new Temperature(activeInitial.Nozzle.Current + 0.4, activeInitial.Nozzle.Target),
+                    WifiSignal = activeInitial.WifiSignal == -50 ? -55 : -50,
+                });
+                Check(Equals(keyBefore, UI.Pages.FleetPage.Key()), "Fleet key ignores non-displayed telemetry updates");
+                await Settle();
+                var cardsAfterTelemetry = Walk(fleetGrid).OfType<Tap>().ToList();
+                Check(cardsBefore.Count == cardsAfterTelemetry.Count && cardsBefore.Zip(cardsAfterTelemetry).All(p => ReferenceEquals(p.First, p.Second)),
+                    "Fleet cards stay mounted across non-displayed telemetry updates");
+                Check(Math.Abs(fleetScroller.VerticalOffset - scrolledOffset) <= 0.1,
+                    "Fleet scroll offset stays unchanged across telemetry updates");
+
+                var nextProgress = activeInitial.Progress >= 99 ? 50 : activeInitial.Progress + 1;
+                active.ShowDemoStatus(activeInitial with { Progress = nextProgress });
+                await Settle();
+                var cardsAfterProgress = Walk(fleetGrid).OfType<Tap>().ToList();
+                Check(cardsBefore.Count == cardsAfterProgress.Count && cardsBefore.Zip(cardsAfterProgress).All(p => ReferenceEquals(p.First, p.Second)),
+                    "Fleet cards update progress in place without rebuilding the grid");
+                Check(Walk(fleetGrid).OfType<TextBlock>().Any(tb => tb.Text == $"{nextProgress}%"),
+                    "In-place fleet card update displays the new progress");
+                Check(Math.Abs(fleetScroller.VerticalOffset - scrolledOffset) <= 0.1,
+                    "Fleet scroll offset stays unchanged across in-place progress updates");
+
+                active.ShowDemoStatus(activeInitial);
+                await Settle();
+            }
         }
         finally { window.Quitting=true;window.Close();Navigation.Shared.Section=AppSection.Overview; }
         if (PrinterStore.Shared.HasMultiplePrinters)

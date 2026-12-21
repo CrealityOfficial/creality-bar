@@ -157,37 +157,75 @@ public sealed class ProgressRing : FrameworkElement
     }
 }
 
+/// <summary>A proportional progress track that lays out in one pass and updates in place without rebuilding.</summary>
+public sealed class FilamentProgressTrack : Grid
+{
+    private static readonly SolidColorBrush SheenBrush = CreateSheen();
+
+    private readonly ColumnDefinition _filled = new();
+    private readonly ColumnDefinition _remaining = new();
+    private readonly Border _track;
+    private readonly Border _fill;
+    private double _progress = -1;
+
+    private static SolidColorBrush CreateSheen()
+    {
+        var brush = new SolidColorBrush(Color.FromArgb(18, 255, 255, 255));
+        brush.Freeze();
+        return brush;
+    }
+
+    public FilamentProgressTrack(double progress, Color tint, double height = 8)
+    {
+        Height = height;
+        VerticalAlignment = VerticalAlignment.Center;
+        ColumnDefinitions.Add(_filled);
+        ColumnDefinitions.Add(_remaining);
+
+        _track = new Border { CornerRadius = new CornerRadius(height / 2) };
+        SetColumnSpan(_track, 2);
+        Children.Add(_track);
+
+        _fill = new Border
+        {
+            CornerRadius = new CornerRadius(height / 2),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            Child = new Border
+            {
+                CornerRadius = new CornerRadius(height * 0.175),
+                Background = SheenBrush,
+                Height = height * 0.35,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(height * 0.4, 1, height * 0.4, 0),
+            },
+        };
+        SetColumn(_fill, 0);
+        Children.Add(_fill);
+        Update(progress, tint);
+    }
+
+    public void Update(double progress, Color tint)
+    {
+        progress = Math.Clamp(progress, 0, 1);
+        var trackBrush = Theme.Fill(0.09);
+        if (!ReferenceEquals(_track.Background, trackBrush)) _track.Background = trackBrush;
+        var fillBrush = Theme.Brush(tint);
+        if (!ReferenceEquals(_fill.Background, fillBrush)) _fill.Background = fillBrush;
+        if (Math.Abs(_progress - progress) > 1e-6)
+        {
+            _progress = progress;
+            _filled.Width = new GridLength(progress, GridUnitType.Star);
+            _remaining.Width = new GridLength(Math.Max(0, 1 - progress), GridUnitType.Star);
+            _fill.Visibility = progress > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+}
+
 public static class Components
 {
     /// <summary>A thin progress bar filled with the filament colour, with a soft glow along it.</summary>
-    public static FrameworkElement FilamentProgressBar(double progress, Color tint, double height = 8)
-    {
-        progress = Math.Clamp(progress, 0, 1);
-        var grid = new Grid { Height = height, VerticalAlignment = VerticalAlignment.Center };
-        grid.Children.Add(new Border { CornerRadius = new CornerRadius(height / 2), Background = Theme.Fill(0.09) });
-        if (progress > 0)
-        {
-            var fill = new Border
-            {
-                CornerRadius = new CornerRadius(height / 2),
-                Background = Theme.Brush(tint),
-                HorizontalAlignment = HorizontalAlignment.Left,
-                Effect = null,
-                Child = new Border
-                {
-                    CornerRadius = new CornerRadius(height * 0.175),
-                    Background = new SolidColorBrush(Color.FromArgb(18, 255, 255, 255)),
-                    Height = height * 0.35,
-                    VerticalAlignment = VerticalAlignment.Top,
-                    Margin = new Thickness(height * 0.4, 1, height * 0.4, 0),
-                },
-            };
-            grid.Children.Add(fill);
-            // Width follows the track, so the bar keeps its proportion at any size.
-            grid.SizeChanged += (_, e) => fill.Width = Math.Max(0, e.NewSize.Width * progress);
-        }
-        return grid;
-    }
+    public static FilamentProgressTrack FilamentProgressBar(double progress, Color tint, double height = 8) =>
+        new(progress, tint, height);
 
     /// <summary>"● Printing" capsule.</summary>
     public static FrameworkElement StatePill(JobState state, string? text = null, bool compact = false, Color? color = null)

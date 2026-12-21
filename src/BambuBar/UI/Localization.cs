@@ -345,10 +345,31 @@ public static class L10n
         }
     }
 
+    private static readonly Dictionary<string, string> ChineseIgnoreCase = BuildIgnoreCase();
+    private static readonly Dictionary<string, string> TranslationCache = new(StringComparer.Ordinal);
+    private static readonly Regex MaterialUnitRegex = new(@"^four-spool rack(?= |$)", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    private static readonly (Regex Pattern, string Replacement)[] UnitRegexes =
+    [
+        (new(@"(?<![A-Za-z0-9])([0-9]+)h(?=$| )", RegexOptions.Compiled | RegexOptions.CultureInvariant), "$1 小时"),
+        (new(@"(?<![A-Za-z0-9])([0-9]+)m(?=$| )", RegexOptions.Compiled | RegexOptions.CultureInvariant), "$1 分钟"),
+        (new(@"(?<![A-Za-z0-9])([0-9]+)d(?=$| )", RegexOptions.Compiled | RegexOptions.CultureInvariant), "$1 天"),
+        (new(@"([0-9]+) hr[.] ago", RegexOptions.Compiled | RegexOptions.CultureInvariant), "$1 小时前"),
+        (new(@"([0-9]+) min[.] ago", RegexOptions.Compiled | RegexOptions.CultureInvariant), "$1 分钟前"),
+        (new(@"([0-9]+) sec[.] ago", RegexOptions.Compiled | RegexOptions.CultureInvariant), "$1 秒前"),
+        (new(@"\btomorrow\b", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant), "明天"),
+    ];
+
+    private static Dictionary<string, string> BuildIgnoreCase()
+    {
+        var map = new Dictionary<string, string>(Chinese.Count, StringComparer.OrdinalIgnoreCase);
+        foreach (var pair in Chinese) map.TryAdd(pair.Key, pair.Value);
+        return map;
+    }
+
     public static string MaterialUnit(string title)
     {
         if (!IsChinese) return title;
-        return Regex.Replace(title, @"^four-spool rack(?= |$)", "四卷料架", RegexOptions.IgnoreCase);
+        return MaterialUnitRegex.Replace(title, "四卷料架");
     }
 
     public static string T(string text)
@@ -356,28 +377,40 @@ public static class L10n
         if (!IsChinese || string.IsNullOrEmpty(text)) return text;
         if (PrinterStates.TryGetValue(text, out var state)) return state;
         if (Chinese.TryGetValue(text, out var exact)) return exact;
-        var known = Chinese.FirstOrDefault(p => string.Equals(p.Key,text,StringComparison.OrdinalIgnoreCase));
-        if (known.Key is not null) return known.Value;
-        text = MaterialUnit(text);
+        lock (TranslationCache)
+            if (TranslationCache.TryGetValue(text, out var cached)) return cached;
+        var translated = TranslateChinese(text);
+        lock (TranslationCache)
+        {
+            if (TranslationCache.Count >= 4096) TranslationCache.Clear();
+            TranslationCache[text] = translated;
+        }
+        return translated;
+    }
+
+    private static string TranslateChinese(string text)
+    {
+        if (ChineseIgnoreCase.TryGetValue(text, out var known)) return known;
+        text = MaterialUnitRegex.Replace(text, "四卷料架");
         if (text.Contains(" · ")) return string.Join(" · ", text.Split(" · ").Select(T));
         var space = text.IndexOf(' ');
-        if (space > 0 && int.TryParse(text.AsSpan(0, space), out var count) && PrinterStates.TryGetValue(text[(space + 1)..], out state))
+        if (space > 0 && int.TryParse(text.AsSpan(0, space), out var count) && PrinterStates.TryGetValue(text[(space + 1)..], out var state))
             return $"{count} 台{state}";
-        foreach (var (pattern, replacement) in Patterns)
-            if (Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase))
-                return Units(Regex.Replace(text, pattern, replacement, RegexOptions.IgnoreCase));
+        foreach (var (regex, replacement) in CompiledPatterns)
+            if (regex.IsMatch(text))
+                return Units(regex.Replace(text, replacement));
         return Units(text);
     }
 
     private static string Units(string text)
     {
-        text = Regex.Replace(text,@"(?<![A-Za-z0-9])([0-9]+)h(?=$| )", "$1 小时");
-        text = Regex.Replace(text,@"(?<![A-Za-z0-9])([0-9]+)m(?=$| )", "$1 分钟");
-        text = Regex.Replace(text,@"(?<![A-Za-z0-9])([0-9]+)d(?=$| )", "$1 天");
-        text = Regex.Replace(text,@"([0-9]+) hr[.] ago", "$1 小时前");
-        text = Regex.Replace(text,@"([0-9]+) min[.] ago", "$1 分钟前");
-        text = Regex.Replace(text,@"([0-9]+) sec[.] ago", "$1 秒前");
-        text = Regex.Replace(text,@"\btomorrow\b", "明天",RegexOptions.IgnoreCase);
+        var hasDigit = false;
+        foreach (var ch in text)
+        {
+            if (ch is >= '0' and <= '9') { hasDigit = true; break; }
+        }
+        if (!hasDigit && !text.Contains("tomorrow", StringComparison.OrdinalIgnoreCase)) return text;
+        foreach (var (regex, replacement) in UnitRegexes) text = regex.Replace(text, replacement);
         return text;
     }
 
@@ -412,6 +445,9 @@ public static class L10n
         (@"^Prints at (.+)$", "打印温度 $1"), (@"^Layer (.+)$", "层数 $1"),
         (@"^Only in Creality Monitor\. The printer still calls itself “(.+)”; rename it on the printer\.$", "仅用于 Creality Monitor，打印机自身名称仍为“$1”。")
     ];
+
+    private static readonly (Regex Pattern, string Replacement)[] CompiledPatterns =
+        [.. Patterns.Select(p => (new Regex(p.Pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant), p.Replacement))];
 
     public static void SetLanguage(string language)
     {

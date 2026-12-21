@@ -11,6 +11,8 @@ internal static class CrealityPrintLauncher
     private const string MonitorLaunchesKey = "crealityPrintMonitorLaunches";
     private static readonly int SessionId = GetCurrentSessionId();
     private static bool _opening;
+    private static int _observing;
+    private static long _lastObservedTick;
 
     internal sealed record ManualLaunch(string Path, DateTime StartedUtc);
     private sealed record ProcessIdentity(int Id, DateTime StartedUtc);
@@ -18,6 +20,19 @@ internal static class CrealityPrintLauncher
 
     // AppHost calls this while Monitor is in the tray as well as when its window is visible.
     internal static void ObserveManualStarts() => RememberManualStart(FindRunning());
+
+    internal static void ObserveManualStartsAsync()
+    {
+        var now = Environment.TickCount64;
+        if (now - Volatile.Read(ref _lastObservedTick) < 5000) return;
+        if (Interlocked.Exchange(ref _observing, 1) != 0) return;
+        Volatile.Write(ref _lastObservedTick, now);
+        _ = Task.Run(() =>
+        {
+            try { ObserveManualStarts(); }
+            finally { Volatile.Write(ref _observing, 0); }
+        });
+    }
 
     internal static async Task OpenAsync()
     {

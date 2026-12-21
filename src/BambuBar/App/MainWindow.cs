@@ -408,7 +408,7 @@ internal sealed class MainWindow : Window
 /// <summary>Pages that are a plain build from state, hosted so they stay put across visits.</summary>
 internal sealed class FleetPageHost : ContentControl
 {
-    public FleetPageHost() { Focusable = false; Content = new Live(FleetPage.Key, FleetPage.Build, deferWhileCaptured: true); }
+    public FleetPageHost() { Focusable = false; Content = new FleetPageView(); }
 }
 
 internal sealed class FilamentPageHost : ContentControl

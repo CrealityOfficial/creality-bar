@@ -332,7 +332,12 @@ public sealed class Tap : Button
         return template;
     }
 
-    public void Restyle() { BorderBrush = Theme.Brush(Palette.Accent); _style?.Invoke(this); }
+    public void Restyle()
+    {
+        var accent = Theme.Brush(Palette.Accent);
+        if (!ReferenceEquals(BorderBrush, accent)) BorderBrush = accent;
+        _style?.Invoke(this);
+    }
 
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {

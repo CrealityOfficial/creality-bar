@@ -59,9 +59,10 @@ public sealed class MenuPanel : ContentControl
     private object HeaderKey() => (Fleet, Store.HasMultiplePrinters, Store.IsConfigured, Store.SelectedSerial, Store.PrinterName,
         Store.Config?.ModelName, Store.Phase, LinkLine(), Fleet ? Store.FleetSummary : null);
 
-    private object DetailsKey() => (Fleet, Store.SelectedSerial, Store.Current?.Status, Store.Phase, Store.ChamberLightOn, Store.Speed,
-        Store.Toast, UpdateChecker.Shared.Offered, Store.Sessions.Count, Store.Discovered.Count, Store.Config,
-        Fleet ? string.Join("|", Store.Sessions.Select(s => s.Status?.GetHashCode() ^ s.Phase.GetHashCode())) : null);
+    private object DetailsKey() => Fleet
+        ? (true, Store.Toast, UpdateChecker.Shared.Offered, Store.Sessions.Count, Pages.FleetPage.Key())
+        : (false, Store.SelectedSerial, Store.Current?.Status, Store.Phase, Store.ChamberLightOn, Store.Speed,
+            Store.Toast, UpdateChecker.Shared.Offered, Store.Sessions.Count, Store.Discovered.Count, Store.Config);
 
     private UIElement BuildDetails()
     {

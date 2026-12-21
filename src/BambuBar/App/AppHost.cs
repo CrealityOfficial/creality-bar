@@ -65,7 +65,7 @@ internal sealed class AppHost : IShell
         // Relative times ("3s ago"), projected widget progress and the tray's tooltip move on their own.
         _clock = MainTimer.Every(TimeSpan.FromSeconds(1), () =>
         {
-            if (!ephemeral) CrealityPrintLauncher.ObserveManualStarts();
+            if (!ephemeral) CrealityPrintLauncher.ObserveManualStartsAsync();
             Live.Invalidate();
         });
 
