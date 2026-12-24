@@ -16,6 +16,7 @@ public sealed class SetupPage : ContentControl
     private readonly TextBox _name = new() { MinWidth = 220, Padding = new Thickness(8) };
     private readonly CheckBox _login = new() { Content = "Open Creality Monitor at sign-in", IsChecked = false };
     private bool _busy;
+    private bool _suggestedName;
     private CancellationTokenSource? _pending;
     private bool UsesWss => Store.SlicerPrinterAt(_host.Text)?.SecureConnection == true ||
         _host.Text.Trim().StartsWith("wss://", StringComparison.OrdinalIgnoreCase);
@@ -24,6 +25,7 @@ public sealed class SetupPage : ContentControl
     {
         Content = new Live(() => (_busy, _message, Store.SlicerPrinters, Store.Discovered.Count, Store.IsConfigured, UsesWss), Build);
         _host.TextChanged += (_, _) => Live.Invalidate();
+        _name.TextChanged += (_, _) => _suggestedName = false;
         _host.KeyDown += (_,e) => { if(e.Key == System.Windows.Input.Key.Enter) Connect(); };
         Unloaded += (_, _) => _pending?.Cancel();
         IsVisibleChanged += (_,_) => { if(IsVisible) { Store.ReloadSlicerPrinters(); if(Navigation.Shared.SetupCandidate is {} d) { Pick(d.Host,d.Name); Navigation.Shared.SetupCandidate=null; } } };
@@ -44,12 +46,12 @@ public sealed class SetupPage : ContentControl
         foreach(var p in Store.SlicerPrinters.Where(p=>Store.Session(p.Serial) is null))
         {
             var modelName = p.ModelName;
-            var subtitle = p.Name is null || p.Name == modelName ? p.Host! : $"{p.Host} · {p.Name}";
-            var details = Column(3, Text(modelName, 12.5, Semibold), Text(subtitle, 11.5, color: Theme.Secondary));
+            var subtitle = p.DisplayName == modelName ? p.Host! : $"{p.Host} · {modelName}";
+            var details = Column(3, Text(p.DisplayName, 12.5, Semibold), Text(subtitle, 11.5, color: Theme.Secondary));
             var cover = new CrealityCoverView(modelName, 52, 48);
             var notice = p.SecureConnection ? Text("WSS · Encrypted", 12, Semibold, Theme.Secondary) : null;
             var row = Panel(Row(10, cover, Grow(details), notice), 12, 8);
-            devices.Children.Add(Button(row, () => Pick(p.Host!, p.DisplayName)).WithMargin(0,0,0,6));
+            devices.Children.Add(Button(row, () => Pick(p.Host!, p.DisplayName, p.Name is null)).WithMargin(0,0,0,6));
         }
         if (devices.Children.Count > 0) rows.Add(new ScrollViewer { Content=devices, MaxHeight=190, VerticalScrollBarVisibility=ScrollBarVisibility.Auto, HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled });
         if (Store.ReadySlicerPrinters.Count > 1)
@@ -72,7 +74,14 @@ public sealed class SetupPage : ContentControl
         Drop -= OnDrop; Drop += OnDrop;
         return Column(16,[..rows]);
     }
-    private void Pick(string host,string name) { if (_busy) return; _host.Text=host; _name.Text=name; }
+    private void Pick(string host, string name, bool suggested = true)
+    {
+        if (_busy) return;
+        _host.Text = host;
+        _name.Text = name;
+        // Leave the suggested model visible but let the printer supply its name on connection.
+        _suggestedName = suggested;
+    }
     private void Import()
     {
         var dialog=new Microsoft.Win32.OpenFileDialog{Title=L10n.T("Choose Creality Print deviceInfo.json"),Filter="Creality device settings|deviceInfo.json|JSON files|*.json",InitialDirectory=SlicerImport.SuggestedFolder};
@@ -122,7 +131,7 @@ public sealed class SetupPage : ContentControl
             {
                 var device = await Store.InspectPrinter(host, token: pending.Token);
                 pending.Token.ThrowIfCancellationRequested();
-                Store.Connect(device.ToConfig(_name.Text));
+                Store.Connect(device.ToConfig(_suggestedName ? null : _name.Text));
             }
             if (_login.IsChecked == true && !LoginItem.Shared.IsEnabled) LoginItem.Shared.SetEnabled(true);
             _host.Text = _name.Text = "";

@@ -178,7 +178,7 @@ public sealed class SettingsPage : ContentControl
             {
                 var verified = await Store.InspectPrinter(host, config);
                 if (!_editingConnection || Store.Config != config || host != _host.Text.Trim()) return;
-                target = verified.ToConfig(config.Name) with { Serial = config.Serial };
+                target = verified.ApplyConnection(config);
             }
             Store.Connect(target, target.UsesWss ? null : _code.Password);
             _editingConnection = false;
@@ -200,7 +200,7 @@ public sealed class SettingsPage : ContentControl
             var picker = new ComboBox { Width = 220 };
             picker.Items.Add(new ComboBoxItem { Content = L10n.T("Automatic"), Tag = null });
             picker.Items.Add(new Separator());
-            foreach (var session in Store.Sessions) picker.Items.Add(new ComboBoxItem { Content = session.Config.Name, Tag = session.Id });
+            foreach (var session in Store.Sessions) picker.Items.Add(new ComboBoxItem { Content = Store.SelectorName(session), Tag = session.Id });
             picker.SelectedItem = picker.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == Store.MenuBarSerial)
                 ?? picker.Items[0];
             picker.SelectionChanged += (_, _) => { if (picker.SelectedItem is ComboBoxItem item) Store.MenuBarSerial = (string?)item.Tag; };

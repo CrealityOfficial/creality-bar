@@ -497,7 +497,9 @@ public static class PanelViews
         var menu = AnchoredMenu(anchor);
         foreach (var session in Store.Sessions)
         {
-            var item = new MenuItem { Header = $"{session.Config.Name} — {L10n.T(session.ShortState)}", IsCheckable = true, IsChecked = session.Id == Store.Current?.Id };
+            // WPF treats a single underscore in a menu header as a keyboard shortcut.
+            var name = Store.SelectorName(session).Replace("_", "__");
+            var item = new MenuItem { Header = $"{name} — {L10n.T(session.ShortState)}", IsCheckable = true, IsChecked = session.Id == Store.Current?.Id };
             var id = session.Id;
             item.Click += (_, _) => (selectPrinter ?? Store.Select)(id);
             menu.Items.Add(item);

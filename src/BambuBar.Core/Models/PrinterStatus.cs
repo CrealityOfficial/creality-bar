@@ -251,6 +251,7 @@ public sealed record PrinterStatus
     /// <summary>The printer refuses unsigned print commands (Developer Mode off).</summary>
     public bool ControlsLocked { get; set; }
     public string? Firmware { get; set; }
+    internal string? Hostname { get; init; }
     public double? NozzleDiameter { get; set; }
     public string? NozzleType { get; set; }
     public bool? LiveViewEnabled { get; set; }

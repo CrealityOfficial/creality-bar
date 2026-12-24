@@ -8,6 +8,8 @@ namespace BambuBar.Protocol;
 public static class CrealityReportParser
 {
     public static string? Text(JsonNode? n) => n is JsonValue ? n.ToString() : null;
+    internal static string? Hostname(JsonObject native) =>
+        Text(native["hostname"])?.Trim() is { Length: > 0 } name ? name : null;
     public static double? Number(JsonNode? n) => double.TryParse(Text(n), NumberStyles.Float, CultureInfo.InvariantCulture, out var d) && double.IsFinite(d) ? d : null;
     private static int Int(JsonNode? n, int fallback = 0) => Number(n) is double d ? (int)d : fallback;
     private static Temperature Temp(JsonObject n, string current, string target) => new(Number(n[current]) ?? 0, Number(n[target]) ?? 0);
@@ -50,6 +52,7 @@ public static class CrealityReportParser
             JobName = (Text(native["printFileName"]) ?? "").Replace('\\', '/').Split('/').Last(),
             JobFilePath = Text(native["printFileName"]) ?? "",
             JobMediaId = Text(native["printStartTime"]),
+            Hostname = Hostname(native),
             Progress = Math.Clamp(Int(native["printProgress"]), 0, 100),
             RemainingMinutes = Math.Max(0, (int)Math.Ceiling((Number(native["printLeftTime"]) ?? 0) / 60)),
             Layer = Int(native["layer"]), TotalLayers = Int(native["TotalLayer"]),

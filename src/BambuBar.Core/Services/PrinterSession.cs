@@ -253,6 +253,11 @@ public sealed class PrinterSession : IDisposable
         fresh.Fit(Config.Model);
         var old = Status;
         Status = fresh;
+        if (Config.UseDeviceName == true && fresh.Hostname is { } name && name != Config.Name && name != Id)
+        {
+            Config = Config with { Name = name };
+            ProfileChanged?.Invoke();
+        }
         LastHeard = DateTime.UtcNow;
         if (PendingLight is bool light && fresh.ChamberLightOn == light) PendingLight = null;
         if (!fresh.State.IsActive() || PendingSpeed is SpeedLevel level && level.Matches(fresh.ActualSpeedPercent))

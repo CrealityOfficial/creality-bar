@@ -69,6 +69,39 @@ foreach (var (value, code) in new[] { ("standby", 0), ("printing", 1), ("complet
 }
 var partial=(JsonObject)native.DeepClone();var oldBed=partial["bedTemp0"]!.ToString();CrealityReportParser.Merge(partial,new JsonObject{["nozzleTemp"]="215.5"});Check(partial["bedTemp0"]!.ToString()==oldBed && CrealityReportParser.Parse(partial).Nozzle.Current==215.5,"Delta merge preserves unchanged fields");
 Check(PrinterModel.NameFor("F030")=="SPARKX i8","Official model registry");
+Check(new[] { "F001", "F008", "F012", "F018", "F021", "f022", "K1C", "K1 Max" }
+    .Select(code => PrinterModel.NameFor(code)).SequenceEqual(["Ender-3 V3", "K2 Plus", "K2 Pro", "Creality Hi", "K2", "SPARKX i7", "K1C", "K1 Max"]),
+    "Creality Print model identifiers resolve to public names");
+
+// A saved legacy name is only a placeholder if its suffix belongs to this printer.
+{
+    var settings = new SettingsStore(null);
+    var store = new PrinterStore(settings, new MemoryCredentialStore(), new NullNotifier(), new HistoryStore(null));
+    var legacy = new PrinterConfig { Host = "192.0.2.21", Serial = "AABBCC000663", Name = "Printer 663", ModelCode = "F030" };
+    using var first = store.Add(legacy);
+    using var second = store.Add(legacy with { Host = "192.0.2.22", Serial = "AABBCC00063A", Name = "Printer 63A" });
+    using var custom = store.Add(legacy with { Host = "192.0.2.23", Serial = "AABBCC000123", Name = "123" });
+    using var other = store.Add(legacy with { Host = "192.0.2.24", Serial = "AABBCC000456", Name = "Printer 101" });
+    Check(first.Config.Name == "SPARKX i8" && store.SelectorName(first) == "SPARKX i8 (192.0.2.21)" &&
+        store.SelectorName(second) == "SPARKX i8 (192.0.2.22)", "Disambiguate matching model names only in the selector");
+    var report = CrealityReportParser.Parse(new JsonObject { ["hostname"] = "  Lab_i8  " });
+    first.ShowDemoStatus(report);
+    first.ShowDemoStatus(CrealityReportParser.Parse(new JsonObject { ["hostname"] = "  " }));
+    Check(store.SelectorName(first) == "Lab_i8" && store.SelectorName(second) == "SPARKX i8" &&
+        store.SnapshotOf(first).PrinterName == "Lab_i8", "Keep the reported name across blank updates and remove obsolete IP hints");
+    var saved = settings.Get<PrinterConfig[]>("printers")!.Single(p => p.Serial == first.Id);
+    Check(saved is { Name: "Lab_i8", UseDeviceName: true }, "Cache the device name for offline startup");
+    custom.ShowDemoStatus(report);
+    other.ShowDemoStatus(report);
+    Check(custom.Config.Name == "123" && other.Config.Name == "Printer 101", "Preserve existing user names on first report");
+    store.Rename(first.Id, "Printer 663");
+    first.ShowDemoStatus(report);
+    Check(first.Config is { Name: "Printer 663", UseDeviceName: false }, "An explicit rename can match the legacy template");
+    var device = new DiscoveredPrinter { Serial = second.Id, Host = "192.0.2.25", ModelCode = "F039", Name = "Lab K3", SecureConnection = true };
+    Check(device.ToConfig() is { Name: "Lab K3", UseDeviceName: true } &&
+        device.ToConfig("Studio") is { Name: "Studio", UseDeviceName: false } &&
+        device.ApplyConnection(second.Config).UseDeviceName == true, "Secure setup and reconnection keep the name preference");
+}
 
 // Creality Print 8.0 stores model codes even when the user has not named the printer.
 var importDir = Directory.CreateTempSubdirectory("CrealityMonitor-import-");
@@ -100,6 +133,12 @@ try
         """);
     Check(SlicerImport.ReadPicked(path).Single() is { ModelName: "SPARKX i8", DisplayName: "Workshop" },
         "A saved custom name takes precedence over the model on legacy imports");
+
+    var named = store.Add(new PrinterConfig { Host = "192.0.2.11", Serial = "AABBCC000002", Name = "Printer 002", ModelCode = "F030" });
+    store.ImportSlicerSettings(path);
+    named.ShowDemoStatus(CrealityReportParser.Parse(new JsonObject { ["hostname"] = "Another name" }));
+    Check(named.Config is { Name: "Workshop", UseDeviceName: false }, "Reimport replaces a legacy default with the slicer name");
+    store.Forget(named.Id);
 
     File.WriteAllText(path, """
         {"deviceInfomation":[{"ipAddress":"192.0.2.12","macAddress":"aa-bb-cc-00-00-01","modelName":"F039"}]}

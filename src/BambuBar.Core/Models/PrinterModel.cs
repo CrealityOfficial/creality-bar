@@ -103,11 +103,22 @@ public sealed class PrinterModel
         return All.FirstOrDefault(m => string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase)) ?? Find(name);
     }
 
-    private static readonly Dictionary<string,string> DisplayNames = new(StringComparer.OrdinalIgnoreCase) { ["F039"] = "K3" };
-    public static string NameFor(string code, string serial = "") => Find(code, serial)?.Name ??
-        (DisplayNames.TryGetValue(code,out var name) ? name :
-        System.Text.RegularExpressions.Regex.IsMatch(code, @"^F[0-9]+$",System.Text.RegularExpressions.RegexOptions.IgnoreCase) || string.IsNullOrWhiteSpace(code)
-        ? "Creality printer" : code);
+    // Public names from Creality Print's machineList.json. Capabilities come from telemetry.
+    private static readonly Dictionary<string, string> DisplayNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["CR-K1"] = "K1", ["CR-K1 Max"] = "K1 Max",
+        ["F001"] = "Ender-3 V3", ["F002"] = "Ender-3 V3 Plus", ["F003"] = "CR-10 SE",
+        ["F004"] = "Ender-5 Max", ["F005"] = "Ender-3 V3 KE", ["F006"] = "CR-M4 SE",
+        ["F008"] = "K2 Plus", ["F012"] = "K2 Pro", ["F016"] = "K2 SE", ["F018"] = "Creality Hi",
+        ["F021"] = "K2", ["F022"] = "SPARKX i7", ["F025"] = "Sermoon M300",
+        ["F027"] = "Ender-3 V3 Mega", ["F029"] = "GS-03", ["F033"] = "Ender-3 V3 Neo",
+        ["F038"] = "mBox", ["F039"] = "K3", ["F058"] = "F1S",
+    };
+    internal const string UnknownName = "Creality printer";
+    public static string NameFor(string code, string serial = "") =>
+        DisplayNames.TryGetValue(code, out var name) ? name : Find(code, serial)?.Name ??
+        (System.Text.RegularExpressions.Regex.IsMatch(code, @"^F[0-9]+$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            || string.IsNullOrWhiteSpace(code) ? UnknownName : code);
 }
 
 public static class PrinterStatusFitting

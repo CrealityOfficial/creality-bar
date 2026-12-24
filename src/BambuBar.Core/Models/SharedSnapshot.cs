@@ -6,6 +6,8 @@ public sealed record PrinterConfig
     public string Host { get; set; } = "";
     public string Serial { get; set; } = "";
     public string Name { get; set; } = "";
+    // Older profiles didn't record whether the user chose a name.
+    public bool? UseDeviceName { get; init; }
     /// <summary>SSDP model code ("N7" for the P2S).</summary>
     public string ModelCode { get; set; } = "";
     public int NativePort { get; set; } = 9999;

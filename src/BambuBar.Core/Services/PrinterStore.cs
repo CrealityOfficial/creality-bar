@@ -230,7 +230,7 @@ public sealed class PrinterStore
 
     internal PrinterSession Add(PrinterConfig config)
     {
-        var session = new PrinterSession(config, _credentials);
+        var session = new PrinterSession(ResolveName(config), _credentials);
         session.StatusChanged += (s, old, fresh, canceled) => TrackJob(s, old, fresh, canceled);
         session.Acknowledged += (s, _, ok, reason) => OnAcknowledged(s, ok, reason);
         session.ProfileChanged += SaveConfigs;
@@ -240,6 +240,22 @@ public sealed class PrinterStore
     }
 
     // MARK: - Printers
+
+    private PrinterConfig ResolveName(PrinterConfig config)
+    {
+        if (config.UseDeviceName is null)
+        {
+            // Older bulk imports saved "Printer " followed by this device's last three ID characters.
+            var suffix = config.Serial.Length > 3 ? config.Serial[^3..] : config.Serial;
+            if (!string.IsNullOrWhiteSpace(config.Name) && config.Name != $"Printer {suffix}" &&
+                config.Name != PrinterModel.UnknownName && config.Name != config.ModelName)
+                return config with { UseDeviceName = false };
+            config = config with { Name = config.ModelName, UseDeviceName = true };
+        }
+        if (config.UseDeviceName == true && SlicerPrinter(config.Serial)?.Name is { } saved)
+            return config with { Name = saved, UseDeviceName = false };
+        return config;
+    }
 
     public PrinterSession? Session(string serial) => _sessions.FirstOrDefault(s =>
         SlicerImport.SameDevice(s.Id, serial) || s.Config.DeviceMac is { } mac && SlicerImport.SameDevice(mac, serial));
@@ -297,6 +313,13 @@ public sealed class PrinterStore
     }
 
     public bool HasMultiplePrinters => _sessions.Count > 1;
+
+    public string SelectorName(PrinterSession session)
+    {
+        var name = session.Config.Name;
+        bool duplicate = _sessions.Any(other => other != session && string.Equals(other.Config.Name, name, StringComparison.OrdinalIgnoreCase));
+        return duplicate || name == PrinterModel.UnknownName ? $"{name} ({session.Config.Host})" : name;
+    }
 
     /// <summary>Saves a printer and connects using its stored credential unless a new one is supplied.</summary>
     public void Connect(PrinterConfig config, string? accessCode = null, IEnumerable<string>? alternatives = null)
@@ -358,7 +381,7 @@ public sealed class PrinterStore
                 try
                 {
                     var device = await PrinterDiscovery.Inspect(host, printer.Serial, token, true, printer.ModelCode);
-                    config = device.ToConfig(NameFor(printer));
+                    config = device.ToConfig(printer.Name);
                 }
                 catch (Exception e) when (!token.IsCancellationRequested && e is IOException or HttpRequestException
                     or System.Net.WebSockets.WebSocketException or OperationCanceledException or ArgumentException)
@@ -372,7 +395,8 @@ public sealed class PrinterStore
                 var seen = Discovered.FirstOrDefault(d => SlicerImport.SameDevice(d.Serial, printer.Serial));
                 config = new PrinterConfig
                 {
-                    Host = host, Serial = printer.Serial.ToUpperInvariant(), Name = NameFor(printer), ModelCode = seen?.ModelCode ?? printer.ModelCode
+                    Host = host, Serial = printer.Serial.ToUpperInvariant(), ModelCode = seen?.ModelCode ?? printer.ModelCode,
+                    Name = NameFor(printer), UseDeviceName = printer.Name is null
                 };
             }
             token.ThrowIfCancellationRequested();
@@ -393,15 +417,17 @@ public sealed class PrinterStore
         return printer.Name ?? AnnouncedName(printer.Serial) ?? printer.ModelName;
     }
 
-    /// <summary>The name the printer announces on the network (set in Bambu Handy or Bambu Studio), when it has been seen.</summary>
+    /// <summary>The most recent name reported by this printer.</summary>
     public string? AnnouncedName(string serial) =>
-        Discovered.FirstOrDefault(d => SlicerImport.SameDevice(d.Serial, serial))?.Name is { Length: > 0 } name && name != serial ? name : null;
+        Session(serial)?.Status?.Hostname ??
+        (Discovered.FirstOrDefault(d => SlicerImport.SameDevice(d.Serial, serial))?.Name is { Length: > 0 } name && name != serial ? name : null);
 
     public void Rename(string serial, string name)
     {
         if (Session(serial) is not { } session) return;
         var trimmed = name.Trim();
-        session.Config = session.Config with { Name = trimmed.Length == 0 ? serial : trimmed };
+        if (trimmed.Length == 0) return;
+        session.Config = session.Config with { Name = trimmed, UseDeviceName = false };
         SaveConfigs();
         NotifyChanged();
     }
@@ -444,7 +470,7 @@ public sealed class PrinterStore
             if (session.Config.UsesWss && !printer.SecureConnection) return;
             if (printer.SecureConnection && session.Config.DeviceMac is { } mac && mac != printer.DeviceMac) return;
             session.Config = printer.SecureConnection
-                ? printer.ToConfig(session.Config.Name) with { Serial = session.Id }
+                ? printer.ApplyConnection(session.Config)
                 : session.Config with { Host = printer.Host };
             SaveConfigs();
             session.Restart();
@@ -471,13 +497,15 @@ public sealed class PrinterStore
         SlicerPrinters = all;
         if (!IsDemo)
         {
-            foreach (var session in _sessions.Where(s => !s.Config.UsesWss))
+            bool renamed = false;
+            foreach (var session in _sessions)
             {
-                var updated = RequireSavedTransport(session.Config);
-                if (!updated.UsesWss) continue;
-                session.Config = updated;
-                session.Restart();
+                var config = ResolveName(session.Config);
+                renamed |= config != session.Config;
+                session.Config = RequireSavedTransport(config);
+                if (!config.UsesWss && session.Config.UsesWss) session.Restart();
             }
+            if (renamed) SaveConfigs();
         }
         NotifyChanged();
     }

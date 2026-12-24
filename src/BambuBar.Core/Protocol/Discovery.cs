@@ -17,10 +17,21 @@ public sealed record DiscoveredPrinter
     public int VideoPort { get; init; }
     public string? DeviceMac { get; init; }
 
-    public PrinterConfig ToConfig(string? name = null) => new()
+    public PrinterConfig ToConfig(string? name = null)
     {
-        Host = Host, Serial = Serial.ToUpperInvariant(), ModelCode = ModelCode,
-        Name = string.IsNullOrWhiteSpace(name) ? Name : name.Trim(),
+        var automatic = string.IsNullOrWhiteSpace(name);
+        var deviceName = string.IsNullOrWhiteSpace(Name) ? ModelName : Name;
+        return ApplyConnection(new PrinterConfig
+        {
+            Serial = Serial.ToUpperInvariant(),
+            Name = automatic ? deviceName : name!.Trim(),
+            UseDeviceName = automatic
+        });
+    }
+
+    public PrinterConfig ApplyConnection(PrinterConfig config) => config with
+    {
+        Host = Host, ModelCode = ModelCode,
         SecureConnection = SecureConnection, DeviceMac = DeviceMac, WssPort = WssPort, VideoPort = VideoPort
     };
     public DateTime LastSeen { get; init; }
@@ -103,7 +114,7 @@ public sealed class PrinterDiscovery
             return new DiscoveredPrinter
             {
                 Host = profile?.Host ?? host, Serial = serial, ModelCode = model, Firmware = S("modelVersion"),
-                Name = S("hostname").Length > 0 ? S("hostname") : PrinterModel.NameFor(model),
+                Name = CrealityReportParser.Hostname(data) ?? PrinterModel.NameFor(model),
                 ConnectMode = "lan", LastSeen = DateTime.UtcNow, SecureConnection = profile != null,
                 DeviceMac = profile?.Mac, WssPort = profile?.WssPort ?? 0, VideoPort = profile?.VideoPort ?? 0
             };
