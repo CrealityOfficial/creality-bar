@@ -208,7 +208,19 @@ public static class IssueSeverityExtensions
 }
 
 /// <summary>A Health Management System message or the current print error.</summary>
-public sealed record PrinterIssue(string Id, IssueSeverity Severity, string Message, string? WikiUrl);
+public sealed record PrinterIssue(string Id, IssueSeverity Severity, string Message, string? WikiUrl)
+{
+    // Keep the device key used for deduplication separate from the code shown by Creality Print.
+    public string? DisplayCode { get; init; }
+    public string? ChineseMessage { get; init; }
+
+    public string Description(bool chinese) => chinese ? ChineseMessage ?? Message : Message;
+
+    public string MessageFor(bool chinese) => DisplayCode is { Length: > 0 }
+        ? $"[{DisplayCode}] {Description(chinese)}" : Description(chinese);
+
+    [JsonIgnore] public string DisplayMessage => MessageFor(Services.SettingsStore.Shared.IsChinese);
+}
 
 /// <summary>Everything Creality Monitor shows about the printer, derived from the merged MQTT report.</summary>
 public sealed record PrinterStatus
@@ -291,7 +303,7 @@ public sealed record PrinterStatus
                     if (StageText is { } paused && paused.StartsWith("Paused", StringComparison.Ordinal)) return paused;
                     return StateTitle;
                 case JobState.Failed when !Canceled:
-                    return Issues.FirstOrDefault()?.Message ?? StateTitle;
+                    return Issues.FirstOrDefault()?.DisplayMessage ?? StateTitle;
                 default:
                     return StateTitle;
             }

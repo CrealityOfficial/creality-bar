@@ -1,5 +1,4 @@
-﻿using System.Globalization;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using BambuBar.Models;
 using BambuBar.Services;
 
@@ -334,16 +333,7 @@ public static class L10n
 
     public static int Version { get; private set; }
 
-    public static bool IsChinese
-    {
-        get
-        {
-            var saved = AppArguments.Current.Value("--language") ?? SettingsStore.Shared.GetString(Key);
-            if (saved == "zh") return true;
-            if (saved == "en") return false;
-            return CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.OrdinalIgnoreCase);
-        }
-    }
+    public static bool IsChinese => SettingsStore.Shared.IsChinese;
 
     private static readonly Dictionary<string, string> ChineseIgnoreCase = BuildIgnoreCase();
     private static readonly Dictionary<string, string> TranslationCache = new(StringComparer.Ordinal);

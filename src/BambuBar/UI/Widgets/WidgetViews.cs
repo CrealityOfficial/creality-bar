@@ -421,7 +421,7 @@ public static class WidgetViews
     {
         if (s.MostSevereIssue is { } issue)
             return Row(6, Icons.Make(Icon.Warning, 12, Theme.Brush(Palette.Paused)).Aligned(vertical: VerticalAlignment.Top),
-                Grow(Lines(Text(issue.Message, 12, Medium, wrap: true), 2)));
+                Grow(Lines(Text(issue.DisplayMessage, 12, Medium, wrap: true), 2)));
         if (snapshot.LastJob is { } last)
         {
             var ok = last.Outcome == JobOutcome.Finished;

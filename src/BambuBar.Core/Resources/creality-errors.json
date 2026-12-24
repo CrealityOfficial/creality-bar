@@ -1,0 +1,2111 @@
+{
+  "common": {
+    "1": {
+      "code": "1",
+      "en": "Motor drive abnormality",
+      "zh": "电机驱动异常"
+    },
+    "2": {
+      "code": "2",
+      "en": "internal error",
+      "zh": "内部错误"
+    },
+    "3": {
+      "code": "3",
+      "en": "Communication abnormality",
+      "zh": "通讯异常"
+    },
+    "4": {
+      "code": "4",
+      "en": "Not heating as expected",
+      "zh": "未按预期加热"
+    },
+    "209": {
+      "code": "209",
+      "en": "Abnormal hot bed temperature",
+      "zh": "热床温度异常"
+    },
+    "6": {
+      "code": "6",
+      "en": "Extruder abnormality",
+      "zh": "挤出机异常"
+    },
+    "7": {
+      "code": "7",
+      "en": "Print file coordinates are abnormal",
+      "zh": "打印文件坐标异常"
+    },
+    "101": {
+      "code": "AC0101",
+      "en": "A print quality issue has been detected and printing has been paused",
+      "zh": "检测到打印质量问题，已暂停打印"
+    },
+    "100": {
+      "code": "100",
+      "en": "An unknown error was detected in printing",
+      "zh": "检测到打印发生未知错误"
+    },
+    "201": {
+      "code": "201",
+      "en": "Abnormal temperature of the temperature chamber",
+      "zh": "温度室温度异常"
+    },
+    "9": {
+      "code": "9",
+      "en": "Chatter optimization sensor abnormality",
+      "zh": "振纹优化传感器异常"
+    },
+    "10": {
+      "code": "10",
+      "en": "Fan abnormality",
+      "zh": "风扇异常"
+    },
+    "204": {
+      "code": "204",
+      "en": "Fan abnormality",
+      "zh": "风扇异常"
+    },
+    "205": {
+      "code": "205",
+      "en": "network anomaly",
+      "zh": "网络异常"
+    },
+    "206": {
+      "code": "206",
+      "en": "AI detected print quality issues",
+      "zh": "AI检测到打印质量问题"
+    },
+    "207": {
+      "code": "207",
+      "en": "z-Touch abnormality",
+      "zh": "z-Touch异常"
+    },
+    "208": {
+      "code": "208",
+      "en": "File anomaly",
+      "zh": "文件异常"
+    },
+    "500": {
+      "code": "AC0500",
+      "en": "Printing quality issues detected by AI",
+      "zh": "检测到打印质量问题"
+    },
+    "800": {
+      "code": "800",
+      "en": "Axis movement error",
+      "zh": "轴移动错误"
+    },
+    "801": {
+      "code": "801",
+      "en": "Machine preparation",
+      "zh": "机器准备中"
+    },
+    "20000": {
+      "code": "",
+      "en": "The file where the last unexpected stop was detected",
+      "zh": "检测到上次意外停止的文件"
+    },
+    "20010": {
+      "code": "",
+      "en": "Filament runout, printing paused, please refill",
+      "zh": "当前耗材用尽，打印已暂停，请更换耗材"
+    },
+    "30000": {
+      "code": "",
+      "en": "No consumables detected, do you want to continue printing?",
+      "zh": "未检测到耗材,是否继续打印"
+    },
+    "30010": {
+      "code": "",
+      "en": "There is no consumables in the current rack",
+      "zh": "当前料架不存在耗材"
+    },
+    "103": {
+      "code": "AC0103",
+      "en": "Unknown error",
+      "zh": "未知错误"
+    },
+    "104": {
+      "code": "AC0104",
+      "en": "Foreign object detected on the printing platform, printing paused",
+      "zh": "检测到打印平台板异物，已暂停打印"
+    },
+    "117": {
+      "code": "AC0117",
+      "en": "A model warping issue has been detected，printing has been paused",
+      "zh": "检测到打印过程中有翘曲现象，已暂停打印"
+    },
+    "503": {
+      "code": "AC0503",
+      "en": "Detected a issue with the print quality of the first layer",
+      "zh": "检测到首层打印质量问题"
+    },
+    "509": {
+      "code": "AC0509",
+      "en": "Chamber temp too high, camera off. It'll auto-on when temp normalizes",
+      "zh": "腔体温度过高，摄像头已关闭，温度恢复正常后自动开启"
+    },
+    "510": {
+      "code": "AC0510",
+      "en": "Camera failed to start, try restarting",
+      "zh": "摄像头打开失败，可尝试重启"
+    },
+    "523": {
+      "code": "AC0523",
+      "en": "A model warping issue has been detected.",
+      "zh": "检测到打印过程中有翘曲现象"
+    },
+    "504": {
+      "code": "AL0504",
+      "en": "Current file does not support flow detection",
+      "zh": "当前文件不支持流量校准"
+    },
+    "505": {
+      "code": "AL0505",
+      "en": "AI LiDAR anomaly",
+      "zh": "AI激光雷达异常"
+    },
+    "506": {
+      "code": "AL0506",
+      "en": "AI LiDAR calibration failure",
+      "zh": "AI激光雷达标定失败"
+    },
+    "507": {
+      "code": "AL0507",
+      "en": "AI LiDAR alignment failure",
+      "zh": "AI激光雷达校准失败"
+    },
+    "110": {
+      "code": "BM0110",
+      "en": "Motherboard Connection Failure",
+      "zh": "主板连接异常"
+    },
+    "111": {
+      "code": "BM0111",
+      "en": "Nozzle connection abnormal",
+      "zh": "喷头连接异常"
+    },
+    "112": {
+      "code": "BM0112",
+      "en": "Hotbed Connection Abnormal",
+      "zh": "热床连接异常"
+    },
+    "2512": {
+      "code": "BM2512",
+      "en": "The motherboard temperature is abnormal",
+      "zh": "主板温度异常"
+    },
+    "508": {
+      "code": "BS0508",
+      "en": "Current storage space usage has reached {0}, please clean up in time",
+      "zh": "当前存储空间占用已达 {0},请及时清理"
+    },
+    "2721": {
+      "code": "CA2721",
+      "en": "Abnormal belt tensioning module, left belt tensioning module calibration value abnormal, please recalibrate the module.",
+      "zh": "皮带张紧模块异常，左侧皮带张紧模块校准值异常，请重新校准模块"
+    },
+    "2510": {
+      "code": "CB2510",
+      "en": "Hotbed thermistor open circuit",
+      "zh": "热床热敏开路"
+    },
+    "2516": {
+      "code": "CB2516",
+      "en": "Hotbed thermistor short circuit",
+      "zh": "热床热敏短路"
+    },
+    "2565": {
+      "code": "CB2565",
+      "en": "The heat bed is not heating as expected",
+      "zh": "热床未按预期加热"
+    },
+    "502": {
+      "code": "CF0502",
+      "en": "Mainboard fan exception",
+      "zh": "主板风扇异常"
+    },
+    "2536": {
+      "code": "CL2536",
+      "en": "Unknown error",
+      "zh": "未知错误"
+    },
+    "2537": {
+      "code": "CL2537",
+      "en": "Unknown error",
+      "zh": "未知错误"
+    },
+    "115": {
+      "code": "CM0115",
+      "en": "Detected unfinished task, do you wish to continue printing",
+      "zh": "检测到未完成的任务，是否继续打印"
+    },
+    "2781": {
+      "code": "CM2781",
+      "en": "[Printing] XY Motor: XY motor speed limit exceeded. The motor will be released. Please reduce the print speed or re-slice and print again.Z Motor: Z motor speed limit exceeded. The motor will be released. Please reduce the print speed or re-slice and print again.E Motor: Extruder speed limit exceeded. The motor will be released. Please reduce the print speed or re-slice and print again.[Not Printing] XY Motor: XY motor speed limit exceeded. The motor will be released. Please reduce the XY motor movement speed.Z Motor: Z motor speed limit exceeded. The motor will be released. Please reduce the Z motor movement speed.E Motor: Extruder speed limit exceeded. The motor will be released. Please reduce the extruder movement speed.",
+      "zh": "【打印中】xy轴电机：检测到xy电机速度超限，将释放电机，请降低打印速度或重新切片后打印。z轴电机：检测到z电机速度超限，将释放电机，请降低打印速度或重新切片后打印。e轴电机：检测到e电机速度超限，将释放电机，请降低打印速度或重新切片后打印【非打印中】xy轴电机：检测到xy电机速度超限，将释放电机，请降低xy电机移动速度。z轴电机：检测到z电机速度超限，将释放电机，请降低z电机移动速度。e轴电机：检测到挤出机速度超限，将释放电机，请降低挤出机移动速度"
+    },
+    "2782": {
+      "code": "CM2782",
+      "en": "[X/Y/E/Z1/Z2] step-servo position issue, please try again after resolving",
+      "zh": "[x或y或e]轴伺服电机硬件异常/[z1或z2]轴伺服电机硬件异常，平台板将下降"
+    },
+    "2783": {
+      "code": "CM2783",
+      "en": "[Printing] XY Motor: An obstacle was detected during the extruder's movement. This print has been canceled and the motor is released.Z Motor: An obstacle was detected during the heated bed's movement. This print has been canceled and the motor is released.E Motor: An extrusion anomaly was detected, possibly a clog, tangle, or jam. Printing has been paused.[Not Printing] XY Motorstep-servo: An obstacle was detected during the nozzle's movement. The motor will be released.Z Motor: An obstacle was detected during the heated bed's movement. The motor will be released.E Motor: An extrusion anomaly was detected, possibly a clog, tangle, or jam. The motor will be released.",
+      "zh": "x轴电机：x轴运动方向存在异常阻力，将释放电机，请处理故障后重启打印机。y轴电机：y轴运动方向存在异常阻力，将释放电机，请处理故障后重启打印机。z1轴电机: 热床下方存在异常阻力（z1），将释放电机，请处理故障后重启打印机。z2轴电机：热床下方存在异常阻力（z2），将释放电机，请处理故障后重启打印机。e轴电机：挤出机挤出异常，可能出现堵头、缠料、卡料，将释放电机"
+    },
+    "2787": {
+      "code": "CM2787",
+      "en": "Unknown error",
+      "zh": "未知错误"
+    },
+    "2790": {
+      "code": "CM2790",
+      "en": "X Motor: X motor identification error detected. The motor wire may be connected improperly or the motor may be damaged.Y Motor: Y motor identification error detected. The motor wire may be connected improperly or the motor may be damaged.Z1 Motor: Z1 motor identification error detected. The motor wire may be connected improperly or the motor may be damaged.Z2 Motor: Z2 motor identification error detected. The motor wire may be connected improperly or the motor may be damaged.E Motor: Extruder motor identification error detected. The motor wire may be connected improperly or the motor may be damaged.",
+      "zh": "x轴电机：检测到x电机识别异常，电机线可能连接异常或电机损坏。y轴电机：检测到y电机识别异常，电机线可能连接异常或电机损坏。z1轴电机：检测到z1电机识别异常，电机线可能连接异常或电机损坏。z2轴电机：检测到z2电机识别异常，电机线可能连接异常或电机损坏。e轴电机：检测到e电机识别异常，电机线可能连接异常或电机损坏"
+    },
+    "2511": {
+      "code": "CT2511",
+      "en": "The chamber thermistor may be open circuit",
+      "zh": "腔体热敏可能开路"
+    },
+    "2517": {
+      "code": "CT2517",
+      "en": "The chamber thermistor may be short circuit",
+      "zh": "腔体热敏可能短路"
+    },
+    "2566": {
+      "code": "CX2566",
+      "en": "Unknown error",
+      "zh": "未知错误"
+    },
+    "2573": {
+      "code": "CX2573",
+      "en": "X-axis homing abnormality",
+      "zh": "X轴回零异常"
+    },
+    "2585": {
+      "code": "CX2585",
+      "en": "X-axis print coordinates out of range",
+      "zh": "X轴打印坐标超出范围"
+    },
+    "2567": {
+      "code": "CY2567",
+      "en": "Unknown error",
+      "zh": "未知错误"
+    },
+    "2577": {
+      "code": "CY2577",
+      "en": "Y-axis homing abnormality",
+      "zh": "Y轴回零异常"
+    },
+    "2581": {
+      "code": "CZ2581",
+      "en": "Z-axis homing abnormality",
+      "zh": "Z轴回零异常"
+    },
+    "2586": {
+      "code": "CY2586",
+      "en": "Y-axis print coordinates out of range",
+      "zh": "Y轴打印坐标超出范围"
+    },
+    "2568": {
+      "code": "CZ2568",
+      "en": "Unknown error",
+      "zh": "未知错误"
+    },
+    "2587": {
+      "code": "CZ2587",
+      "en": "Z-axis print coordinates out of range",
+      "zh": "Z轴打印坐标超出范围"
+    },
+    "2588": {
+      "code": "CZ2588",
+      "en": "Z Offset Exceeds Limit",
+      "zh": "Z_offset偏移值超限"
+    },
+    "2844": {
+      "code": "FB2844",
+      "en": "PTFE tube may have detached from the pneumatic fitting,  please try again after resolving.",
+      "zh": "检测到铁氟龙管可能从气动接头脱落，请排除故障后重试"
+    },
+    "2846": {
+      "code": "FB2846",
+      "en": "The filament buffer signal is abnormal,the buffer may be stuck or the filament may be tangle.",
+      "zh": "缓冲器信号异常，可能是缓冲器卡住或耗材缠住"
+    },
+    "2847": {
+      "code": "FB2847",
+      "en": "Filament may tangled, please try again after resolving",
+      "zh": "检测到可能缠料，请及时处理"
+    },
+    "2837": {
+      "code": "FO2837",
+      "en": "Feed issue , filament may be jammed between the extruder sensor and the extruder gear. Please resolve the issue and click the &quot;Retry&quot; button.",
+      "zh": "进料异常，耗材可能堵在挤出机断料检测器到挤出齿轮位置，请排除异常后点击“重试”按钮"
+    },
+    "2838": {
+      "code": "FO2838",
+      "en": "Feed issue , filament may be stuck between the CFS hub sensor and the gear. Please resolve the issue and click the &quot;Retry&quot; button.",
+      "zh": "进料异常，耗材可能堵在五通耗材检测器到五通齿轮位置，请排除异常后点击“重试”按钮"
+    },
+    "2845": {
+      "code": "FO2845",
+      "en": "Extruder may be clogged. Click &quot;Retry&quot; after resolving.",
+      "zh": "检测到挤出机可能堵头，请排除故障后点击“重试”按钮"
+    },
+    "2832": {
+      "code": "FR2832",
+      "en": "Retract issue, check for filament or spool jams. Click &quot;Retry&quot; after resolving.",
+      "zh": "退料异常，请检查是否发生堵头或耗材及料盘卡住，排除异常后点击“重试”按钮”"
+    },
+    "2833": {
+      "code": "FR2833",
+      "en": "Feed issue, check for filament or spool jams. Click &quot;Retry&quot; after resolving.",
+      "zh": "进料异常，请检查是否发生堵头或耗材及料盘卡住，排除异常后点击“重试”按钮”"
+    },
+    "2835": {
+      "code": "FR2835",
+      "en": "Feed issue , filament may be stuck from loader to CFS hub. Please resolve the issue and click the &quot;Retry&quot; button.",
+      "zh": "进料异常，耗材可能堵在上料器到五通位置，请排除异常后点击“重试”按钮"
+    },
+    "2836": {
+      "code": "FR2836",
+      "en": "Feed issue , filament may be blocked between the CFS hub and extruder filament detector. Please resolve the issue and click &quot;Retry&quot; button.",
+      "zh": "进料异常，耗材可能堵在五通到挤出机断料检测器位置，请排除异常后点击“重试”按钮"
+    },
+    "2839": {
+      "code": "FR2839",
+      "en": "filament runs out, please refill.",
+      "zh": "耗材用尽，请尽快插入耗材"
+    },
+    "2848": {
+      "code": "FR2848",
+      "en": "filament may be broken in CFS.",
+      "zh": "耗材可能断在五通内部，请排查故障后重试"
+    },
+    "2849": {
+      "code": "FR2849",
+      "en": "Retract issue, filament cannot be returned to CFS hub. Please resolve the issue and click the &quot;Retry&quot; button.",
+      "zh": "退料异常，耗材无法退回到五通，请排除异常后点击“重试”按钮"
+    },
+    "2850": {
+      "code": "FR2850",
+      "en": "Retract issue, filaments may be inserted into the CFS hub. Remove and click the &quot;Retry&quot; button.",
+      "zh": "退料异常，可能有其他耗材插入到五通处，可适当拔出后点击“重试”按钮"
+    },
+    "2851": {
+      "code": "FR2851",
+      "en": "Retract issue, Filament Buffer failure. Please resolve and click &quot;Retry&quot; button.",
+      "zh": "退料异常，缓冲器故障，请排除异常后点击“重试”按钮"
+    },
+    "2831": {
+      "code": "FS2831",
+      "en": "communication issue, please try again after resolving.",
+      "zh": "CFS通信异常，请排除故障后重试"
+    },
+    "2834": {
+      "code": "FS2834",
+      "en": "System error.",
+      "zh": "CFS系统出现异常错误"
+    },
+    "2840": {
+      "code": "FS2840",
+      "en": "Command failed, current scenario does not support this command.",
+      "zh": "指令发送失败，当前场景不支持该指令"
+    },
+    "2843": {
+      "code": "FS2843",
+      "en": "RFID cannot be read, please manually edit filament",
+      "zh": "RFID读取异常，可手动编辑耗材"
+    },
+    "2841": {
+      "code": "TC2841",
+      "en": "Cutter issue, cutter might be jammed, please try again after resolving",
+      "zh": "切刀异常，切刀可能被卡住或切刀缺失，请排除故障后重试"
+    },
+    "2111": {
+      "code": "TE2111",
+      "en": "The nozzle temperature is below the minimum extrusion temperature",
+      "zh": "喷嘴温度低于挤出温度"
+    },
+    "2509": {
+      "code": "TE2509",
+      "en": "Unable to obtain nozzle temperature, the thermistor may be disconnected",
+      "zh": "喷嘴热敏可能开路"
+    },
+    "2515": {
+      "code": "TE2515",
+      "en": "Nozzle temperature exceeds limit, thermistor may be short-circuited",
+      "zh": "喷嘴温度超限，热敏可能短路"
+    },
+    "2564": {
+      "code": "TE2564",
+      "en": "The nozzle is not heating as expected",
+      "zh": "喷嘴未按预期加热"
+    },
+    "501": {
+      "code": "TF0501",
+      "en": "TF0501: Heat break fan speed detected to be too low.",
+      "zh": "检测到喉管风扇转速过低"
+    },
+    "116": {
+      "code": "TR0116",
+      "en": "Filament runout, printing paused, please refill",
+      "zh": "当前耗材用尽，打印已暂停，请更换耗材"
+    },
+    "2571": {
+      "code": "XD2571",
+      "en": "Print file is corrupted",
+      "zh": "当前打印文件损坏"
+    },
+    "2000": {
+      "code": "XS2000",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "2001": {
+      "code": "XS2001",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "2060": {
+      "code": "XS2060",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "2093": {
+      "code": "XS2093",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "3000": {
+      "code": "XS3000",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "3001": {
+      "code": "XS3001",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "3002": {
+      "code": "XS3002",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "2768": {
+      "code": "CZ2768",
+      "en": "Z-axis homing issue,may have an external disturbance ",
+      "zh": "Z轴回零异常，可能存在外部干扰"
+    },
+    "2798": {
+      "code": "CM2798",
+      "en": "X/Y/Z/E axis step-servo motor initialization error, motor communication line may be connected incorrectly",
+      "zh": "[x或y或z1或z2]轴伺服电机初始化异常，电机通讯线可能连接异常"
+    },
+    "2711": {
+      "code": "CA2711",
+      "en": "Auto belt tension failure",
+      "zh": "自动皮带张紧失败"
+    },
+    "119": {
+      "code": "AC0119",
+      "en": "Detected waste chute is block. Please clean it up and try again.",
+      "zh": "检测到废料槽堵塞，请清理后重试"
+    },
+    "120": {
+      "code": "CA0120",
+      "en": "Belt tension abnormal. Please rerun the Input Shaping before using the printer.",
+      "zh": "皮带张紧力异常，请重新运行振纹优化后再使用打印机"
+    },
+    "2710": {
+      "code": "CA2710",
+      "en": "Belt tension module abnormal.",
+      "zh": "皮带张紧模块异常"
+    },
+    "2559": {
+      "code": "CP2559",
+      "en": "Chamber heating issue, please ensure the printer is sealed",
+      "zh": "腔体未按预期加热，请保持打印机密闭"
+    },
+    "2852": {
+      "code": "TR2852",
+      "en": "TR2852: Filament detector triggered abnormally, possibly due to an external filaments rack being used with CFS.",
+      "zh": "断料检测异常触发，耗材可能断在挤出机内或有外置料架耗材插入"
+    },
+    "2854": {
+      "code": "TC2854",
+      "en": "TC2854: Filament detected in the extruder, affecting the cutter calibration. Please remove the filament and try again.",
+      "zh": "检测到挤出机有耗材，影响切刀校准，请退出耗材后重试"
+    },
+    "2856": {
+      "code": "TC2856",
+      "en": "TC2856: Cutter issue, the cutter may be jammed or missing. Click &quot;Retry&quot; after resolving.",
+      "zh": "切刀异常，切刀可能被卡住或切刀缺失，请排除故障后重试"
+    },
+    "2855": {
+      "code": "TC2855",
+      "en": "TC2855: Cutter calibrat failed. Please try again after resolving.",
+      "zh": "切刀校准失败，请排除故障后重试"
+    },
+    "2762": {
+      "code": "TE2762",
+      "en": "The nozzle leveling sensor may be damaged or the wiping module may have fallen off. Please check or try restarting.",
+      "zh": "挤出机应变片可能损坏或擦料模块脱落，请检查或尝试重启"
+    },
+    "2761": {
+      "code": "TE2761",
+      "en": "Unable to read nozzle leveling sensor data, the connection between the nozzle and the motherboard may be loose ordisconnected.",
+      "zh": "无法读取挤出机调平传感器数据，挤出机与主板连接线可能接触不良或断开"
+    },
+    "526": {
+      "code": "TF0526",
+      "en": "TF0526: Model fan speed detected to be too low.",
+      "zh": "检测到模型风扇转速过低"
+    },
+    "2853": {
+      "code": "FH2853",
+      "en": "CFS temperature and humidity sensor abnormal.",
+      "zh": "CFS 温湿度传感器异常"
+    },
+    "2857": {
+      "code": "FM2857",
+      "en": "CFS feeding motor overload, maybe excessive load or unload resistance or the filament tangled or stuck.",
+      "zh": "CFS送料电机过载，可能是进退料阻力过大或耗材缠绕或卡住"
+    },
+    "121": {
+      "code": "FR0121",
+      "en": "FR2357: CFS filament in use. To print with spool holder, unload CFS filament and reload spool holder before printing.",
+      "zh": "CFS耗材使用中，如需使用外置料架进行打印，请退出CFS耗材后装载外置料架耗材后重新发起打印"
+    },
+    "122": {
+      "code": "FR0122",
+      "en": "FR2358: Spool holder filament in use. To print with CFS, unload spool holder filament and reload CFS filament before printing.",
+      "zh": "外置料架耗材使用中，如需使用CFS进行打印，请先退出外置料架耗材后重新发起打印"
+    },
+    "2858": {
+      "code": "FS2858",
+      "en": "FS2858: CFS EEPROM abnormal.",
+      "zh": "CFS EEPROM异常"
+    },
+    "2859": {
+      "code": "FO2859",
+      "en": "FO2859: CFS filament odometry abnormal.",
+      "zh": "CFS 里程计异常"
+    },
+    "2860": {
+      "code": "FB2860",
+      "en": "FB2860: CFS filament buffer abnormal.",
+      "zh": "CFS 缓冲器异常"
+    },
+    "2861": {
+      "code": "FS2861",
+      "en": "FS2861: CFS left RFID board abnormal.",
+      "zh": "CFS 左侧RFID读写器异常"
+    },
+    "2862": {
+      "code": "FS2862",
+      "en": "FS2862: CFS right RFID board abnormal.",
+      "zh": "CFS 右侧RFID读写器异常"
+    },
+    "2865": {
+      "code": "FR2865",
+      "en": "Feed issue, filament failed to exit extruder.Please resolve and click 'Retry' button.",
+      "zh": "退料异常,耗材退出挤出机失败,请排除异常后点击'重试'按钮"
+    },
+    "528": {
+      "code": "FO0528",
+      "en": "FO0528: rinter seems to be printing without extruding.",
+      "zh": "检测到可能出现空打"
+    },
+    "511": {
+      "code": "AC0511",
+      "en": "Current file does not support flow ratio calibration, printing with default values.",
+      "zh": "当前文件不支持流量比例校准，将用默认值进行打印"
+    },
+    "512": {
+      "code": "AC0512",
+      "en": "Current filament does not support flow ratio calibration, printing with default values.",
+      "zh": "不支持流量比例校准的耗材类型，将用默认值进行打印"
+    },
+    "513": {
+      "code": "AC0513",
+      "en": "Auto PA calibration image anomaly, printing with default values.",
+      "zh": "流量PA值校准图片异常，将用默认值进行打印"
+    },
+    "514": {
+      "code": "AC0514",
+      "en": "Auto PA calibration failed, printing with default values.",
+      "zh": "流量PA值校准失败，将用默认值进行打印"
+    },
+    "2243": {
+      "code": "CZ2243",
+      "en": "Axis movement exceeded limit",
+      "zh": "轴移动超限"
+    },
+    "2863": {
+      "code": "TR2863",
+      "en": "TR2858：Retract issue, extruder filament sensor anomaly triggered, filament may have broken inside the extruder.",
+      "zh": "退料异常，挤出机断料检测异常触发，耗材可能断裂在挤出机内"
+    },
+    "2352": {
+      "code": "CZ2863",
+      "en": "Hotbed failed to return to the maximum Z-axis position or tilt calibration at this position failed,please try again after resolving.",
+      "zh": "热床未能成功回到Z轴最大位置或在此位置倾斜校准失败，请检查后重试"
+    },
+    "2784": {
+      "code": "CM2784",
+      "en": "Abnormal resistance in the Y-axis movement direction,  motor released. Fix issue and restart.",
+      "zh": "y轴运动方向存在异常阻力，将释放电机，请处理故障后重启打印机"
+    },
+    "2785": {
+      "code": "CM2785",
+      "en": "Abnormal resistance under the hotbed, motor released. Fix issue and restart.",
+      "zh": "热床下方存在异常阻力，将释放电机，请处理故障后重启打印机。"
+    },
+    "2789": {
+      "code": "CM2789",
+      "en": "Extruder extrusion anomaly, possible clog or blockage. motor released.",
+      "zh": "挤出机挤出异常，可能出现堵头、缠料、卡料，将释放电机"
+    },
+    "2786": {
+      "code": "CM2786",
+      "en": "Extruder speed limit exceeded. The motor will be released. Please reduce the extruder movement speed.",
+      "zh": "检测到电机速度超限，将释放电机，请降低电机移动速度"
+    },
+    "2791": {
+      "code": "CM2791",
+      "en": "Y motor identification error detected. The motor wire may be connected improperly or the motor may be damaged.",
+      "zh": "检测到y电机识别异常，电机线可能连接异常或电机损坏"
+    },
+    "2792": {
+      "code": "CM2792",
+      "en": "Z1 motor identification error detected. The motor wire may be connected improperly or the motor may be damaged.",
+      "zh": "检测到z1电机识别异常，电机线可能连接异常或电机损坏"
+    },
+    "2793": {
+      "code": "CM2791",
+      "en": "Z2 motor identification error detected. The motor wire may be connected improperly or the motor may be damaged.",
+      "zh": "检测到z2电机识别异常，电机线可能连接异常或电机损坏"
+    },
+    "2794": {
+      "code": "CM2794",
+      "en": "E motor identification error detected. The motor wire may be connected improperly or the motor may be damaged.",
+      "zh": "检测到e电机识别异常，电机线可能连接异常或电机损坏"
+    },
+    "2788": {
+      "code": "CM2788",
+      "en": "[x or y or e] axis servo motor hardware abnormality/[z1 or z2] axis servo motor hardware abnormality, the platform plate will drop",
+      "zh": "[x或y或e]轴伺服电机硬件异常/[z1或z2]轴伺服电机硬件异常，平台板将下降"
+    },
+    "2799": {
+      "code": "CM2799",
+      "en": "X/Y/Z/E axis step-servo motor initialization error, motor communication line may be connected incorrectly",
+      "zh": "[x或y或z1或z2]轴伺服电机初始化异常，电机通讯线可能连接异常"
+    },
+    "2800": {
+      "code": "CM2800",
+      "en": "X/Y/Z/E axis step-servo motor initialization error, motor communication line may be connected incorrectly",
+      "zh": "[x或y或z1或z2]轴伺服电机初始化异常，电机通讯线可能连接异常"
+    },
+    "2801": {
+      "code": "CM2799",
+      "en": "X/Y/Z/E axis step-servo motor initialization error, motor communication line may be connected incorrectly",
+      "zh": "[x或y或z1或z2]轴伺服电机初始化异常，电机通讯线可能连接异常"
+    },
+    "2802": {
+      "code": "CM2802",
+      "en": "X/Y/Z/E axis step-servo motor initialization error, motor communication line may be connected incorrectly",
+      "zh": "[x或y或z1或z2]轴伺服电机初始化异常，电机通讯线可能连接异常"
+    },
+    "2519": {
+      "code": "CP2519",
+      "en": "Chamber heater fan abnormal, chamber heating closed.",
+      "zh": "腔体加热风扇异常，已关闭腔体加热"
+    },
+    "2712": {
+      "code": "CA2712",
+      "en": "Chamber heater fan abnormal, chamber heating closed.",
+      "zh": "腔体加热风扇异常，已关闭腔体加热"
+    },
+    "2713": {
+      "code": "CA2713",
+      "en": "Belt tension module error, left side belt communication line may be connected improperly.",
+      "zh": "皮带张紧模块异常，左侧皮带通讯线可能连接异常"
+    },
+    "2714": {
+      "code": "CA2714",
+      "en": "Belt tension module error, right side belt tension module not calibrated, please recalibrate the module.",
+      "zh": "皮带张紧模块异常，右侧皮带张紧模块未校准，请重新校准模块"
+    },
+    "2715": {
+      "code": "CA2715",
+      "en": "Belt tension module error, left side belt tension module not calibrated, please recalibrate the module. ",
+      "zh": "皮带张紧模块异常，左侧皮带张紧模块未校准，请重新校准模块"
+    },
+    "2716": {
+      "code": "CA2716",
+      "en": "Belt tension module error, please troubleshoot and try recalibrating.",
+      "zh": "皮带张紧模块异常，请排除故障后尝试重新校准"
+    },
+    "2717": {
+      "code": "CA2717",
+      "en": "Belt tension module error, please troubleshoot and try recalibrating.",
+      "zh": "皮带张紧模块异常，请排除故障后尝试重新校准"
+    },
+    "2718": {
+      "code": "CA2718",
+      "en": "Belt tension timeout failure, please try retightening or restarting. ",
+      "zh": "皮带张紧超时失败，请尝试重新张紧或重启"
+    },
+    "2719": {
+      "code": "CA2719",
+      "en": "Belt tension timeout failure, please try retightening or restarting. ",
+      "zh": "皮带张紧超时失败，请尝试重新张紧或重启"
+    },
+    "2720": {
+      "code": "CA2720",
+      "en": "Abnormal belt tensioning module, right belt tensioning module calibration value abnormal, please recalibrate the module.",
+      "zh": "皮带张紧模块异常，右侧皮带张紧模块校准值异常，请重新校准模块"
+    },
+    "2357": {
+      "code": "CL2357",
+      "en": "Hotbed failed to reach the maximum position. Check for sensor issues or bed tilt.Please check and retry.",
+      "zh": "热床回到最大位置失败，可能是传感器异常或热床倾斜，请检查后重试"
+    },
+    "109": {
+      "code": "CF0109",
+      "en": "Abnormal heat break fan",
+      "zh": "喉管风扇异常"
+    },
+    "2355": {
+      "code": "BM2355",
+      "en": "MCU task scheduling failed, possibly due to high load or communication issues.",
+      "zh": "mcu任务调度失败，这可能是由于mcu负载过高或通讯问题导致的"
+    },
+    "2797": {
+      "code": "BM2797",
+      "en": "Extruder MCU temperature is too high, possibly due to high chamber temperature or delayed cooling of the extruder motherboard.",
+      "zh": "挤出机mcu温度过高，这可能是由于腔体温度过高或挤出机主板散热不及时导致的"
+    },
+    "2866": {
+      "code": "TC2866",
+      "en": "Cutter not detected.",
+      "zh": "未检测到切刀"
+    },
+    "2864": {
+      "code": "FB2864",
+      "en": "Feed issue, filament buffer failure. Please resolve and click \"Retry\" button.",
+      "zh": "进料异常，缓冲器故障，请排除异常后点击“重试”按钮"
+    },
+    "123": {
+      "code": "AC0123",
+      "en": "Detected printing plate is missing, printing paused",
+      "zh": "检测到平台板缺失，已暂停打印"
+    },
+    "124": {
+      "code": "AC0124",
+      "en": "Detected printing plate is missing and foreign object on the printing plate, printing pause",
+      "zh": "检测到平台板缺失及异物，已暂停打印"
+    },
+    "515": {
+      "code": "AC0515",
+      "en": "Flow ratio calibration image anomaly, printing with default values.",
+      "zh": "流量比例校准图片异常，将用默认值进行打印"
+    },
+    "516": {
+      "code": "AC0516",
+      "en": "Flow ratio calibration failed, printing with default values.",
+      "zh": "流量比例校准失败，将用默认值进行打印"
+    },
+    "527": {
+      "code": "AC0527",
+      "en": "Detected waste chute is block.",
+      "zh": "检测到废料槽堵塞"
+    },
+    "529": {
+      "code": "AC0529",
+      "en": "Nozzle  camera failed to start, try restarting.",
+      "zh": "喷头摄像头打开失败，可尝试重启"
+    },
+    "114": {
+      "code": "XD0114",
+      "en": "CrealityCloud G-code download exception.",
+      "zh": "创想云Gcode下载异常"
+    },
+    "2934": {
+      "code": "FS2934",
+      "en": "Instruction data error, transmission failed.",
+      "zh": "指令数据异常，发送失败"
+    },
+    "2940": {
+      "code": "FS2940",
+      "en": "Command failed, current scenario does not support this command.",
+      "zh": "指令发送失败，当前场景不支持该指令"
+    },
+    "2953": {
+      "code": "FH2953",
+      "en": "CFSLite temperature and humidity sensor abnormal.",
+      "zh": "CFSLite 温湿度传感器异常"
+    },
+    "2958": {
+      "code": "FS2958",
+      "en": "CFSLite EEPROM abnormal.",
+      "zh": "CFSLite EEPROM异常"
+    },
+    "2961": {
+      "code": "FS2961",
+      "en": "CFSLite left RFID board abnormal.",
+      "zh": "CFSLite 左侧RFID读写器异常"
+    },
+    "2962": {
+      "code": "FS2962",
+      "en": "CFSLite right RFID board abnormal.",
+      "zh": "CFSLite 右侧RFID读写器异常"
+    },
+    "2943": {
+      "code": "FS2943",
+      "en": "No.1 RFID cannot be read, please manually edit filament",
+      "zh": "料槽RFID读取异常，可手动编辑耗材"
+    },
+    "2936": {
+      "code": "FO2936",
+      "en": "Load error. Extruder filament sensor not triggered; filament not loaded into extruder.",
+      "zh": "进料异常，挤出机耗材检测器未触发，耗材未送入挤出机"
+    },
+    "2937": {
+      "code": "FO2937",
+      "en": "Load error. Filament odometry rotation below expected; filament may be jammed between sensor and drive gear.",
+      "zh": "进料异常，耗材里程计旋转低于预期，耗材可能堵在传感器与齿轮之间"
+    },
+    "2944": {
+      "code": "FB2944",
+      "en": "Load error. Filament odometry normal, but extruder filament sensor not triggered for long; PTFE tube may be detached.",
+      "zh": "进料异常，耗材里程计正常，但挤出机耗材检测器长时间未触发，PTFE管可能脱落"
+    },
+    "2964": {
+      "code": "FB2964",
+      "en": "Feed issue , the buffer cannot reach full limit,possible planing. Please resolve the issue and click the \"Retry\" button.",
+      "zh": "进料异常，缓冲器无法到达满限位，耗材可能刨料，请排除异常后点击“重试”按钮"
+    },
+    "2970": {
+      "code": "FO2970",
+      "en": "Unload error. Load/unload motor stalled; filament cannot exit extruder.",
+      "zh": "退料异常，送料机电机停转，耗材无法退出挤出机"
+    },
+    "2949": {
+      "code": "FR2949",
+      "en": "Unload error. Filament cannot be returned to CFS hub. Please resolve and retry.",
+      "zh": "退料异常，耗材无法退回到五通，请排除异常后点击“重试”按钮"
+    },
+    "2971": {
+      "code": "FO2971",
+      "en": "Preloading error; delivery overdue. Please resolve and retry.",
+      "zh": "预上料异常，耗材送到指定位置超时，请排除异常后点击“重试”按钮"
+    },
+    "2939": {
+      "code": "FR2939",
+      "en": "No.{0} filament runs out, please refill.",
+      "zh": "{0}号料槽耗材用尽，请尽快插入耗材"
+    },
+    "2947": {
+      "code": "FB2947",
+      "en": "Buffer stays at empty limit; filament may be tangled.",
+      "zh": "缓冲棒持续处于空限位，耗材可能缠绕"
+    },
+    "2945": {
+      "code": "FO2945",
+      "en": "Filament odometry rotation below expected; air printing detected; possible extruder clog.",
+      "zh": "耗材里程计旋转低于预期，检测到空打，挤出机可能堵头"
+    },
+    "2931": {
+      "code": "FS2931",
+      "en": "CFSLite communication issue, try again.",
+      "zh": "CFSLite 通信异常，请排除故障后重试"
+    },
+    "3101": {
+      "code": "FS3101",
+      "en": "Instruction data error, transmission failed.",
+      "zh": "指令数据异常，发送失败"
+    },
+    "3103": {
+      "code": "FS3103",
+      "en": "Command failed, current scenario does not support this command.",
+      "zh": "指令发送失败，当前场景不支持该指令"
+    },
+    "3120": {
+      "code": "FO3120",
+      "en": "Load error. Buffer not at full limit; PTFE tube may be detached or filament grinding detected.",
+      "zh": "进料异常，缓冲棒未到满限位，铁氟龙管可能脱落或耗材发生刮料"
+    },
+    "3121": {
+      "code": "FO3121",
+      "en": "Load error. Buffer not at empty limit, filament not gripped or clog detected.",
+      "zh": "进料异常，缓冲器传感器未到空限位，挤出齿轮无法顺利咬入耗材或堵头"
+    },
+    "3134": {
+      "code": "FO3134",
+      "en": "Unload error. Buffer sensor did not trigger; possible filament grinding.",
+      "zh": "退料异常，缓冲棒在退料过程中未按预期触发，耗材可能发生刨料"
+    },
+    "3151": {
+      "code": "FB3151",
+      "en": "Buffer stays at empty limit, possible filament tangling.",
+      "zh": "缓冲棒保持处于空限位，可能缠绕料"
+    },
+    "3149": {
+      "code": "FR3149",
+      "en": "Filament runs out, please refill.",
+      "zh": "耗材用尽，请尽快插入耗材"
+    },
+    "3160": {
+      "code": "FS3160",
+      "en": "CFSmini communication issue, try again.",
+      "zh": "CFSmini通信异常，请排除故障后重试"
+    },
+    "3162": {
+      "code": "FM3162",
+      "en": "CFSmini motor issue, try again.",
+      "zh": "CFSmini电机故障，请排除故障后重试"
+    },
+    "2952": {
+      "code": "TR2952",
+      "en": "TR2952：Filament detector triggered abnormally, filament may have broken inside the extruder or inserted into a spool holder filament.",
+      "zh": "断料检测异常触发，耗材可能断在挤出机内或有外置料架耗材插入"
+    },
+    "5510": {
+      "code": "CB5510",
+      "en": "Heated bed temperature sensor failure",
+      "zh": "热床温度传感器故障"
+    },
+    "5511": {
+      "code": "CT5511",
+      "en": "Chamber temperature sensor failure",
+      "zh": "腔体温度传感器故障"
+    },
+    "5000": {
+      "code": "CC5000",
+      "en": "Movement coordinates are out of range; please ensure the printing file is correct.",
+      "zh": "运动坐标超出范围,请确保打印文件正确。"
+    },
+    "5003": {
+      "code": "CL5003",
+      "en": "Leveling sensor failure",
+      "zh": "调平传感器故障"
+    },
+    "5020": {
+      "code": "CF5020",
+      "en": "Motherboard fan failure",
+      "zh": "主板风扇异常"
+    },
+    "5021": {
+      "code": "CC5021",
+      "en": "Home the XY axes before moving them",
+      "zh": "请先归零XY轴后,再移动XY轴"
+    },
+    "5022": {
+      "code": "CZ5022",
+      "en": "Home before moving the Z axis",
+      "zh": "请先归零后,再移动Z轴"
+    },
+    "5026": {
+      "code": "TO5026",
+      "en": "Printhead vibration sensor failure",
+      "zh": "喷头振动传感器故障"
+    },
+    "5007": {
+      "code": "FS5007",
+      "en": "Abnormal communication between cutter buffer module and host",
+      "zh": "切刀缓冲器模块与主机通讯异常"
+    },
+    "5008": {
+      "code": "FO5008",
+      "en": "Extruder clogging detected. Please troubleshoot and click the \"Retry\" button.",
+      "zh": "检测到挤出机可能堵头，请排除故障后点击“重试”按钮"
+    },
+    "5009": {
+      "code": "FO5009",
+      "en": "Feeding anomaly. The consumable may be clogged between the five-way connector and the consumable detector. Please troubleshoot the anomalyand click the \"Retry\" button.",
+      "zh": "进料异常，耗材可能堵在五通到切刀缓冲器的耗材检测器位置，请排除异常后点击“重试”按钮"
+    },
+    "5010": {
+      "code": "FO5010",
+      "en": "Abnormal feeding. The consumables may be clogged between the consumable detector and the extruder material break detector. Please resolvethe issue and click the \"Retry\" button.",
+      "zh": "进料异常，耗材可能堵在切刀缓冲器的耗材检测器位置到挤出机断料检测器位置，请排除异常后点击“重试”按钮"
+    },
+    "5011": {
+      "code": "FS5011",
+      "en": "Abnormal RFID reading, RFID tag failed",
+      "zh": "RFID读取异常，RFID标签失效"
+    },
+    "5012": {
+      "code": "FS5012",
+      "en": "Abnormal RFID writing, RFID tag invalid",
+      "zh": " RFID写入异常，RFID标签失效"
+    },
+    "5013": {
+      "code": "FC5013",
+      "en": "The usage frequency of the cutter has reached the lifespan standard.",
+      "zh": "切刀使用频率已经达到寿命标准"
+    },
+    "5014": {
+      "code": "FO5014",
+      "en": "Cutting error at the tip of old material consumables",
+      "zh": "旧料耗材尖端切断错误"
+    },
+    "5015": {
+      "code": "FO5015",
+      "en": "Failed to perform tip feeding excision of consumables. Please troubleshoot and click the \"Retry\" button.",
+      "zh": "未能执行耗材尖端进料切除，请排除异常后点击“重试”按钮"
+    },
+    "5016": {
+      "code": "FC5016",
+      "en": "Cutter initialization error",
+      "zh": "切刀初始化错误"
+    },
+    "5017": {
+      "code": "FO5017",
+      "en": "Abnormality exists between the buffer and the filament detector of the extruder",
+      "zh": "缓冲器断料检测器至挤出机耗材检测器间存在异常"
+    },
+    "5018": {
+      "code": "FO5018",
+      "en": "Currently, the filament retraction during material change is abnormal, and the tip removal process fails to execute.",
+      "zh": "当前换料耗材回退异常、未能执行尖端切除流程"
+    },
+    "5019": {
+      "code": "XC5019",
+      "en": "The communication module can interface communication is abnormal",
+      "zh": "通讯模块CAN接口通讯异常"
+    },
+    "5023": {
+      "code": "FS5023",
+      "en": "The current RFID tag does not match the system. Please use Creality brand tagged consumables or replace with non-taggedconsumables",
+      "zh": "当前RFID标签与系统不匹配，请使用Creality品牌标签耗材或更换非标签耗材"
+    },
+    "5024": {
+      "code": "FO5024",
+      "en": "Abnormal cutter reset, please handle it promptly",
+      "zh": "切刀复位异常，请及时处理"
+    },
+    "5028": {
+      "code": "FR5028",
+      "en": "The current consumables are in a state where they cannot be retracted for material replacement. Please troubleshoot the issueand try again.",
+      "zh": "当前耗材处于不能回抽换料状态，请排除异常后重试"
+    },
+    "5034": {
+      "code": "FO5034",
+      "en": "Cutter displacement failure before cutting the tip of the consumables",
+      "zh": "耗材尖端切除前切刀位移失败"
+    },
+    "5035": {
+      "code": "FO5035",
+      "en": "Pre-loading error, please check if the material tray is jammed",
+      "zh": "预上料异常， 请检查料盘是否缠料"
+    },
+    "5036": {
+      "code": "FC5036",
+      "en": "The optical axis in the cutter buffer needs maintenance.",
+      "zh": "切刀缓冲器内光轴需要维护"
+    },
+    "3152": {
+      "code": "TR3152",
+      "en": "TR3152：Filament detector triggered abnormally, filament may have broken inside the extruder or inserted into a spool holder filament.",
+      "zh": "断料检测异常触发，耗材可能断在挤出机内或有外置料架耗材插入"
+    },
+    "125": {
+      "code": "XD0125",
+      "en": "The current version doesn't support T command desassembled G-code files. Please upgrade the firmware.",
+      "zh": "当前版本不支持T指令拆解的Gcode文件，请升级固件"
+    },
+    "5001": {
+      "code": "CA5001",
+      "en": "Belt issue detected, loosen the belt and retry vibration pattern optimization",
+      "zh": "皮带异常，请放松皮带后再次进行振纹优化"
+    },
+    "5002": {
+      "code": "CA5002",
+      "en": "Belt issue detected, tighten the belt and retry vibration pattern optimization",
+      "zh": "皮带异常，请张紧皮带后再次进行振纹优化"
+    },
+    "5037": {
+      "code": "FS5037",
+      "en": "CFS-C does not support this consumable for now. Please choose supported consumables.",
+      "zh": "CFS-C暂不支持该耗材，请选择支持耗材使用"
+    },
+    "5038": {
+      "code": "FS5038",
+      "en": "Flow calibration is enabled. In the current state, manually feed the material first, then start printing.",
+      "zh": "已开启流量校准，当前状态需先手动进料，再发起打印"
+    },
+    "3135": {
+      "code": "FR3135",
+      "en": "Unload error. Filament sensor remains triggered, filament not unloaded.",
+      "zh": "退料异常，挤出机耗材检测器长时间触发，耗材未退出挤出机"
+    },
+    "2722": {
+      "code": "CA2722",
+      "en": "Detection of a low resonance frequency on the X-axis may be due to a loose belt.Continuing the print couldaffect quality. It's recommended to cancel,check belt tension, and recalibrate.",
+      "zh": "检测到×轴共振频率偏低,可能因皮带松动导致。继续打印可能影响质量,建议取消后检查皮带张紧度并重新校准"
+    },
+    "2723": {
+      "code": "CA2723",
+      "en": "Detection of a low resonance frequency on the Y-axis may be due to a loose belt.Continuing the print couldaffect quality. It's recommended to cancel,check belt tension, and recalibrate.",
+      "zh": "检测到Y轴共振频率偏低,可能因皮带松动导致。继续打印可能影响质量,建议取消后检查皮带张紧度并重新校准"
+    },
+    "2963": {
+      "code": "TR2963",
+      "en": "Retract issue, extruder filament sensor anomaly triggered, filament may have broken inside the extruder.",
+      "zh": "退料异常，挤出机断料检测异常触发，耗材可能断裂在挤出机内"
+    },
+    "5027": {
+      "code": "XD5027",
+      "en": "File does not exist",
+      "zh": "文件打开失败，请确保文件存在且格式为Gcode"
+    },
+    "3119": {
+      "code": "FB3119",
+      "en": "Load error. Filament sensor not triggered, filament not loaded into extruder.",
+      "zh": "进料异常，挤出机耗材检测器未触发，耗材未送入挤出机"
+    },
+    "3231": {
+      "code": "FS3231",
+      "en": "CFSNano communication issue, please try again after resolving.",
+      "zh": "CFSnano通信异常,请排除故障后重试"
+    },
+    "3234": {
+      "code": "FS3234",
+      "en": "Instruction data error, transmission failed.",
+      "zh": "指令数据异常，发送失败"
+    },
+    "3236": {
+      "code": "FO3236",
+      "en": "Feed issue, Extruder filament sensor not triggered; filament not loaded into extruder.",
+      "zh": "进料异常,挤出机断料检测器未触发,耗材未送入挤出机"
+    },
+    "3237": {
+      "code": "FO3237",
+      "en": "Feed issue , filament may be jammed between the extruder sensor and the extruder gear. Please resolve the issueand click the \"Retry\" button.",
+      "zh": "进料异常，耗材可能堵在挤出机断料检测器到挤出齿轮位置，请排除异常后点击“重试”按钮"
+    },
+    "3239": {
+      "code": "FR3239",
+      "en": "No.{0} filament slot runs out, please insert filament in time.",
+      "zh": "{0}料槽耗材用尽，请尽快插入耗材"
+    },
+    "3240": {
+      "code": "FS3240",
+      "en": "Command failed, current scenario does not support this command.",
+      "zh": "指令发送失败，当前场景不支持该指令"
+    },
+    "3245": {
+      "code": "FO3245",
+      "en": "Extruder may be clogged. Click \"Retry\" after resolving.",
+      "zh": "检测到挤出机可能堵头，请排除故障后点击“重试”按钮"
+    },
+    "3247": {
+      "code": "FB3247",
+      "en": "Filament may tangled, please try again after resolving",
+      "zh": "检测到可能缠料，请及时处理"
+    },
+    "3249": {
+      "code": "FR3249",
+      "en": "Retract issue, filament cannot be returned to CFS hub. Please resolve the issue and click the \"Retry\" button.",
+      "zh": "退料异常，耗材无法退回到五通，请排除异常后点击“重试”按钮"
+    },
+    "953231": {
+      "code": "953231",
+      "en": "CFS nano disconnected. Check the cable connection, then tap \"Retry\".",
+      "zh": "CFS nano连接断开。请检查连接线是否插紧,排除异常后点击重试。"
+    },
+    "953236": {
+      "code": "953236",
+      "en": "Load error. Check if the spool or filament is jammed, then tap \"Retry\".",
+      "zh": "进料异常,请检查料盘或者耗材是否卡住,排除异常后点击。"
+    },
+    "953237": {
+      "code": "953237",
+      "en": "Load error. Check for bent PTFE tube or filament jams, then tap \"Retry\".",
+      "zh": "进料异常,请检查料管是否弯折或内部卡料,排除异常后点击重试。"
+    },
+    "953239": {
+      "code": "953239",
+      "en": "No.{0} filament runs out, Insert filament, then tap \"Retry\".",
+      "zh": "{0}号料槽耗材用尽,请插入耗材后点击重试"
+    },
+    "953244": {
+      "code": "953244",
+      "en": "Load error. Check if the PTFE tube is detached, then tap \"Retry\".",
+      "zh": "进料异常,请检查铁氟龙管是否脱落,排除异常后点击重试。"
+    },
+    "953245": {
+      "code": "953245",
+      "en": "Extruder clog detected. Clean the Hotend and check if the filament is slipping, then tap \"Retry\".",
+      "zh": "检测到挤出机堵塞。请清理挤出头并检查耗材是否打滑,排除异常后点击重试。"
+    },
+    "953247": {
+      "code": "953247",
+      "en": "Spool or filament tangle detected. Clear the tangle, then tap \"Retry\".",
+      "zh": "检测到料盘或耗材可能发生缠料,排除异常后点击重试。"
+    },
+    "953263": {
+      "code": "953263",
+      "en": "Unload error. Filament may be broken inside the Extruder. Clear it, then tap \"Retry\".",
+      "zh": "退料异常,耗材可能断裂在挤出机内,排除异常后点击重试。"
+    },
+    "953234": {
+      "code": "953234",
+      "en": "Instruction data error, transmission failed.",
+      "zh": "指令数据异常，发送失败"
+    },
+    "2870": {
+      "code": "FT2870",
+      "en": "CFS2 {0} {1} chamber heating abnormality detected. {2} drying has stopped! Please check the device status or environment and try again",
+      "zh": "CFS2 {0} {1}仓升温异常,{2}已停止! 请检查设备状态或环境后重试"
+    },
+    "2871": {
+      "code": "FT2871",
+      "en": "CFS2 {0} {1} chamber heating temperature exceeded the upper limit. {2} drying has stopped! Please check the device and try again",
+      "zh": "CFS2 {0} {1}仓加热温度超上限,{2}已停止! 请检查设备后重试"
+    },
+    "2872": {
+      "code": "FP2872",
+      "en": "CFS2 {0} {1} chamber heating component abnormality detected. {2} drying has stopped! Please check the device and try again",
+      "zh": "CFS2 {0} {1}仓加热组件异常,{2}已停止! 请检查设备后重试"
+    },
+    "2873": {
+      "code": "FT2873",
+      "en": "CFS2 {0} {1} chamber temperature sensor failure detected. {2} drying has stopped! Please check the device and try again",
+      "zh": "CFS2 {0} {1}仓温度传感器故障,{2}已停止! 请检查设备后重试"
+    },
+    "2874": {
+      "code": "FF2874",
+      "en": "CFS2 {0} {1} chamber fan failure detected. {2} drying has stopped! Please check the device and try again",
+      "zh": "CFS2 {0} {1}仓风机故障,{2}已停止! 请检查设备后重试"
+    },
+    "2875": {
+      "code": "FV2875",
+      "en": "Independent drying power supply disconnected detected. Please check the power status and try again!",
+      "zh": "检测到烘干独立电源切断,请检查电源状态后重试!"
+    },
+    "3202": {
+      "code": "TE3202",
+      "en": "Nozzle docking failed. The target nozzle station may be occupied. Please check the station status and try again.",
+      "zh": "喷嘴放回失败，目标工位可能已被占用，请确定工位状态后重试"
+    },
+    "3203": {
+      "code": "TE3203",
+      "en": "Nozzle docking failed. Please check the printhead and nozzle station for anomalies and try again.",
+      "zh": "喷嘴放回失败，请检查打印头与工位是否存在异常后重试"
+    },
+    "3204": {
+      "code": "TE3204",
+      "en": "Nozzle docking failed. Please check the printhead and nozzle station for anomalies and try again.",
+      "zh": "喷嘴放回失败，请检查打印头与工位是否存在异常后重试"
+    },
+    "3205": {
+      "code": "TE3205",
+      "en": "Nozzle pickup failed. No nozzle available at the target station. Please check the station status and try again.",
+      "zh": "喷嘴取用失败，目标工位无可用喷嘴，请确定工位状态后重试"
+    },
+    "3206": {
+      "code": "TE3206",
+      "en": "Nozzle pickup failed. The nozzle was not grabbed. Please check whether the nozzle is placed correctly and try again.",
+      "zh": "喷嘴取用失败，未抓取到喷嘴，请确定喷嘴放置位置是否正常后重试"
+    },
+    "3207": {
+      "code": "TE3207",
+      "en": "Nozzle pickup failed. Please check the printhead and nozzle station for anomalies and try again.",
+      "zh": "喷嘴取用失败，请检查打印头与工位是否存在异常后重试"
+    },
+    "3208": {
+      "code": "TE3208",
+      "en": "Nozzle pickup failed. Please check whether the nozzle is placed correctly and try again.",
+      "zh": "喷嘴取用失败，请确定喷嘴放置位置是否正常后重试"
+    },
+    "3209": {
+      "code": "TE3209",
+      "en": "Extruder clamp mechanism failed to open. Please check whether the clamp mechanism works properly and try again.",
+      "zh": "挤出机开合机构打开失败，请确认开合机构是否正常后重试"
+    },
+    "3210": {
+      "code": "TE3210",
+      "en": "The current nozzle diameter does not match the print task. Please check the print parameters and try again.",
+      "zh": "当前喷嘴口径与打印任务不匹配，请检查打印参数是否正确后重试"
+    },
+    "3211": {
+      "code": "TE3211",
+      "en": "Nozzle docking failed. Multiple nozzle stations are empty. Please check the station status and try again.",
+      "zh": "喷嘴放回失败，存在多个工位为空，请确定工位状态后重试"
+    },
+    "3212": {
+      "code": "CM3212",
+      "en": "Motion system restricted. A collision may have occurred!",
+      "zh": "运动系统受限，可能存在碰撞！"
+    },
+    "TE3213": {
+      "code": "TE3213",
+      "en": "Nozzle docking failed. Multiple nozzle stations are empty. Please check the station status and try again.",
+      "zh": "喷嘴放回失败，存在多个工位为空，请确定工位状态后重试"
+    },
+    "3221": {
+      "code": "TE3221",
+      "en": "Nozzle pickup/drop-off coordinate calibration failed. Please check whether the machine is operating normally, manually mount the nozzle, and try again.",
+      "zh": "喷嘴取放坐标校准失败，请排查机器状态是否正常，尝试手动挂载喷嘴后重试"
+    },
+    "3213": {
+      "code": "AD3213",
+      "en": "Nozzle calibration failed. Unable to obtain calibration sensor data.",
+      "zh": "喷嘴校准失败，无法获取校准传感器数据"
+    },
+    "3214": {
+      "code": "AD3214",
+      "en": "Nozzle offset calibration failed. An anomaly was detected in the detection area. Please make sure the nozzle is properly installed, clean the residue on the nozzle and heatbed surface, and try again.",
+      "zh": "喷嘴偏移校准失败，检测区域存在异常，请检查喷嘴是否安装到位，清理喷嘴和热床表面的残留耗材后重试"
+    },
+    "3215": {
+      "code": "AD3215",
+      "en": "Nozzle offset calibration failed. Abnormal detection signal. Please clean foreign objects on the heatbed surface, make sure the nozzle is not collided or loose, and try again.",
+      "zh": "喷嘴偏移校准失败，检测信号异常，请清理热床表面异物，并确认喷嘴未碰撞、未松动后重试"
+    },
+    "3216": {
+      "code": "AD3216",
+      "en": "Nozzle offset calibration failed. Abnormal calibration data. Please perform nozzle calibration again.",
+      "zh": "喷嘴偏移校准失败，校准数据异常，请重新执行喷嘴校准"
+    },
+    "3217": {
+      "code": "AD3217",
+      "en": "Nozzle calibration failed. Abnormal device movement, unable to complete calibration.",
+      "zh": "喷嘴校准失败，设备运动异常，无法完成校准"
+    },
+    "3244": {
+      "code": "FB3244",
+      "en": "PTFE tube may have detached from the pneumatic fitting,  please try again after resolving.",
+      "zh": "检测到铁氟龙管可能从气动接头脱落，请排除故障后重试"
+    },
+    "3280": {
+      "code": "FP3280",
+      "en": "Possible printing without extrusion detected. Clear any filament tangles, nozzle clogs, or filament grinding in the extruder, then retry.",
+      "zh": "检测到可能出现空打，请排除缠料、堵头或挤出机刨料后重试。"
+    },
+    "3263": {
+      "code": "TR3263",
+      "en": "Retract issue, extruder filament sensor anomaly triggered, filament may have broken inside the extruder.",
+      "zh": "退料异常，挤出机断料检测异常触发，耗材可能断裂在挤出机内"
+    },
+    "3266": {
+      "code": "TR3266",
+      "en": "Retract issue, the filament may not have been cut. Please resolve the issue and try again.",
+      "zh": "退料异常，耗材可能没有被切断，请排除故障后重试"
+    },
+    "3251": {
+      "code": "FS3251",
+      "en": "No.{0} RFID slot reading error, you can manually edit the filament.",
+      "zh": "{0}料槽RFID 读取异常，可手动编辑耗材"
+    },
+    "3252": {
+      "code": "FS3252",
+      "en": "RFID key error, authentication failed. Please manually edit the filament information.",
+      "zh": "RFID 密钥错误，认证失败，请手动编辑耗材信息"
+    },
+    "3253": {
+      "code": "FD3253",
+      "en": "CFS Nano filament runout detection / odometry sensor fault.",
+      "zh": "CFS Nano 断料检测/里程计传感器故障"
+    },
+    "3254": {
+      "code": "FD3254",
+      "en": "Extruder filament runout detection anomaly. The nozzle may not be clamped. Please check the nozzle status and try again.",
+      "zh": "挤出机断料检测异常，喷嘴可能没有夹紧，请检查喷嘴状态后重试"
+    },
+    "3255": {
+      "code": "FD3255",
+      "en": "Extruder filament runout detection anomaly. Please check whether the filament is broken.",
+      "zh": "挤出机断料检测异常，请检查耗材是否存在断裂异常情况"
+    },
+    "3256": {
+      "code": "FS3256",
+      "en": "Failed to write the filament slot remaining amount.",
+      "zh": "Failed to write the filament slot remaining amount."
+    },
+    "970110": {
+      "code": "970110",
+      "en": "Motherboard Connection Failure",
+      "zh": "主板连接异常"
+    },
+    "950005": {
+      "code": "950005",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "950000": {
+      "code": "950000",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "950001": {
+      "code": "950001",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "950020": {
+      "code": "950020",
+      "en": "{0}-axis homing abnormality",
+      "zh": "{0}轴回零异常"
+    },
+    "950021": {
+      "code": "950021",
+      "en": "{0}-axis homing abnormality",
+      "zh": "{0}轴回零异常"
+    },
+    "950022": {
+      "code": "950022",
+      "en": "Z-axis homing abnormality. Please check that the nozzle is properly installed.",
+      "zh": "Z轴回零异常，请检查喷嘴是否安装到位"
+    },
+    "950023": {
+      "code": "950023",
+      "en": "{0}-axis homing abnormality",
+      "zh": "{0}轴回零异常"
+    },
+    "950029": {
+      "code": "950029",
+      "en": "{0}-axis homing error. Check for obstructions or loose sensor wiring.",
+      "zh": "{0}轴回零异常，请检查是否有异物阻挡移动，或传感器接线是否松动"
+    },
+    "950060": {
+      "code": "950060",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "950090": {
+      "code": "950090",
+      "en": "Toolhead MCU communication error.",
+      "zh": "与工具头MCU通讯异常"
+    },
+    "950091": {
+      "code": "950091",
+      "en": "Toolhead MCU communication error.",
+      "zh": "与工具头MCU通讯异常"
+    },
+    "950092": {
+      "code": "950092",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "950093": {
+      "code": "950093",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "950094": {
+      "code": "950094",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "950095": {
+      "code": "950095",
+      "en": "Home the {0} axis before moving it.",
+      "zh": "{0}轴移动前请先归位"
+    },
+    "950111": {
+      "code": "950111",
+      "en": "The nozzle temperature is below the minimum extrusion temperature",
+      "zh": "喷嘴温度低于挤出温度"
+    },
+    "950171": {
+      "code": "950171",
+      "en": "CFS filament in use. If a spool holder filament is required, retract the CFS filament first, then feed the spool holder filament and restart.",
+      "zh": "CFS耗材使用中，如需使用外置料架，请退出CFS耗材后装载外置料架耗材重新发起"
+    },
+    "950121": {
+      "code": "950121",
+      "en": "G-code may be corrupted or the filename unreadable. Rename the file or re-slice.",
+      "zh": "G-code 可能损坏或文件名乱码，请重命名或重新切片"
+    },
+    "950252": {
+      "code": "950252",
+      "en": "Configuration file error. Try restarting. If the issue persists, contact support.",
+      "zh": "配置文件异常，请尝试重启，若问题仍然存在，请联系售后"
+    },
+    "950253": {
+      "code": "950253",
+      "en": "Configuration file error. Try restarting. If the issue persists, contact support.",
+      "zh": "配置文件异常，请尝试重启，若问题仍然存在，请联系售后"
+    },
+    "950254": {
+      "code": "950254",
+      "en": "Configuration file error. Try restarting. If the issue persists, contact support.",
+      "zh": "配置文件异常，请尝试重启，若问题仍然存在，请联系售后"
+    },
+    "950255": {
+      "code": "950255",
+      "en": "Configuration file error. Try restarting. If the issue persists, contact support.",
+      "zh": "配置文件异常，请尝试重启，若问题仍然存在，请联系售后"
+    },
+    "950298": {
+      "code": "950298",
+      "en": "Configuration file error. Try restarting. If the issue persists, contact support.",
+      "zh": "配置文件异常，请尝试重启，若问题仍然存在，请联系售后"
+    },
+    "951172": {
+      "code": "951172",
+      "en": "Spool holder filament in use, or filament may have broken inside the extruder. If CFS filaments are required, retract the spool holder filament and restart.",
+      "zh": "外置料架耗材使用中，或耗材断裂在挤出机中，如需使用CFS，请先退出外置料架耗材后重新发起"
+    },
+    "950358": {
+      "code": "950358",
+      "en": "Filament runout, printing paused, please refill",
+      "zh": "当前耗材用尽，打印已暂停，请更换耗材"
+    },
+    "950509": {
+      "code": "950509",
+      "en": "Unable to obtain nozzle temperature, the thermistor may be disconnected",
+      "zh": "喷嘴热敏可能开路"
+    },
+    "950510": {
+      "code": "950510",
+      "en": "Hotbed thermistor open circuit",
+      "zh": "热床热敏开路"
+    },
+    "950512": {
+      "code": "950512",
+      "en": "The motherboard temperature is abnormal",
+      "zh": "主板温度异常"
+    },
+    "950520": {
+      "code": "950520",
+      "en": "The leveling sensor may have an external disturbance, please try again after resolving",
+      "zh": "调平传感器可能存在外部干扰，请排除故障后重试"
+    },
+    "950521": {
+      "code": "950521",
+      "en": "The leveling sensor may encounter hardware failure",
+      "zh": "调平传感器可能出现硬件故障"
+    },
+    "950522": {
+      "code": "950522",
+      "en": "The leveling sensor may encounter hardware failure",
+      "zh": "调平传感器可能出现硬件故障"
+    },
+    "950523": {
+      "code": "950523",
+      "en": "The leveling sensor may have an external disturbance, please try again after resolving",
+      "zh": "调平传感器可能存在外部干扰，请排除故障后重试"
+    },
+    "950524": {
+      "code": "950524",
+      "en": "The leveling sensor may have an external disturbance, please try again after resolving",
+      "zh": "调平传感器可能存在外部干扰，请排除故障后重试"
+    },
+    "950526": {
+      "code": "950526",
+      "en": "The leveling sensor may have an external disturbance, please try again after resolving",
+      "zh": "调平传感器可能存在外部干扰，请排除故障后重试"
+    },
+    "950527": {
+      "code": "950527",
+      "en": "The leveling sensor may have an external disturbance, please try again after resolving",
+      "zh": "调平传感器可能存在外部干扰，请排除故障后重试"
+    },
+    "950529": {
+      "code": "950529",
+      "en": "The leveling sensor may have an external disturbance, please try again after resolving",
+      "zh": "调平传感器可能存在外部干扰，请排除故障后重试"
+    },
+    "950532": {
+      "code": "950532",
+      "en": "The leveling sensor may encounter hardware failure",
+      "zh": "调平传感器可能出现硬件故障"
+    },
+    "950533": {
+      "code": "950533",
+      "en": "The leveling sensor may have an external disturbance, please try again after resolving",
+      "zh": "调平传感器可能存在外部干扰，请排除故障后重试"
+    },
+    "950564": {
+      "code": "950564",
+      "en": "The nozzle is not heating as expected",
+      "zh": "喷嘴未按预期加热"
+    },
+    "950565": {
+      "code": "950565",
+      "en": "The heat bed is not heating as expected",
+      "zh": "热床未按预期加热"
+    },
+    "950571": {
+      "code": "950571",
+      "en": "Print file is corrupted",
+      "zh": "当前打印文件损坏"
+    },
+    "950585": {
+      "code": "950585",
+      "en": "X-axis motion coordinates out of range",
+      "zh": "X轴运动坐标超出范围"
+    },
+    "950586": {
+      "code": "950586",
+      "en": "Y-axis motion coordinates out of range",
+      "zh": "Y轴运动坐标超出范围"
+    },
+    "950587": {
+      "code": "950587",
+      "en": "Z-axis motion coordinates out of range",
+      "zh": "Z轴运动坐标超出范围"
+    },
+    "950761": {
+      "code": "950761",
+      "en": "Unable to read nozzle leveling sensor data, the connection between the nozzle and the motherboard may be loose ordisconnected.",
+      "zh": "无法读取挤出机调平传感器数据，挤出机与主板连接线可能接触不良或断开"
+    },
+    "950762": {
+      "code": "950762",
+      "en": "Please check that the nozzle is properly installed and remove any filament residue around it.",
+      "zh": "请检查喷嘴是否正确安装，并清理喷嘴周围的耗材残渣"
+    },
+    "950768": {
+      "code": "950768",
+      "en": "Z-axis homing issue,may have an external disturbance ",
+      "zh": "Z轴回零异常，可能存在外部干扰"
+    },
+    "950841": {
+      "code": "950841",
+      "en": "Cutter issue, the cutter may be jammed or missing. Click \"Retry\" after resolving.",
+      "zh": "切刀异常，切刀可能被卡住或切刀缺失，请排除故障后重试"
+    },
+    "950852": {
+      "code": "950852",
+      "en": "Runout sensor triggered unexpectedly. Filament may be broken in the extruder or inserted via the external spool holder.",
+      "zh": "断料检测异常触发，耗材可能断在挤出机内或有外置料架耗材插入"
+    },
+    "950854": {
+      "code": "950854",
+      "en": "TC2854: Filament detected in the extruder, affecting the cutter calibration. Please remove the filament and try again.",
+      "zh": "检测到挤出机有耗材，影响切刀校准，请退出耗材后重试"
+    },
+    "950855": {
+      "code": "950855",
+      "en": "TC2855: Cutter calibrat failed. Please try again after resolving.",
+      "zh": "切刀校准失败，请排除故障后重试"
+    },
+    "950856": {
+      "code": "950856",
+      "en": "Cutter issue, the cutter may be jammed or missing. Click \"Retry\" after resolving.",
+      "zh": "切刀异常，切刀可能被卡住或切刀缺失，请排除故障后重试"
+    },
+    "950863": {
+      "code": "950863",
+      "en": "Unload error, extruder filament sensor anomaly triggered, filament may have broken inside the extruder.",
+      "zh": "退料异常，挤出机断料检测异常触发，耗材可能断裂在挤出机内"
+    },
+    "950866": {
+      "code": "950866",
+      "en": "Cutter not detected.",
+      "zh": "未检测到切刀"
+    },
+    "950931": {
+      "code": "950931",
+      "en": "CFS lite communication error. Please resolve the issue and retry.",
+      "zh": "CFS lite通信异常，请排除故障后重试"
+    },
+    "950934": {
+      "code": "950934",
+      "en": "Instruction data error, transmission failed.",
+      "zh": "指令数据异常，发送失败"
+    },
+    "950936": {
+      "code": "950936",
+      "en": "Load error. Extruder filament sensor not triggered; filament not loaded into extruder.",
+      "zh": "进料异常，挤出机耗材检测器未触发，耗材未送入挤出机"
+    },
+    "950937": {
+      "code": "950937",
+      "en": "Load error. Filament odometry rotation below expected; filament may be jammed between sensor and drive gear.",
+      "zh": "进料异常，耗材里程计旋转低于预期，耗材可能堵在传感器与齿轮之间"
+    },
+    "950939": {
+      "code": "950939",
+      "en": "No.{0} filament runs out, please refill.",
+      "zh": "{0}号料槽耗材用尽，请尽快插入耗材"
+    },
+    "950943": {
+      "code": "950943",
+      "en": "No.{0} RFID cannot be read, please manually edit filament",
+      "zh": "{0}号料槽RFID读取异常，可手动编辑耗材"
+    },
+    "950944": {
+      "code": "950944",
+      "en": "Load error. Filament odometry normal, but extruder filament sensor not triggered for long; PTFE tube may be detached.",
+      "zh": "进料异常，耗材里程计正常，但挤出机耗材检测器长时间未触发，PTFE管可能脱落"
+    },
+    "950945": {
+      "code": "950945",
+      "en": "Filament odometry rotation below expected; air printing detected; possible extruder clog.",
+      "zh": "耗材里程计旋转低于预期，检测到空打，挤出机可能堵头"
+    },
+    "950947": {
+      "code": "950947",
+      "en": "Buffer remains at the empty limit. The filament may be tangled.",
+      "zh": "缓冲器持续处于空限位，耗材可能缠料"
+    },
+    "950949": {
+      "code": "950949",
+      "en": "Unload error, filament cannot be returned to CFS hub. Please resolve the issue and click the \"Retry\" button.",
+      "zh": "退料异常，耗材无法退回到五通，请排除异常后点击“重试”按钮"
+    },
+    "950952": {
+      "code": "950952",
+      "en": "Load error. Check that CFS lite and the toolhead are connected using matching channel numbers, or check whether the filament is stuck.",
+      "zh": "进料异常，请检查 CFS lite 与工具头是否按相同通道编号连接，或耗材是否卡住"
+    },
+    "950953": {
+      "code": "950953",
+      "en": "CFS lite temperature and humidity sensor abnormal.",
+      "zh": "CFS lite 温湿度传感器异常"
+    },
+    "950958": {
+      "code": "950958",
+      "en": "CFS lite EEPROM abnormal.",
+      "zh": "CFS lite EEPROM异常"
+    },
+    "950961": {
+      "code": "950961",
+      "en": "CFS lite left RFID board abnormal.",
+      "zh": "CFS lite 左侧RFID读写器异常"
+    },
+    "950962": {
+      "code": "950962",
+      "en": "CFS lite right RFID board abnormal.",
+      "zh": "CFS lite 右侧RFID读写器异常"
+    },
+    "950963": {
+      "code": "950963",
+      "en": "Retract or flushing issue, extruder filament sensor anomaly triggered, filament may have broken inside the extruder.",
+      "zh": "退料或冲刷异常，挤出机断料检测异常触发，耗材可能断裂在挤出机内"
+    },
+    "950964": {
+      "code": "950964",
+      "en": "Load error. The buffer has not reached the full limit. The filament may have been ground down.",
+      "zh": "进料异常，缓冲器未到满限位，耗材可能被刨料"
+    },
+    "950971": {
+      "code": "950971",
+      "en": "Preloading error, delivery of filament to the designated location is overdue. Please resolve the issue and click the \"Retry\" button.",
+      "zh": "预上料异常，耗材送到指定位置超时，请排除异常后点击“重试”按钮"
+    },
+    "950974": {
+      "code": "950974",
+      "en": "Extruder clog detected in slot {0}. Check for stuck or tangled filament or a clogged nozzle. Resolve the issue, then tap \"Retry\".",
+      "zh": "{0}号料槽检测到挤出机堵塞，请检查是否存在耗材卡住、缠料或堵头。排除异常后点击“重试”"
+    },
+    "950980": {
+      "code": "950980",
+      "en": "Printer seems to be printing without extruding.",
+      "zh": "检测到可能出现空打"
+    },
+    "951101": {
+      "code": "951101",
+      "en": "Instruction data error, transmission failed.",
+      "zh": "指令数据异常，发送失败"
+    },
+    "951119": {
+      "code": "951119",
+      "en": "Load error. The extruder filament sensor was not triggered, and the filament could not be fed into the extruder.",
+      "zh": "进料异常，挤出机耗材检测器未触发，耗材未能送入挤出机"
+    },
+    "951120": {
+      "code": "951120",
+      "en": "Load error. Buffer not at full limit, PTFE tube may be detached or filament grinding detected.",
+      "zh": "进料异常，缓冲器未到满限位，铁氟龙管可能脱落或耗材发生刨料"
+    },
+    "951121": {
+      "code": "951121",
+      "en": "Load error. Buffer not at empty limit, filament not gripped or clog detected.",
+      "zh": "进料异常，缓冲器传感器未到空限位，挤出齿轮无法顺利咬入耗材或堵头"
+    },
+    "951134": {
+      "code": "951134",
+      "en": "Unload error. Buffer sensor did not trigger as expected during unloading; possible filament grinding.",
+      "zh": "退料异常，缓冲器在退料过程中未按预期触发，耗材可能发生刨料"
+    },
+    "951135": {
+      "code": "951135",
+      "en": "Unload error. The extruder filament sensor remains triggered, and the filament has not exited the extruder.",
+      "zh": "退料异常，挤出机耗材检测器持续触发，耗材未退出挤出机"
+    },
+    "951149": {
+      "code": "951149",
+      "en": "Filament runs out, please refill.",
+      "zh": "耗材用尽，请尽快插入耗材"
+    },
+    "951151": {
+      "code": "951151",
+      "en": "Buffer remains at the empty limit. Filament tangling may have occurred.",
+      "zh": "缓冲器持续处于空限位，可能缠料"
+    },
+    "951160": {
+      "code": "951160",
+      "en": "CFS mini communication issue, please try again after resolving.",
+      "zh": "CFS mini通信异常，请排除故障后重试"
+    },
+    "951162": {
+      "code": "951162",
+      "en": "CFS mini motor issue, please try again after resolving.",
+      "zh": "CFS mini电机故障，请排除故障后重试"
+    },
+    "951231": {
+      "code": "951231",
+      "en": "CFS nano disconnected. Check that the cable is firmly connected, resolve the issue, then tap \"Retry\".",
+      "zh": "CFS nano连接断开。请检查连接线是否插紧，排除异常后点击“重试”。"
+    },
+    "951234": {
+      "code": "951234",
+      "en": "Instruction data error, transmission failed.",
+      "zh": "指令数据异常，发送失败"
+    },
+    "951236": {
+      "code": "951236",
+      "en": "Load error. Check whether the spool or filament is jammed, then tap “Retry”.",
+      "zh": "进料异常，请检查料盘或者耗材是否卡住，排除异常后点击“重试”。"
+    },
+    "951237": {
+      "code": "951237",
+      "en": "Load error. Check whether the filament tube is bent or the filament is stuck between the photoelectric sensor and the gear. Resolve the issue, then tap \"Retry\".",
+      "zh": "进料异常，请检查料管是否弯折或耗材卡在光电与齿轮之间，排除异常后点击“重试”"
+    },
+    "951239": {
+      "code": "951239",
+      "en": "Slot {0} filament has run out. Insert filament, then tap “Retry”.",
+      "zh": "{0}号料槽耗材用尽，请插入耗材后点击“重试”"
+    },
+    "951244": {
+      "code": "951244",
+      "en": "Load error. Check whether the PTFE tube has detached. Resolve the issue, then tap \"Retry\".",
+      "zh": "进料异常，请检查铁氟龙管是否脱落，排除异常后点击“重试”。"
+    },
+    "951245": {
+      "code": "951245",
+      "en": "Extruder clog detected. Check for filament tangles, nozzle clogs, or bent/broken filament. Clear the issue, then tap “Retry”.",
+      "zh": "检测到挤出机堵塞，请检查是否缠料、堵头或耗材弯折断裂，排除异常后点击“重试”"
+    },
+    "951263": {
+      "code": "951263",
+      "en": "Unload error. The filament may have broken inside the extruder. Resolve the issue, then tap \"Retry\".",
+      "zh": "退料异常，耗材可能断裂在挤出机内，排除异常后点击“重试”。"
+    },
+    "951274": {
+      "code": "951274",
+      "en": "Extruder clog detected in slot {0}. Check for stuck or tangled filament or a clogged nozzle. Resolve the issue, then tap \"Retry\".",
+      "zh": "{0}号料槽检测到挤出机堵塞，请检查是否存在耗材卡住、缠料或堵头。排除异常后点击“重试”"
+    },
+    "951301": {
+      "code": "951301",
+      "en": "Channel switching timed out. Tap “Retry” or contact support.",
+      "zh": "通道切换超时，请“重试”或联系售后"
+    },
+    "951302": {
+      "code": "951302",
+      "en": "Extruder clog detected in slot {0}. Check for tangled filament, a clogged nozzle, or filament that has not been fully loaded. Resolve the issue, then tap “Retry”.",
+      "zh": "{0}号料槽检测到挤出机堵塞，请检查是否缠料、堵头或耗材未完全送入，排除异常后点击“重试”"
+    },
+    "951303": {
+      "code": "951303",
+      "en": "Slot {0}: Filament not fully loaded. Push the filament forward manually. If it still cannot load, check for tangled filament or a clogged nozzle, then tap “Retry”.",
+      "zh": "{0}号料槽耗材未完全送入，请手动向前推送耗材，或检查是否缠料、堵头，排除异常后点击“重试”"
+    },
+    "951304": {
+      "code": "951304",
+      "en": "No.{0} filament runs out, please refill.",
+      "zh": "{0}号料槽耗材用尽，请尽快插入耗材"
+    },
+    "951305": {
+      "code": "951305",
+      "en": "Abnormal hotend current detected. Check the toolhead board power circuit.",
+      "zh": "检测到热端存在异常电流，请检查喷头板电源回路"
+    },
+    "951306": {
+      "code": "951306",
+      "en": "Abnormal hotend current detected. Check the toolhead board power circuit. Resolve the hardware issue, then restart.",
+      "zh": "检测到热端存在异常电流，请检查喷头板电源回路，排除硬件故障后重启"
+    },
+    "970101": {
+      "code": "970101",
+      "en": "AI detected a spaghetti risk. Check the model. You can skip the failed item or continue printing.",
+      "zh": "AI检测到炒面风险，请检查模型，可跳过问题件或继续打印。"
+    },
+    "950104": {
+      "code": "950104",
+      "en": "Foreign object detected on the build plate. Printing paused.",
+      "zh": "检测到平台板异物，已暂停打印"
+    },
+    "950109": {
+      "code": "950109",
+      "en": "Hotend cooling fan error.",
+      "zh": "热端散热风扇异常"
+    },
+    "970111": {
+      "code": "970111",
+      "en": "Nozzle connection abnormal",
+      "zh": "喷头连接异常"
+    },
+    "970112": {
+      "code": "970112",
+      "en": "Hotbed Connection Abnormal",
+      "zh": "热床连接异常"
+    },
+    "970114": {
+      "code": "970114",
+      "en": "Download failed. Please restart the print job.",
+      "zh": "文件下载失败，请重新发起打印"
+    },
+    "970115": {
+      "code": "970115",
+      "en": "Unfinished print detected due to power loss. If the model is still adhered to the build plate, try to resume printing.",
+      "zh": "检测到断电时有未完成的打印任务，如果模型仍然粘接在底板上，可尝试继续打印。"
+    },
+    "970118": {
+      "code": "970118",
+      "en": "Suspected filament buildup around the nozzle detected. Please check and remove any filament around the nozzle.",
+      "zh": "检测到疑似喷嘴裹头，请检查并清理喷嘴周围的耗材"
+    },
+    "950105": {
+      "code": "950105",
+      "en": "Detected printing plate is missing, printing paused",
+      "zh": "检测到平台板缺失，已暂停打印"
+    },
+    "970501": {
+      "code": "970501",
+      "en": "Low hotend cooling fan speed detected.",
+      "zh": "检测到热端散热风扇转速过低"
+    },
+    "970502": {
+      "code": "970502",
+      "en": "Mainboard fan exception",
+      "zh": "主板风扇异常"
+    },
+    "970508": {
+      "code": "970508",
+      "en": "Storage at {0} and nearly full. Tap \"Clean\" to auto-delete files unused for 30 days.",
+      "zh": "当前存储空间占用已达 {0}，接近上限，点击“清理”将自动删除30天内未使用的文件。"
+    },
+    "950110": {
+      "code": "950110",
+      "en": "Low model fan speed detected.",
+      "zh": "检测到模型风扇转速过低"
+    },
+    "973000": {
+      "code": "973000",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "973001": {
+      "code": "973001",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "973002": {
+      "code": "973002",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "970200": {
+      "code": "970200",
+      "en": "No microSD detected. Related features are currently unavailable. Insert microSD.",
+      "zh": "未检测到 microSD 卡，相关功能暂不可用，请插入 microSD 卡"
+    },
+    "970201": {
+      "code": "970201",
+      "en": "No microSD detected. Insert microSD.",
+      "zh": "未检测到 microSD 卡，请插入 microSD 卡"
+    },
+    "970202": {
+      "code": "970202",
+      "en": "The microSD card is damaged. Related features are currently unavailable. Please replace the microSD card.",
+      "zh": "microSD 卡损坏，相关功能暂不可用，请更换 microSD 卡"
+    },
+    "950560": {
+      "code": "950560",
+      "en": "Motherboard Connection Failure",
+      "zh": "主板连接异常"
+    },
+    "950561": {
+      "code": "950561",
+      "en": "Nozzle connection abnormal",
+      "zh": "喷头连接异常"
+    },
+    "950562": {
+      "code": "950562",
+      "en": "Hotbed Connection Abnormal",
+      "zh": "热床连接异常"
+    },
+    "950563": {
+      "code": "950563",
+      "en": "System error, try restarting",
+      "zh": "系统错误，可尝试重启"
+    },
+    "950006": {
+      "code": "950006",
+      "en": "Z-axis homing error. Check whether the nozzle is pressing against the build plate and reinstall the hotend. The strain gauge may be damaged.",
+      "zh": "Z轴回零异常，请检查喷嘴是否顶住平台并重装热端，应变片可能损坏。"
+    },
+    "950351": {
+      "code": "950351",
+      "en": "Cutter calibration timed out. Check whether the cutter is properly installed and the wiring is loose.",
+      "zh": "切刀校准超时，请检查切刀是否装好、接线是否松动"
+    }
+  },
+  "F039": {
+    "200": {
+      "code": "XT0200",
+      "en": "No TF card detected. Please insert a TF card and restart the printer.",
+      "zh": "无 TF 卡，请插入 TF 卡后重启机器"
+    },
+    "201": {
+      "code": "XT0201",
+      "en": "The TF card is full. Please free up space or format it in Settings > TF Card Performance Center.",
+      "zh": "当前 TF 卡存储空间占用已达上限，请及时清理或进入设置-TF卡性能中心进行格式化"
+    },
+    "202": {
+      "code": "XT0202",
+      "en": "Reduced TF card read/write speed detected. Please free up space or format it in Settings > TF Card Performance Center.",
+      "zh": "检测到 TF 卡读写速度降低，请及时清理或进入设置-TF卡性能中心进行格式化"
+    },
+    "203": {
+      "code": "XT0203",
+      "en": "Failed to format the TF card.",
+      "zh": "TF 卡格式化失败"
+    },
+    "204": {
+      "code": "XT0204",
+      "en": "The TF card is still malfunctioning after a recent format. Please replace the TF card.",
+      "zh": "该卡近期格式化后仍异常，建议更换 TF 卡"
+    },
+    "205": {
+      "code": "XT0205",
+      "en": "A TF card error was detected. The card must be formatted before it can be used again.",
+      "zh": "检测到 TF 卡异常，需要格式化后才能继续使用"
+    },
+    "206": {
+      "code": "XT0206",
+      "en": "TF card damage detected. Please back up important data and replace the TF card.",
+      "zh": "检测到 TF 卡损坏，请及时备份重要数据并更换 TF 卡"
+    },
+    "207": {
+      "code": "XT0207",
+      "en": "A TF card storage error was detected. Please replace the TF card or try formatting it to continue using it.",
+      "zh": "检测到 TF 卡存储异常，建议更换TF卡，或尝试格式化后继续使用"
+    },
+    "2724": {
+      "code": "CA2724",
+      "en": "Abnormal belt tension. Please go to Maintenance > Manual Belt Tension Detection to manually adjust the belt tension.",
+      "zh": "皮带张紧力异常，请进入【维护-手动皮带张力检测】手动调节皮带松紧"
+    },
+    "2725": {
+      "code": "CA2725",
+      "en": "Accelerometer error: connection error or abnormal data acquisition.",
+      "zh": "加速度计异常，连接错误或获取数据异常"
+    }
+  }
+}

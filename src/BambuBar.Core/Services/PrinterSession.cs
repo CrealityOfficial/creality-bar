@@ -192,7 +192,7 @@ public sealed class PrinterSession : IDisposable
         get
         {
             if (Status is not { } s || !IsOnline) return $"{Config.ModelName} · {LinkSummary}";
-            if (s.MostSevereIssue is { } issue && issue.Severity <= IssueSeverity.Serious) return issue.Message;
+            if (s.MostSevereIssue is { } issue && issue.Severity <= IssueSeverity.Serious) return issue.DisplayMessage;
             if (s.JobName.Length > 0 && s.State != JobState.Idle) return s.JobName;
             return $"{Config.ModelName} · {s.StateTitle}";
         }

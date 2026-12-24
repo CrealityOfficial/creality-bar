@@ -166,6 +166,7 @@ finally { importDir.Delete(true); }
 
 Check(CrealityErrors.Describe("951302", "[3]").Contains("slot 3"), "Official fault description interpolates slot");
 Check(CrealityErrors.Describe("999999", null).Contains("999999"), "Unknown fault code preserved");
+ErrorChecks.Run(Check);
 await LanChecks.Offline(Check);
 if (args.Contains("--wss-thumbnail-live"))
     await LanChecks.ThumbnailLive(DeviceHost("CREALITY_TEST_WSS_HOST"), Check);

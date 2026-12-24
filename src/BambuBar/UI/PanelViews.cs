@@ -350,12 +350,13 @@ public static class PanelViews
     public static FrameworkElement IssueBanner(PrinterIssue issue)
     {
         var color = issue.Severity <= IssueSeverity.Fatal ? Palette.Failed : issue.Severity == IssueSeverity.Serious ? Palette.Paused : Palette.Preparing;
-        var meta = Row(8, Text(issue.Id, 10, color: Theme.Secondary, mono: true),
+        var code = issue.DisplayCode is { Length: > 0 } ? $"[{issue.DisplayCode}]" : issue.Id;
+        var meta = Row(8, Text(code, 10, color: Theme.Secondary, mono: true),
             issue.WikiUrl is { } url ? Link("Wiki", () => Open(url), size: 10.5) : null);
         meta.HorizontalAlignment = HorizontalAlignment.Left;
         var content = Row(10,
             Icons.Make(issue.Severity <= IssueSeverity.Serious ? Icon.Warning : Icon.Info, 14, Theme.Brush(color)).Aligned(vertical: VerticalAlignment.Top),
-            Grow(Column(3, Text(issue.Message, 11.5, Medium, wrap: true), meta)));
+            Grow(Column(3, Text(issue.Description(L10n.IsChinese), 11.5, Medium, wrap: true), meta)));
         return Panel(content, 14, 11, color);
     }
 

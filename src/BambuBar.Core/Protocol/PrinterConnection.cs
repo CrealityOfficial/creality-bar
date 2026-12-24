@@ -312,7 +312,7 @@ public sealed class PrinterConnection : IDisposable
     }
     private void Publish()
     {
-        var status = CrealityReportParser.Parse(_nativeOnline ? _native : new(), _moonOnline ? _moon : null, _nozzleObjects);
+        var status = CrealityReportParser.Parse(_nativeOnline ? _native : new(), _moonOnline ? _moon : null, _nozzleObjects, _config?.ModelCode);
         status.ControlsLocked = !_nativeOnline && !_moonOnline;
         SetPhase(ConnectionPhase.OnlinePhase); Heartbeat?.Invoke();
         foreach (var pending in _pending.ToArray())

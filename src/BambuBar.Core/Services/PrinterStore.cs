@@ -711,7 +711,11 @@ public sealed class PrinterStore
         {
             var freshIssues = fresh.Issues.Where(i => i.Severity <= IssueSeverity.Serious && !old.Issues.Any(o => o.Id == i.Id)).ToList();
             if (freshIssues.FirstOrDefault() is { } issue && (NotifyFailed || NotifyPaused))
-                _notifier.Post($"{session.Config.Name}: {issue.Severity.Title()}", issue.Message, $"{issue.Id}.{serial}");
+            {
+                var chinese = _settings.IsChinese;
+                var title = issue.DisplayCode is null ? issue.Severity.Title() : chinese ? "错误" : "Error";
+                _notifier.Post($"{session.Config.Name}: {title}", issue.MessageFor(chinese), $"{issue.Id}.{serial}");
+            }
         }
     }
 
@@ -724,7 +728,7 @@ public sealed class PrinterStore
                 _notifier.Post(prefix + job.Outcome.Title(), $"{job.Name} finished{duration}. It's ready to take off the plate.", $"end.{serial}");
                 break;
             case JobOutcome.Failed when NotifyFailed:
-                _notifier.Post(prefix + job.Outcome.Title(), $"{job.Name}: {status.Issues.FirstOrDefault()?.Message ?? "the printer stopped the job."}", $"end.{serial}");
+                _notifier.Post(prefix + job.Outcome.Title(), $"{job.Name}: {status.Issues.FirstOrDefault()?.MessageFor(_settings.IsChinese) ?? "the printer stopped the job."}", $"end.{serial}");
                 break;
             case JobOutcome.Canceled when NotifyFailed:
                 _notifier.Post(prefix + job.Outcome.Title(), job.Name, $"end.{serial}");

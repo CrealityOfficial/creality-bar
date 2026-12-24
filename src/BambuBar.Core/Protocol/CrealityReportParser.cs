@@ -17,11 +17,14 @@ public static class CrealityReportParser
     {
         foreach (var pair in delta)
         {
-            if (pair.Value is JsonObject child && target[pair.Key] is JsonObject existing) Merge(existing, child);
+            // A new fault must not inherit the previous fault's code or formatting arguments.
+            if (pair.Value is JsonObject child && target[pair.Key] is JsonObject existing &&
+                !(pair.Key == "err" && child.ContainsKey("key") && Text(child["key"]) != Text(existing["key"])))
+                Merge(existing, child);
             else target[pair.Key] = pair.Value?.DeepClone();
         }
     }
-    public static PrinterStatus Parse(JsonObject native, JsonObject? moon = null, IEnumerable<string>? nozzleInventory = null)
+    public static PrinterStatus Parse(JsonObject native, JsonObject? moon = null, IEnumerable<string>? nozzleInventory = null, string? modelCode = null)
     {
         var rawState = Int(native["state"], -1);
         // Creality Print device manager uses the native state even when a poll is older.
@@ -72,9 +75,9 @@ public static class CrealityReportParser
             UpdatedAt = DateTime.UtcNow,
         };
         if (Number(native["maxBoxTemp"]) > 0) { s.Chamber = Number(native["boxTemp"]); s.ChamberTarget = Number(native["targetBoxTemp"]); }
-        if (native["err"] is JsonObject error && Int(error["errcode"]) != 0 && Int(error["key"]) != 0)
-            s.Issues = [new PrinterIssue("creality-" + Text(error["key"]), IssueSeverity.Serious, CrealityErrors.Describe(Text(error["key"]) ?? "unknown", Text(error["value"])), null)];
         if (moon is not null) ApplyMoonraker(s, moon, native, nativeState?.IsActive() == true);
+        // Prefer the printer's structured error over Moonraker's generic failure message.
+        if (CrealityErrors.Parse(native, modelCode) is { } issue) s.Issues = [issue];
         if (native["boxsInfo"] is JsonObject boxes && boxes["materialBoxs"] is JsonArray units)
             ApplyNativeMaterials(s, units, moon);
         var percent = s.ActualSpeedPercent ?? 100;
