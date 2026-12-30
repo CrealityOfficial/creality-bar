@@ -214,12 +214,16 @@ public sealed record PrinterIssue(string Id, IssueSeverity Severity, string Mess
     public string? DisplayCode { get; init; }
     public string? ChineseMessage { get; init; }
 
-    public string Description(bool chinese) => chinese ? ChineseMessage ?? Message : Message;
+    public string? RussianMessage { get; init; }
 
-    public string MessageFor(bool chinese) => DisplayCode is { Length: > 0 }
-        ? $"[{DisplayCode}] {Description(chinese)}" : Description(chinese);
+    public string Description(bool chinese, bool russian = false) =>
+        russian ? RussianMessage ?? Message : chinese ? ChineseMessage ?? Message : Message;
 
-    [JsonIgnore] public string DisplayMessage => MessageFor(Services.SettingsStore.Shared.IsChinese);
+    public string MessageFor(bool chinese, bool russian = false) => DisplayCode is { Length: > 0 }
+        ? $"[{DisplayCode}] {Description(chinese, russian)}" : Description(chinese, russian);
+
+    [JsonIgnore] public string DisplayMessage =>
+        MessageFor(Services.SettingsStore.Shared.IsChinese, Services.SettingsStore.Shared.IsRussian);
 }
 
 /// <summary>Everything Creality Monitor shows about the printer, derived from the merged MQTT report.</summary>

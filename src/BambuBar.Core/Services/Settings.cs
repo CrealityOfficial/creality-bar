@@ -15,12 +15,22 @@ public sealed class SettingsStore
 
     public static SettingsStore Shared { get; set; } = new(null);
 
-    public bool IsChinese => (AppArguments.Current.Value("--language") ?? GetString("language")) switch
+    public string Language => (AppArguments.Current.Value("--language") ?? GetString("language")) switch
     {
-        "zh" => true,
-        "en" => false,
-        _ => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh",
+        "zh" => "zh",
+        "ru" => "ru",
+        "en" => "en",
+        _ => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName switch
+        {
+            "zh" => "zh",
+            "ru" => "ru",
+            _ => "en",
+        },
     };
+
+    public bool IsChinese => Language == "zh";
+
+    public bool IsRussian => Language == "ru";
 
     /// <param name="path">The file; null keeps everything in memory.</param>
     public SettingsStore(string? path)

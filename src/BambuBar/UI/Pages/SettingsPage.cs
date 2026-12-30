@@ -61,7 +61,8 @@ public sealed class SettingsPage : ContentControl
         groups.Add(Printers());
         groups.Add(Group("Language", Icon.Sliders,
             Row(8, Push("中文", () => L10n.SetLanguage("zh"), small: true), Push("English", () => L10n.SetLanguage("en"), small: true),
-                Text(L10n.IsChinese ? "Current: Chinese" : "Current: English", 11.5, color: Theme.Secondary))));
+                Push("Русский", () => L10n.SetLanguage("ru"), small: true),
+                Text(L10n.IsChinese ? "Current: Chinese" : L10n.IsRussian ? "Current: Russian" : "Current: English", 11.5, color: Theme.Secondary))));
         if (Store.Config is { } config) groups.Add(Printer(config));
         groups.Add(TrayGroup());
         groups.Add(Group("Notifications", Icon.Bell,

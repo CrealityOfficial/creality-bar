@@ -10,7 +10,7 @@ namespace BambuBar.Protocol;
 /// <summary>Creality Print device manager's ErrorTip. Refresh with scripts/make-creality-errors.py.</summary>
 public static class CrealityErrors
 {
-    private sealed record Entry(string Code, string En, string Zh);
+    private sealed record Entry(string Code, string En, string Zh, string Ru);
 
     private static readonly Lazy<Dictionary<string, Dictionary<string, Entry>>> Catalog = new(() =>
     {
@@ -18,8 +18,8 @@ public static class CrealityErrors
         return JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, Entry>>>(stream, JsonOptions.Default)!;
     });
 
-    public static string Describe(string code, string? value, bool chinese = false) =>
-        Resolve(code, null, JsonValue.Create(value), "", new()).MessageFor(chinese);
+    public static string Describe(string code, string? value, bool chinese = false, bool russian = false) =>
+        Resolve(code, null, JsonValue.Create(value), "", new()).MessageFor(chinese, russian);
 
     internal static PrinterIssue? Parse(JsonObject native, string? modelCode)
     {
@@ -57,7 +57,7 @@ public static class CrealityErrors
         {
             var detail = string.Join(", ", ReadValues(value));
             var suffix = string.IsNullOrWhiteSpace(detail) ? "" : ": " + detail;
-            entry = new(key, "Unknown error" + suffix, "未知错误" + suffix);
+            entry = new(key, "Unknown error" + suffix, "未知错误" + suffix, "Неизвестная ошибка" + suffix);
         }
         else if (key == "2839")
         {
@@ -68,16 +68,17 @@ public static class CrealityErrors
             else
             {
                 var slot = string.Concat(ReadValues(value));
-                entry = entry with { En = slot + entry.En, Zh = slot + entry.Zh };
+                entry = entry with { En = slot + entry.En, Zh = slot + entry.Zh, Ru = slot + entry.Ru };
             }
         }
-        else if (entry.En.Contains('{') || entry.Zh.Contains('{'))
+        else if (entry.En.Contains('{') || entry.Zh.Contains('{') || entry.Ru.Contains('{'))
             entry = Format(entry, key, model, ReadValues(value), native);
 
         return new PrinterIssue("creality-" + key, IssueSeverity.Serious, entry.En, null)
         {
             DisplayCode = entry.Code,
             ChineseMessage = entry.Zh,
+            RussianMessage = entry.Ru,
         };
     }
 
@@ -92,20 +93,21 @@ public static class CrealityErrors
             var unit = args.FirstOrDefault() ?? "";
             var side = args.ElementAtOrDefault(1)?.Trim().ToUpperInvariant() switch
             {
-                "L" => ("Left", "左"),
-                "R" => ("Right", "右"),
-                _ => ("", ""),
+                "L" => ("Left", "左", "Слева"),
+                "R" => ("Right", "右", "Справа"),
+                _ => ("", "", ""),
             };
             var mode = args.ElementAtOrDefault(2)?.Trim().ToUpperInvariant() switch
             {
-                "AUTO" => ("Active Drying", "主动烘干"),
-                "ACTIVE" => ("Auto Dehumidification", "自动除湿"),
-                _ => ("", ""),
+                "AUTO" => ("Active Drying", "主动烘干", "Активная сушка"),
+                "ACTIVE" => ("Auto Dehumidification", "自动除湿", "Автоматическое осушение"),
+                _ => ("", "", ""),
             };
             return entry with
             {
                 En = Fill(entry.En, unit, side.Item1, mode.Item1),
                 Zh = Fill(entry.Zh, unit, side.Item2, mode.Item2),
+                Ru = Fill(entry.Ru, unit, side.Item3, mode.Item3),
             };
         }
 
@@ -116,7 +118,7 @@ public static class CrealityErrors
         else if (key == "2939" && model == "F022" && args.Length > 1)
             args = [Regex.Replace(args[1].ToUpperInvariant(), "[A-Z]", m => (m.Value[0] - 'A' + 1).ToString(CultureInfo.InvariantCulture))];
 
-        return entry with { En = Fill(entry.En, args), Zh = Fill(entry.Zh, args) };
+        return entry with { En = Fill(entry.En, args), Zh = Fill(entry.Zh, args), Ru = Fill(entry.Ru, args) };
     }
 
     // LAN firmware may send an array directly or encode it as a JSON string.
