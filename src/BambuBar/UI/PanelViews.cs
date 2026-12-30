@@ -356,7 +356,7 @@ public static class PanelViews
         meta.HorizontalAlignment = HorizontalAlignment.Left;
         var content = Row(10,
             Icons.Make(issue.Severity <= IssueSeverity.Serious ? Icon.Warning : Icon.Info, 14, Theme.Brush(color)).Aligned(vertical: VerticalAlignment.Top),
-            Grow(Column(3, Text(issue.Description(L10n.IsChinese), 11.5, Medium, wrap: true), meta)));
+            Grow(Column(3, Text(issue.Description(L10n.IsChinese, L10n.IsRussian), 11.5, Medium, wrap: true), meta)));
         return Panel(content, 14, 11, color);
     }
 

@@ -5,7 +5,7 @@ using BambuBar.Services;
 namespace BambuBar.UI;
 
 /// <summary>Small, opt-in localization layer. The original English strings remain the source of truth.</summary>
-public static class L10n
+public static partial class L10n
 {
     private const string Key = "language";
     private static readonly Dictionary<string, string> PrinterStates = new(StringComparer.Ordinal)
@@ -335,6 +335,8 @@ public static class L10n
 
     public static bool IsChinese => SettingsStore.Shared.IsChinese;
 
+    public static bool IsRussian => SettingsStore.Shared.IsRussian;
+
     private static readonly Dictionary<string, string> ChineseIgnoreCase = BuildIgnoreCase();
     private static readonly Dictionary<string, string> TranslationCache = new(StringComparer.Ordinal);
     private static readonly Regex MaterialUnitRegex = new(@"^four-spool rack(?= |$)", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -358,13 +360,16 @@ public static class L10n
 
     public static string MaterialUnit(string title)
     {
+        if (IsRussian) return RussianMaterialUnitRegex.Replace(title, "стойка на 4 катушки");
         if (!IsChinese) return title;
         return MaterialUnitRegex.Replace(title, "四卷料架");
     }
 
     public static string T(string text)
     {
-        if (!IsChinese || string.IsNullOrEmpty(text)) return text;
+        if (string.IsNullOrEmpty(text)) return text;
+        if (IsRussian) return TranslateRussian(text);
+        if (!IsChinese) return text;
         if (PrinterStates.TryGetValue(text, out var state)) return state;
         if (Chinese.TryGetValue(text, out var exact)) return exact;
         lock (TranslationCache)
